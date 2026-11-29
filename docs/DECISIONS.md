@@ -146,3 +146,8 @@ Coût estimé : moins d'1 € par appel analysé (transcription de 30 minutes, b
 - Table `ai_usage` : une ligne par Dojo généré ou appel analysé, comptée par mois à l'heure de Paris. Réservée au responsable et aux managers, impossible sans option active.
 - La génération de Dojos par l'IA vérifie l'option et le compteur avant d'appeler l'IA, puis note l'usage.
 - Le responsable voit son option et ses compteurs dans Paramètres › Fonctionnement.
+
+### Dojos d'actualité et consignes IA (24 novembre 2026)
+
+- Un Dojo est soit **de compétence** (sous-compétence obligatoire, règle dans la base), soit **d'actualité** : une nouveauté ou une consigne de l'entreprise, sous-compétence facultative. Le manager écrit « Ce qu'il faut savoir » (4 000 caractères au plus), affiché en tête du Dojo. L'IA s'appuie uniquement sur ce texte pour les règles de l'entreprise et écrit « [à compléter par le manager] » quand une information manque. Les Dojos d'actualité ont leur section en tête de la liste des Dojos.
+- **Consignes IA** (super admin, Administration › Consignes IA) : la méthode suivie par l'IA et le Dojo modèle, choisi dans la bibliothèque. Chaque enregistrement crée une version (table `ai_instruction_versions`, sans modification ni suppression) ; la plus récente s'applique. On peut revenir à une version précédente ou aux consignes d'origine. La génération lit les consignes avec la clé serveur, après le contrôle du rôle de l'utilisateur et de l'option IA.

@@ -58,14 +58,34 @@ describe("génération d'un Dojo", () => {
   it("le prompt contient le sujet, la sous-compétence et le Dojo de référence", () => {
     const prompt = buildPrompt({
       subject: "Relancer après un essai",
-      skillName: "Personnaliser la relance",
-      skillStatement: null,
-      competencyName: "Next steps",
+      skill: { name: "Personnaliser la relance", statement: null, competencyName: "Next steps" },
       organizationName: "Garage du Chay",
     });
     expect(prompt).toContain("Relancer après un essai");
     expect(prompt).toContain("Personnaliser la relance");
     expect(prompt).toContain(example.title);
+  });
+
+  it("un Dojo d'actualité s'appuie uniquement sur ce qu'a écrit le manager", () => {
+    const prompt = buildPrompt({
+      subject: "Nouvelle politique des frais de formalités",
+      skill: null,
+      brief: "Les frais de formalités ne sont plus obligatoires.",
+      organizationName: "Garage du Chay",
+    });
+    expect(prompt).toContain("sujet d'actualité");
+    expect(prompt).toContain("Les frais de formalités ne sont plus obligatoires.");
+    expect(prompt).toContain("N'invente aucune règle");
+    expect(prompt).not.toContain("Sous-compétence visée");
+  });
+
+  it("utilise le Dojo de référence choisi dans les consignes", () => {
+    const prompt = buildPrompt(
+      { subject: "Accueil", skill: null, organizationName: "Garage" },
+      { title: "Modèle maison", content: {} },
+    );
+    expect(prompt).toContain("Modèle maison");
+    expect(prompt).not.toContain(example.title);
   });
 
   it("lit une réponse entourée de texte ou de balises de code", () => {

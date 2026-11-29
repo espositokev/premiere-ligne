@@ -19,6 +19,7 @@ import {
   DOJO_SOURCE_LABELS,
   DOJO_STATUS_LABELS,
   type DojoPhase,
+  dojoContextLabel,
 } from "@/lib/domain/dojo";
 import { isCoach } from "@/lib/domain/roles";
 import { uuidSchema } from "@/lib/validation/schemas";
@@ -60,9 +61,7 @@ export default async function DojoPage({
         ← Dojos
       </Link>
       <header className="mt-3 mb-6">
-        <p className="text-sm font-semibold text-muted">
-          {dojo.skill.competencyName} · {dojo.skill.name}
-        </p>
+        <p className="text-sm font-semibold text-muted">{dojoContextLabel(dojo)}</p>
         <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{dojo.title}</h1>
         {dojo.tagline ? <p className="mt-1 text-muted">{dojo.tagline}</p> : null}
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -72,6 +71,12 @@ export default async function DojoPage({
             <Badge tone="warning">Modèle à compléter pour l&apos;entreprise</Badge>
           ) : null}
         </div>
+        {dojo.brief ? (
+          <div className="mt-4 rounded-(--radius-card) border border-line bg-surface p-4">
+            <p className="text-sm font-semibold">Ce qu&apos;il faut savoir</p>
+            <p className="mt-1 text-sm whitespace-pre-line text-muted">{dojo.brief}</p>
+          </div>
+        ) : null}
         {seance ? (
           <p className="mt-4 rounded-(--radius-card) bg-fluo/40 px-4 py-3 text-sm" role="status">
             Séance enregistrée : elle apparaît sur la fiche des participants.

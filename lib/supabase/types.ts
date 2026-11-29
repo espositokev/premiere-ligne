@@ -40,6 +40,16 @@ type OrganizationRow = {
   updated_at: string | null;
 };
 
+type AiInstructionVersionRow = {
+  id: string;
+  kind: "dojo";
+  method: string;
+  example_library_dojo_id: string | null;
+  note: string | null;
+  created_by: string | null;
+  created_at: string;
+};
+
 type AiUsageRow = {
   id: string;
   organization_id: string;
@@ -226,7 +236,9 @@ type LibraryDojoSkillRow = { library_dojo_id: string; template_skill_id: string 
 type DojoRow = {
   id: string;
   organization_id: string;
-  skill_id: string;
+  skill_id: string | null;
+  kind: "competence" | "actualite";
+  brief: string | null;
   title: string;
   content: Json;
   status: "brouillon" | "a_tester" | "valide" | "archive";
@@ -420,6 +432,23 @@ export type Database = {
         Update: Partial<OrganizationRow>;
         Relationships: [];
       };
+      ai_instruction_versions: {
+        Row: AiInstructionVersionRow;
+        Insert: InsertOf<
+          AiInstructionVersionRow,
+          "id" | "created_at" | "kind" | "example_library_dojo_id" | "note" | "created_by"
+        >;
+        Update: Partial<AiInstructionVersionRow>;
+        Relationships: [
+          Rel<
+            "ai_instruction_versions_example_library_dojo_id_fkey",
+            ["example_library_dojo_id"],
+            "library_dojos",
+            ["id"]
+          >,
+          Rel<"ai_instruction_versions_created_by_fkey", ["created_by"], "profiles", ["id"]>,
+        ];
+      };
       ai_usage: {
         Row: AiUsageRow;
         Insert: InsertOf<AiUsageRow, "id" | "created_at" | "user_id">;
@@ -603,7 +632,18 @@ export type Database = {
       };
       dojos: {
         Row: DojoRow;
-        Insert: InsertOf<DojoRow, Generated | "status" | "source" | "library_dojo_id" | "pptx_path" | "created_by">;
+        Insert: InsertOf<
+          DojoRow,
+          | Generated
+          | "status"
+          | "source"
+          | "library_dojo_id"
+          | "pptx_path"
+          | "created_by"
+          | "skill_id"
+          | "kind"
+          | "brief"
+        >;
         Update: Partial<DojoRow>;
         Relationships: [
           Rel<

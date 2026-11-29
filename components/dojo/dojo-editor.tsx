@@ -321,12 +321,20 @@ export function DojoEditor({
   dojo,
   skills,
 }: {
-  dojo: { id: string; title: string; skillId: string; content: DojoContent };
+  dojo: {
+    id: string;
+    title: string;
+    kind: "competence" | "actualite";
+    skillId: string | null;
+    brief: string | null;
+    content: DojoContent;
+  };
   skills: { label: string; skills: { id: string; name: string }[] }[];
 }) {
   const [state, action] = useActionState(updateDojo, initialFormState);
   const [title, setTitle] = useState(dojo.title);
-  const [skillId, setSkillId] = useState(dojo.skillId);
+  const [skillId, setSkillId] = useState(dojo.skillId ?? "");
+  const actualite = dojo.kind === "actualite";
   const [content, setContent] = useState<DojoContent>(dojo.content);
 
   const setTheory = (patch: Partial<DojoContent["theory"]>) =>
@@ -363,13 +371,34 @@ export function DojoEditor({
             onChange={(e) => setContent((c) => ({ ...c, tagline: e.target.value }))}
           />
         </Field>
-        <Field label="Sous-compétence visée" htmlFor="dojo-skill">
+        {actualite ? (
+          <Field
+            label="Ce qu'il faut savoir"
+            htmlFor="dojo-brief"
+            hint="La nouveauté, ce qu'on dit, ce qu'on ne dit plus. Affiché en tête du Dojo."
+            error={state.fieldErrors?.brief}
+          >
+            <Textarea
+              id="dojo-brief"
+              name="brief"
+              defaultValue={dojo.brief ?? ""}
+              className="min-h-28"
+              maxLength={4000}
+            />
+          </Field>
+        ) : null}
+        <Field
+          label={actualite ? "Sous-compétence liée (facultatif)" : "Sous-compétence visée"}
+          htmlFor="dojo-skill"
+          error={state.fieldErrors?.skill_id}
+        >
           <Select
             id="dojo-skill"
             name="skill_id"
             value={skillId}
             onChange={(e) => setSkillId(e.target.value)}
           >
+            {actualite ? <option value="">Aucune</option> : null}
             {skills.map((group) => (
               <optgroup key={group.label} label={group.label}>
                 {group.skills.map((skill) => (

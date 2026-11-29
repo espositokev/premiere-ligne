@@ -6,20 +6,34 @@ import { z } from "zod";
 
 import { audit } from "@/lib/audit";
 import { generateDojo } from "@/lib/ai/dojo-generator";
+import { getOrgContext } from "@/lib/auth/org-context";
+import { loadDojoInstructions } from "@/lib/data/ai-instructions";
 import { loadAiAccess, recordAiUsage } from "@/lib/data/ai-usage";
 import { requireUser } from "@/lib/auth/current-user";
-import { dojoContentSchema, emptyDojoContent, type DojoContent } from "@/lib/domain/dojo";
+import {
+  canCreateDojo,
+  DOJO_BRIEF_MAX,
+  dojoContentSchema,
+  emptyDojoContent,
+  type DojoContent,
+} from "@/lib/domain/dojo";
 import { formError, formSuccess, UNEXPECTED_ERROR, type FormState } from "@/lib/forms";
 import type { Json } from "@/lib/supabase/types";
 import { createClient } from "@/lib/supabase/server";
 import { fieldErrors, uuidSchema } from "@/lib/validation/schemas";
 
+const optionalSkill = uuidSchema
+  .or(z.literal("").transform(() => null))
+  .pipe(uuidSchema.nullable());
+
 const createSchema = z.object({
   organization_id: uuidSchema,
-  skill_id: uuidSchema.or(z.literal("").transform(() => null)).pipe(uuidSchema.nullable()),
+  kind: z.enum(["competence", "actualite"]).default("competence"),
+  skill_id: optionalSkill,
   mode: z.enum(["ia", "manuel"]),
   subject: z.string().trim().max(400, "400 caractères maximum").default(""),
   title: z.string().trim().max(140, "140 caractères maximum").default(""),
+  brief: z.string().trim().max(DOJO_BRIEF_MAX, `${DOJO_BRIEF_MAX} caractères maximum`).default(""),
 });
 
 async function loadOrg(organizationId: string) {
@@ -36,20 +50,32 @@ function toJson(content: DojoContent): Json {
   return JSON.parse(JSON.stringify(content)) as Json;
 }
 
-/** Création d'un Dojo : page blanche structurée, ou génération selon la méthode Première Ligne. */
+/**
+ * Création d'un Dojo : page blanche structurée, ou génération selon la méthode Première Ligne.
+ * Un Dojo de compétence vise une sous-compétence de la matrice ; un Dojo d'actualité porte sur
+ * une nouveauté ou une consigne, décrite par le manager dans « Ce qu'il faut savoir ».
+ */
 export async function createDojo(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireUser();
   const parsed = createSchema.safeParse({
     organization_id: formData.get("organization_id"),
+    kind: formData.get("kind") ?? "competence",
     skill_id: formData.get("skill_id") ?? "",
     mode: formData.get("mode"),
     subject: formData.get("subject") ?? "",
     title: formData.get("title") ?? "",
+    brief: formData.get("brief") ?? "",
   });
   if (!parsed.success) return formError("Vérifiez les champs indiqués.", fieldErrors(parsed.error));
   const input = parsed.data;
-  if (!input.skill_id)
+  const actualite = input.kind === "actualite";
+  if (!actualite && !input.skill_id)
     return formError("Choisissez la sous-compétence visée.", { skill_id: "Champ obligatoire" });
+  if (actualite && input.brief.length < 20) {
+    return formError("Expliquez ce que les commerciaux doivent savoir.", {
+      brief: "Quelques lignes au moins : la nouveauté, ce qu'on dit, ce qu'on ne dit plus",
+    });
+  }
   if (input.mode === "ia" && input.subject.length < 5) {
     return formError("Décrivez le sujet du Dojo en une phrase.", {
       subject: "Décrivez le sujet du Dojo",
@@ -62,28 +88,44 @@ export async function createDojo(_prev: FormState, formData: FormData): Promise<
   const context = await loadOrg(input.organization_id);
   if (!context) return formError("Entreprise introuvable.");
   const { supabase, organization } = context;
+  const orgContext = await getOrgContext(organization.slug);
+  if (!canCreateDojo(orgContext.role))
+    return formError("Vous n'avez pas le droit de créer un Dojo.");
 
-  const { data: skill } = await supabase
-    .from("skills")
-    .select("id, name, statement, competencies!inner(name)")
-    .eq("id", input.skill_id)
-    .eq("organization_id", organization.id)
-    .maybeSingle();
-  if (!skill)
-    return formError("Sous-compétence introuvable.", { skill_id: "Sous-compétence introuvable" });
+  let skill: { id: string; name: string; statement: string | null; competencyName: string } | null =
+    null;
+  if (input.skill_id) {
+    const { data } = await supabase
+      .from("skills")
+      .select("id, name, statement, competencies!inner(name)")
+      .eq("id", input.skill_id)
+      .eq("organization_id", organization.id)
+      .maybeSingle();
+    if (!data)
+      return formError("Sous-compétence introuvable.", { skill_id: "Sous-compétence introuvable" });
+    skill = {
+      id: data.id,
+      name: data.name,
+      statement: data.statement,
+      competencyName: data.competencies.name,
+    };
+  }
 
   let title = input.title;
   let content = emptyDojoContent();
   if (input.mode === "ia") {
     const access = await loadAiAccess(organization.id, "dojo");
     if (!access.allowed) return formError(access.message);
-    const result = await generateDojo({
-      subject: input.subject,
-      skillName: skill.name,
-      skillStatement: skill.statement,
-      competencyName: skill.competencies.name,
-      organizationName: organization.name,
-    });
+    const instructions = await loadDojoInstructions();
+    const result = await generateDojo(
+      {
+        subject: input.subject,
+        organizationName: organization.name,
+        skill,
+        brief: actualite ? input.brief : null,
+      },
+      instructions,
+    );
     if (!result.ok) return formError(result.error);
     await recordAiUsage(organization.id, "dojo");
     title = result.title;
@@ -94,7 +136,9 @@ export async function createDojo(_prev: FormState, formData: FormData): Promise<
     .from("dojos")
     .insert({
       organization_id: organization.id,
-      skill_id: skill.id,
+      kind: input.kind,
+      skill_id: skill?.id ?? null,
+      brief: actualite ? input.brief : null,
       title,
       content: toJson(content),
       status: "brouillon",
@@ -115,7 +159,8 @@ export async function createDojo(_prev: FormState, formData: FormData): Promise<
 
 const updateSchema = z.object({
   id: uuidSchema,
-  skill_id: uuidSchema,
+  skill_id: optionalSkill,
+  brief: z.string().trim().max(DOJO_BRIEF_MAX, `${DOJO_BRIEF_MAX} caractères maximum`).optional(),
   title: z
     .string()
     .trim()
@@ -128,7 +173,8 @@ export async function updateDojo(_prev: FormState, formData: FormData): Promise<
   await requireUser();
   const parsed = updateSchema.safeParse({
     id: formData.get("id"),
-    skill_id: formData.get("skill_id"),
+    skill_id: formData.get("skill_id") ?? "",
+    brief: formData.get("brief") ?? undefined,
     title: formData.get("title"),
     content: formData.get("content"),
   });
@@ -146,10 +192,18 @@ export async function updateDojo(_prev: FormState, formData: FormData): Promise<
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("dojos")
-    .update({ title: parsed.data.title, skill_id: parsed.data.skill_id, content: toJson(content) })
+    .update({
+      title: parsed.data.title,
+      skill_id: parsed.data.skill_id,
+      content: toJson(content),
+      ...(parsed.data.brief !== undefined ? { brief: parsed.data.brief || null } : {}),
+    })
     .eq("id", parsed.data.id)
     .select("id, organizations!inner(slug)")
     .maybeSingle();
+  if (error?.code === "23514") {
+    return formError("Choisissez la sous-compétence visée.", { skill_id: "Champ obligatoire" });
+  }
   if (error || !data) {
     if (error) console.error("[dojo] mise à jour", error.message);
     return formError(error ? UNEXPECTED_ERROR : "Vous ne pouvez modifier que vos propres Dojos.");
@@ -204,7 +258,7 @@ export async function duplicateDojo(_prev: FormState, formData: FormData): Promi
   const supabase = await createClient();
   const { data: source } = await supabase
     .from("dojos")
-    .select("organization_id, skill_id, title, content, organizations!inner(slug)")
+    .select("organization_id, kind, skill_id, brief, title, content, organizations!inner(slug)")
     .eq("id", id.data)
     .maybeSingle();
   if (!source) return formError("Dojo introuvable.");
@@ -213,7 +267,9 @@ export async function duplicateDojo(_prev: FormState, formData: FormData): Promi
     .from("dojos")
     .insert({
       organization_id: source.organization_id,
+      kind: source.kind,
       skill_id: source.skill_id,
+      brief: source.brief,
       title: `${source.title} (adapté)`.slice(0, 140),
       content: source.content,
       status: "brouillon",

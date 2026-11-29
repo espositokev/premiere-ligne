@@ -38,12 +38,21 @@ export default async function DojosPage({ params, searchParams }: PageProps<"/e/
       skills: competency.skills
         .map((skill) => ({
           skill,
-          dojos: dojos.filter((d) => d.skillId === skill.id && matches(d)),
+          dojos: dojos.filter(
+            (d) => d.kind === "competence" && d.skillId === skill.id && matches(d),
+          ),
         }))
         .filter((entry) => entry.dojos.length > 0),
     }))
     .filter((group) => group.skills.length > 0);
 
+  const news = dojos.filter((d) => d.kind === "actualite" && matches(d));
+  const skillNames = new Map(
+    (framework?.tree.blocks ?? [])
+      .flatMap((b) => b.competencies)
+      .flatMap((c) => c.skills)
+      .map((skill) => [skill.id, skill.name]),
+  );
   const total = dojos.filter(matches).length;
   const base = `/e/${slug}/dojos`;
 
@@ -89,6 +98,43 @@ export default async function DojosPage({ params, searchParams }: PageProps<"/e/
         />
       ) : (
         <div className="flex flex-col gap-8">
+          {news.length > 0 ? (
+            <section>
+              <h2 className="mb-1 text-lg font-semibold">Sujets d&apos;actualité</h2>
+              <p className="mb-3 text-sm text-muted">
+                Nouveautés, consignes et discours qui changent.
+              </p>
+              <ul className="divide-y divide-line rounded-(--radius-card) border border-line bg-surface">
+                {news.map((dojo) => (
+                  <li key={dojo.id}>
+                    <Link
+                      href={`${base}/${dojo.id}`}
+                      className="flex items-center gap-3 p-4 hover:bg-bone/60"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">{dojo.title}</span>
+                        {dojo.tagline ? (
+                          <span className="block text-sm text-muted">{dojo.tagline}</span>
+                        ) : null}
+                        <span className="mt-1.5 flex flex-wrap gap-2">
+                          <Badge tone="muted">Actualité</Badge>
+                          {dojo.skillId && skillNames.get(dojo.skillId) ? (
+                            <Badge tone="muted">{skillNames.get(dojo.skillId)}</Badge>
+                          ) : null}
+                          {dojo.status !== "valide" ? (
+                            <Badge tone={STATUS_TONES[dojo.status]}>
+                              {DOJO_STATUS_LABELS[dojo.status]}
+                            </Badge>
+                          ) : null}
+                        </span>
+                      </span>
+                      <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {groups.map(({ competency, skills }) => (
             <section key={competency.id}>
               <h2 className="mb-1 text-lg font-semibold">{competency.name}</h2>

@@ -6,6 +6,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   "organization.updated": "Entreprise modifiée",
   "organization.status_changed": "Statut de l'entreprise changé",
   "organization.ai_plan_changed": "Option IA changée",
+  "ai_instructions.updated": "Consignes IA modifiées",
   "organization.purged": "Entreprise supprimée définitivement",
   "invitation.created": "Invitation envoyée",
   "invitation.resent": "Invitation renvoyée",

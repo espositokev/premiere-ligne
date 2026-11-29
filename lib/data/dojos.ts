@@ -3,6 +3,7 @@ import "server-only";
 import {
   parseDojoContent,
   type DojoContent,
+  type DojoKind,
   type DojoSource,
   type DojoStatus,
 } from "@/lib/domain/dojo";
@@ -14,7 +15,8 @@ export type DojoSummary = {
   tagline: string | null;
   status: DojoStatus;
   source: DojoSource;
-  skillId: string;
+  kind: DojoKind;
+  skillId: string | null;
   createdBy: string | null;
   updatedAt: string | null;
 };
@@ -23,7 +25,8 @@ export type DojoDetail = DojoSummary & {
   organizationId: string;
   content: DojoContent;
   pptxPath: string | null;
-  skill: { id: string; name: string; statement: string | null; competencyName: string };
+  skill: { id: string; name: string; statement: string | null; competencyName: string } | null;
+  brief: string | null;
   authorName: string | null;
 };
 
@@ -33,7 +36,7 @@ export async function listDojos(organizationId: string): Promise<DojoSummary[]> 
   const { data, error } = await supabase
     .from("dojos")
     .select(
-      "id, title, tagline:content->>tagline, status, source, skill_id, created_by, updated_at",
+      "id, title, tagline:content->>tagline, status, source, kind, skill_id, created_by, updated_at",
     )
     .eq("organization_id", organizationId)
     .neq("status", "archive")
@@ -45,6 +48,7 @@ export async function listDojos(organizationId: string): Promise<DojoSummary[]> 
     tagline: (d.tagline as string | null) ?? null,
     status: d.status,
     source: d.source,
+    kind: d.kind,
     skillId: d.skill_id,
     createdBy: d.created_by,
     updatedAt: d.updated_at,
@@ -56,13 +60,19 @@ export async function getDojo(organizationId: string, id: string): Promise<DojoD
   const { data } = await supabase
     .from("dojos")
     .select(
-      "id, organization_id, title, content, status, source, skill_id, created_by, updated_at, pptx_path, skills!inner(id, name, statement, competencies!inner(name)), profiles(first_name, last_name)",
+      "id, organization_id, title, content, status, source, kind, brief, skill_id, created_by, updated_at, pptx_path, skills(id, name, statement, competencies(name)), profiles(first_name, last_name)",
     )
     .eq("organization_id", organizationId)
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
   const content = parseDojoContent(data.content);
+  const skill = data.skills as {
+    id: string;
+    name: string;
+    statement: string | null;
+    competencies: { name: string } | null;
+  } | null;
   return {
     id: data.id,
     organizationId: data.organization_id,
@@ -70,17 +80,21 @@ export async function getDojo(organizationId: string, id: string): Promise<DojoD
     tagline: content.tagline,
     status: data.status,
     source: data.source,
+    kind: data.kind,
     skillId: data.skill_id,
     createdBy: data.created_by,
     updatedAt: data.updated_at,
     content,
+    brief: data.brief,
     pptxPath: data.pptx_path,
-    skill: {
-      id: data.skills.id,
-      name: data.skills.name,
-      statement: data.skills.statement,
-      competencyName: data.skills.competencies.name,
-    },
+    skill: skill
+      ? {
+          id: skill.id,
+          name: skill.name,
+          statement: skill.statement,
+          competencyName: skill.competencies?.name ?? "",
+        }
+      : null,
     authorName: data.profiles ? `${data.profiles.first_name} ${data.profiles.last_name}` : null,
   };
 }

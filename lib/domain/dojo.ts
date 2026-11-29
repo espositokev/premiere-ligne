@@ -108,6 +108,15 @@ export type DojoScenario = DojoContent["offline"]["scenarios"][number];
 
 export type DojoStatus = "brouillon" | "a_tester" | "valide" | "archive";
 export type DojoSource = "bibliotheque" | "ia" | "manuel";
+export type DojoKind = "competence" | "actualite";
+
+export const DOJO_KIND_LABELS: Record<DojoKind, string> = {
+  competence: "Compétence de la matrice",
+  actualite: "Sujet d'actualité",
+};
+
+/** « Ce qu'il faut savoir » d'un Dojo d'actualité : la seule source pour l'IA. */
+export const DOJO_BRIEF_MAX = 4000;
 
 export const DOJO_STATUS_LABELS: Record<DojoStatus, string> = {
   brouillon: "Brouillon",
@@ -180,3 +189,14 @@ export const DOJO_PHASES = [
   { key: "online", number: 3, label: "Online", hint: "Observation en rendez-vous client" },
 ] as const;
 export type DojoPhase = (typeof DOJO_PHASES)[number]["key"];
+
+/** Ligne d'en-tête d'un Dojo : la sous-compétence, ou « Sujet d'actualité ». */
+export function dojoContextLabel(dojo: {
+  kind: DojoKind;
+  skill: { name: string; competencyName: string } | null;
+}): string {
+  if (dojo.kind === "actualite") {
+    return dojo.skill ? `Sujet d'actualité · ${dojo.skill.name}` : "Sujet d'actualité";
+  }
+  return dojo.skill ? `${dojo.skill.competencyName} · ${dojo.skill.name}` : "";
+}

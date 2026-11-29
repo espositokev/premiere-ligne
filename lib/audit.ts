@@ -10,6 +10,7 @@ export type AuditAction =
   | "organization.updated"
   | "organization.status_changed"
   | "organization.ai_plan_changed"
+  | "ai_instructions.updated"
   | "invitation.created"
   | "invitation.resent"
   | "invitation.revoked"

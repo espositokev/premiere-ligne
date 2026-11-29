@@ -38,11 +38,17 @@ Méthode Première Ligne pour créer un Dojo :
 
 export type GenerationInput = {
   subject: string;
-  skillName: string;
-  skillStatement: string | null;
-  competencyName: string;
   organizationName: string;
+  /** Sous-compétence visée : obligatoire pour un Dojo de compétence, facultative pour l'actualité. */
+  skill: { name: string; statement: string | null; competencyName: string } | null;
+  /** Dojo d'actualité : ce que le manager a écrit, seule source sur l'entreprise. */
+  brief?: string | null;
 };
+
+/** Consignes suivies par la génération : la méthode et le Dojo de référence. */
+export type DojoInstructions = { method: string; example: unknown };
+
+export const DEFAULT_DOJO_INSTRUCTIONS: DojoInstructions = { method: DOJO_METHOD, example };
 
 export type GenerationResult =
   { ok: true; title: string; content: DojoContent } | { ok: false; error: string };
@@ -51,17 +57,41 @@ export function generationAvailable(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY);
 }
 
-export function buildPrompt(input: GenerationInput): string {
-  return `Crée un Dojo complet pour l'entreprise « ${input.organizationName} ».
+export function buildPrompt(
+  input: GenerationInput,
+  referenceExample: unknown = DEFAULT_DOJO_INSTRUCTIONS.example,
+): string {
+  const skillLine = input.skill
+    ? `Compétence : ${input.skill.competencyName}
+Sous-compétence visée : ${input.skill.name}${input.skill.statement ? ` — « ${input.skill.statement} »` : ""}`
+    : "";
+  const intro = input.brief
+    ? `Crée un Dojo sur un sujet d'actualité pour l'entreprise « ${input.organizationName} » : une nouveauté,
+une consigne ou un changement de discours que les commerciaux doivent maîtriser.
 
 Sujet demandé par le manager : ${input.subject}
-Compétence : ${input.competencyName}
-Sous-compétence visée : ${input.skillName}${input.skillStatement ? ` — « ${input.skillStatement} »` : ""}
+${skillLine ? `${skillLine}\n` : ""}
+Ce qu'il faut savoir, écrit par le manager (SEULE source pour les règles, produits, prix et politiques
+de l'entreprise) :
+"""
+${input.brief}
+"""
+
+Règles pour ce Dojo :
+- N'invente aucune règle, aucun chiffre, aucun prix ni aucune politique de l'entreprise au-delà de ce texte.
+- Si une information manque pour un scénario, écris « [à compléter par le manager] ».
+- Le standard décrit le bon discours à tenir et les formulations à éviter.`
+    : `Crée un Dojo complet pour l'entreprise « ${input.organizationName} ».
+
+Sujet demandé par le manager : ${input.subject}
+${skillLine}`;
+
+  return `${intro}
 
 Voici un Dojo de référence de la bibliothèque Première Ligne. Reprends EXACTEMENT la même structure JSON,
 le même niveau de détail et le même style, mais avec un contenu entièrement adapté au sujet demandé :
 
-${JSON.stringify(example)}
+${JSON.stringify(referenceExample)}
 
 Réponds uniquement par un objet JSON de la forme {"title": "...", "content": {...}}, sans texte autour.`;
 }
@@ -87,7 +117,10 @@ export function parseGeneration(raw: string): GenerationResult {
   }
 }
 
-export async function generateDojo(input: GenerationInput): Promise<GenerationResult> {
+export async function generateDojo(
+  input: GenerationInput,
+  instructions: DojoInstructions = DEFAULT_DOJO_INSTRUCTIONS,
+): Promise<GenerationResult> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     return {
@@ -107,8 +140,8 @@ export async function generateDojo(input: GenerationInput): Promise<GenerationRe
       body: JSON.stringify({
         model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
         max_tokens: 8000,
-        system: DOJO_METHOD,
-        messages: [{ role: "user", content: buildPrompt(input) }],
+        system: instructions.method,
+        messages: [{ role: "user", content: buildPrompt(input, instructions.example) }],
       }),
       signal: AbortSignal.timeout(120_000),
     });

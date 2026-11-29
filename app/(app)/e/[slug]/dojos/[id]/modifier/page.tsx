@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/ui/page";
 import { getOrgContext } from "@/lib/auth/org-context";
 import { getDojo } from "@/lib/data/dojos";
 import { loadOrganizationTree } from "@/lib/data/framework";
-import { canEditDojo } from "@/lib/domain/dojo";
+import { canEditDojo, dojoContextLabel } from "@/lib/domain/dojo";
 import { uuidSchema } from "@/lib/validation/schemas";
 
 export const metadata: Metadata = { title: "Modifier le Dojo" };
@@ -45,14 +45,17 @@ export default async function EditDojoPage({ params }: PageProps<"/e/[slug]/dojo
       >
         ← Voir le Dojo
       </Link>
-      <PageHeader
-        className="mt-3"
-        title="Modifier le Dojo"
-        description={`${dojo.skill.competencyName} · ${dojo.skill.name}`}
-      />
+      <PageHeader className="mt-3" title="Modifier le Dojo" description={dojoContextLabel(dojo)} />
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <DojoEditor
-          dojo={{ id: dojo.id, title: dojo.title, skillId: dojo.skillId, content: dojo.content }}
+          dojo={{
+            id: dojo.id,
+            title: dojo.title,
+            kind: dojo.kind,
+            skillId: dojo.skillId,
+            brief: dojo.brief,
+            content: dojo.content,
+          }}
           skills={skills}
         />
         <aside id="actions" className="flex flex-col gap-4">
