@@ -60,7 +60,7 @@ export default async function CallAnalysisPage({ params }: PageProps<"/e/[slug]/
         fields={{ analysis_id: analysis.id, back }}
         label="Supprimer cette analyse"
         confirmLabel="Oui, supprimer"
-        variant="danger"
+        variant="ghost"
       />
     ) : null;
 
