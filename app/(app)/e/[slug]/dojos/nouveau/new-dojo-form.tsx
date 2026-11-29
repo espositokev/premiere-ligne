@@ -15,11 +15,13 @@ export function NewDojoForm({
   organizationId,
   options,
   defaultSkillId,
+  defaultSubject,
   generation,
 }: {
   organizationId: string;
   options: Option[];
   defaultSkillId?: string;
+  defaultSubject?: string;
   generation: { available: boolean; text: string };
 }) {
   const generationAvailable = generation.available;
@@ -169,7 +171,13 @@ export function NewDojoForm({
               : "Ex. « Relancer un client qui a demandé à réfléchir après un essai »"
           }
         >
-          <Textarea id="dojo-subject" name="subject" required className="min-h-20" />
+          <Textarea
+            id="dojo-subject"
+            name="subject"
+            required
+            className="min-h-20"
+            defaultValue={defaultSubject}
+          />
         </Field>
       ) : (
         <Field label="Titre du Dojo" htmlFor="dojo-title" error={errors.title}>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { startEvaluation } from "@/app/actions/evaluations";
+import { CallAnalysisList } from "@/components/calls/call-analysis-list";
 import { EvaluationHistory } from "@/components/evaluation/evaluation-history";
 import { MemberProgress } from "@/components/evaluation/member-progress";
 import { ProgressSummary } from "@/components/evaluation/progress-summary";
@@ -13,6 +14,7 @@ import { TabsNav } from "@/components/ui/tabs-nav";
 import { getOrgContext } from "@/lib/auth/org-context";
 import { now as currentTime } from "@/lib/clock";
 import { listActions } from "@/lib/data/actions";
+import { listCallAnalyses } from "@/lib/data/call-analyses";
 import { listCoachings } from "@/lib/data/coachings";
 import { formatShortDate, loadProgress } from "@/lib/data/progress";
 import { getOrgSettings } from "@/lib/data/settings";
@@ -28,13 +30,14 @@ export default async function MyProgressPage({ params, searchParams }: PageProps
   const { vue } = await searchParams;
   const context = await getOrgContext(slug);
   if (context.role !== "sales_rep" || !context.membershipId) redirect(`/e/${slug}`);
-  const tab = vue === "historique" ? "historique" : "matrice";
+  const tab = vue === "historique" ? "historique" : vue === "appels" ? "appels" : "matrice";
 
-  const [progress, coachings, actions, settings] = await Promise.all([
+  const [progress, coachings, actions, settings, calls] = await Promise.all([
     loadProgress(context.organization.id, context.membershipId),
     listCoachings(context.organization.id, { memberId: context.membershipId }),
     listActions(context.organization.id, { memberId: context.membershipId }),
     getOrgSettings(context.organization.id),
+    listCallAnalyses(context.membershipId),
   ]);
   const now = currentTime();
   const today = todayInZone(now);
@@ -152,6 +155,9 @@ export default async function MyProgressPage({ params, searchParams }: PageProps
               tabs={[
                 { key: "matrice", label: "Ma matrice", href: base },
                 { key: "historique", label: "Historique", href: `${base}?vue=historique` },
+                ...(calls.length
+                  ? [{ key: "appels", label: "Mes appels", href: `${base}?vue=appels` }]
+                  : []),
               ]}
             />
           </div>
@@ -179,6 +185,8 @@ export default async function MyProgressPage({ params, searchParams }: PageProps
                 selfVoice
               />
             )
+          ) : tab === "appels" ? (
+            <CallAnalysisList analyses={calls} hrefFor={(a) => `/e/${slug}/appels/${a.id}`} />
           ) : (
             <EvaluationHistory
               self

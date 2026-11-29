@@ -669,6 +669,107 @@ await must(
 );
 
 // Seconde entreprise, pour l'isolation.
+// Analyses d'appels (Pack IA) : un bilan validé et un bilan à valider pour Léo.
+{
+  const leo = reps[0];
+  const callDate = (d) => new Date(Date.now() - d * DAY).toISOString().slice(0, 10);
+  const strengths = [0, 1, 2].map((i) => ({
+    skill_id: s(i),
+    title: [
+      "Questions ouvertes dès le début",
+      "Écoute du projet familial",
+      "Rendez-vous d'essai fixé",
+    ][i],
+    evidence: [
+      "« Qu'est-ce qui compte le plus pour vous dans ce projet ? »",
+      "« Un deuxième enfant, donc plus de place : c'est bien ça ? »",
+      "« Samedi 10 heures, je vous prépare le véhicule. »",
+    ][i],
+  }));
+  const improvements = [5, 6, 9].map((i, k) => ({
+    skill_id: s(i),
+    title: [
+      "Reformuler avant de présenter",
+      "Traiter la question du financement",
+      "Valoriser la reprise",
+    ][k],
+    why: [
+      "Le client n'a pas entendu son besoin redit avant la présentation des modèles.",
+      "La question du financement a été repoussée après l'essai, sans réponse concrète.",
+      "La reprise de son véhicule actuel n'a pas été abordée.",
+    ][k],
+    advice: [
+      "Résumez le besoin en une phrase et faites-le valider avant de proposer un modèle.",
+      "Donnez un ordre de mensualité dès la première question, puis proposez d'affiner après l'essai.",
+      "Demandez l'immatriculation du véhicule actuel pour préparer une estimation.",
+    ][k],
+  }));
+  const [validated, pending] = await must(
+    db
+      .from("call_analyses")
+      .insert([
+        {
+          organization_id: org.id,
+          subject_membership_id: leo.id,
+          author_user_id: julienId,
+          title: "Rappel client break familial",
+          call_date: callDate(9),
+          consent_confirmed: true,
+          status: "validee",
+          duration_seconds: 540,
+          summary:
+            "Appel de suivi avec un client qui cherche un break familial. Le rendez-vous d'essai est fixé, la question du financement reste ouverte.",
+          strengths,
+          improvements,
+          analyzed_at: new Date(Date.now() - 9 * DAY).toISOString(),
+          validated_at: new Date(Date.now() - 8 * DAY).toISOString(),
+          audio_deleted_at: new Date(Date.now() - 8 * DAY).toISOString(),
+        },
+        {
+          organization_id: org.id,
+          subject_membership_id: leo.id,
+          author_user_id: julienId,
+          title: "Découverte showroom VO",
+          call_date: callDate(1),
+          consent_confirmed: true,
+          status: "a_valider",
+          duration_seconds: 780,
+          summary:
+            "Découverte d'un client venu pour un SUV d'occasion. Bonne prise de contact, mais la présentation arrive avant d'avoir compris l'usage du véhicule.",
+          strengths,
+          improvements,
+          analyzed_at: new Date(Date.now() - 1 * DAY).toISOString(),
+        },
+      ])
+      .select("id"),
+    "analyses d'appels",
+  );
+  await must(
+    db.from("call_analysis_transcripts").insert({
+      analysis_id: pending.id,
+      organization_id: org.id,
+      transcript:
+        "Intervenant 1 : Bonjour, bienvenue. Qu'est-ce qui vous amène aujourd'hui ?\nIntervenant 2 : Je regarde les SUV d'occasion, pour remplacer ma citadine.\nIntervenant 1 : Très bien, j'ai justement ce modèle qui vient d'arriver…",
+    }),
+    "texte d'appel",
+  );
+  await must(
+    db.from("call_analysis_scores").insert(
+      [0, 1, 2, 5, 6, 9].map((i, k) => ({
+        analysis_id: pending.id,
+        organization_id: org.id,
+        skill_id: s(i),
+        proposed_score: k < 3 ? 3 : 1,
+        justification:
+          k < 3 ? "Observé clairement pendant l'appel." : "Peu présent dans cet appel.",
+      })),
+    ),
+    "notes proposées",
+  );
+  void validated;
+  console.log("→ analyses d'appels : 1 validée, 1 à valider");
+}
+
 const b2b = await organization("Démo Services B2B", "demo-services-b2b", "Vente — socle général");
 const marcId = await user("marc.girard@demo.local", "Marc", "Girard");
 const marc = await member(b2b.id, marcId, "manager");

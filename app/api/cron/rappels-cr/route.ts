@@ -11,6 +11,8 @@ import {
   reminderDue,
   REPORT_REMINDER_DELAY_MS,
 } from "@/lib/domain/coaching";
+import { deleteCallAudio } from "@/lib/calls/process";
+import { AUDIO_RETENTION_DAYS } from "@/lib/domain/call-analysis";
 import { createServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
@@ -113,5 +115,22 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.json({ coachings: due.length, emails: sent });
+  const purged = await purgeOldCallAudio(service, now);
+  return NextResponse.json({ coachings: due.length, emails: sent, audiosSupprimes: purged });
+}
+
+/** Supprime les fichiers audio d'appels de plus de 30 jours (RGPD, DECISIONS.md). */
+async function purgeOldCallAudio(
+  service: ReturnType<typeof createServiceClient>,
+  now: Date,
+): Promise<number> {
+  const limit = new Date(now.getTime() - AUDIO_RETENTION_DAYS * 24 * 3600 * 1000).toISOString();
+  const { data } = await service
+    .from("call_analyses")
+    .select("id, audio_path")
+    .not("audio_path", "is", null)
+    .lt("created_at", limit)
+    .limit(200);
+  for (const row of data ?? []) await deleteCallAudio(row.id, row.audio_path);
+  return data?.length ?? 0;
 }

@@ -1,10 +1,11 @@
-import { CalendarPlus, ClipboardCheck, Settings2 } from "lucide-react";
+import { CalendarPlus, ClipboardCheck, Mic, Settings2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { startEvaluation } from "@/app/actions/evaluations";
 import { ActionPlan } from "@/components/actions/action-plan";
+import { CallAnalysisList } from "@/components/calls/call-analysis-list";
 import { CoachingList } from "@/components/coaching/coaching-list";
 import { SessionList } from "@/components/dojo/session-list";
 import { EvaluationHistory } from "@/components/evaluation/evaluation-history";
@@ -18,6 +19,8 @@ import { TabsNav } from "@/components/ui/tabs-nav";
 import { requireCoach } from "@/lib/auth/require-org";
 import { now as currentTime } from "@/lib/clock";
 import { listActions } from "@/lib/data/actions";
+import { loadAiOverview } from "@/lib/data/ai-usage";
+import { listCallAnalyses } from "@/lib/data/call-analyses";
 import { listCoachings } from "@/lib/data/coachings";
 import { listDojoSessions } from "@/lib/data/dojo-sessions";
 import { canManageMember, listManagerNotes, loadMemberProfile } from "@/lib/data/evaluations";
@@ -29,7 +32,7 @@ import { canAdministerOrg } from "@/lib/domain/roles";
 
 export const metadata: Metadata = { title: "Fiche commercial" };
 
-const TABS = ["matrice", "plan", "coachings", "historique", "notes"] as const;
+const TABS = ["matrice", "plan", "coachings", "appels", "historique", "notes"] as const;
 type Tab = (typeof TABS)[number];
 
 function seniority(hiredAt: string | null) {
@@ -61,12 +64,14 @@ export default async function MemberPage({
   const member = await loadMemberProfile(orgId, memberId);
   if (!member || member.role !== "sales_rep" || !(await canManageMember(memberId))) notFound();
 
-  const [progress, notes, coachings, sessions, actions] = await Promise.all([
+  const [progress, notes, coachings, sessions, actions, calls, aiOverview] = await Promise.all([
     loadProgress(orgId, memberId),
     tab === "notes" ? listManagerNotes(memberId) : Promise.resolve([]),
     listCoachings(orgId, { memberId }),
     tab === "coachings" ? listDojoSessions(orgId, { memberId }) : Promise.resolve([]),
     listActions(orgId, { memberId }),
+    tab === "appels" ? listCallAnalyses(memberId) : Promise.resolve([]),
+    tab === "appels" ? loadAiOverview(orgId) : Promise.resolve(null),
   ]);
   const now = currentTime();
   const today = todayInZone(now);
@@ -176,6 +181,7 @@ export default async function MemberPage({
                   href: `${base}?vue=plan`,
                 },
                 { key: "coachings", label: "Coachings", href: `${base}?vue=coachings` },
+                { key: "appels", label: "Appels", href: `${base}?vue=appels` },
                 { key: "historique", label: "Historique", href: `${base}?vue=historique` },
                 { key: "notes", label: "Notes privées", href: `${base}?vue=notes` },
               ]}
@@ -236,6 +242,34 @@ export default async function MemberPage({
                 )}
               </section>
             </div>
+          ) : null}
+          {tab === "appels" ? (
+            <section className="flex flex-col gap-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-muted">
+                  Un appel ou un rendez-vous enregistré, analysé selon la matrice : 3 points forts,
+                  3 axes de travail et des notes que vous validez.
+                </p>
+                {aiOverview?.plan === "pack_ia" ? (
+                  <Button asChild className="w-full shrink-0 sm:w-auto">
+                    <Link href={`${base}/appels/nouveau`}>
+                      <Mic aria-hidden="true" /> Analyser un appel
+                    </Link>
+                  </Button>
+                ) : null}
+              </div>
+              {aiOverview?.plan !== "pack_ia" ? (
+                <EmptyState
+                  icon={Mic}
+                  title="L'analyse d'appels fait partie du Pack IA"
+                  text="Contactez Première Ligne pour l'activer sur votre espace."
+                />
+              ) : calls.length ? (
+                <CallAnalysisList analyses={calls} hrefFor={(a) => `/e/${slug}/appels/${a.id}`} />
+              ) : (
+                <p className="text-muted">Aucun appel analysé pour l&apos;instant.</p>
+              )}
+            </section>
           ) : null}
           {tab === "historique" ? (
             <EvaluationHistory

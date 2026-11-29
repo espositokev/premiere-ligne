@@ -19,7 +19,7 @@ export default async function NewDojoPage({
   searchParams,
 }: PageProps<"/e/[slug]/dojos/nouveau">) {
   const { slug } = await params;
-  const { competence } = await searchParams;
+  const { competence, sujet } = await searchParams;
   const context = await getOrgContext(slug);
   if (!canCreateDojo(context.role)) redirect(`/e/${slug}/dojos`);
   const [framework, access] = await Promise.all([
@@ -67,6 +67,7 @@ export default async function NewDojoPage({
             organizationId={context.organization.id}
             options={options}
             defaultSkillId={typeof competence === "string" ? competence : undefined}
+            defaultSubject={typeof sujet === "string" ? sujet.slice(0, 400) : undefined}
             generation={generation}
           />
         )}

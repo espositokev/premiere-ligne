@@ -48,6 +48,16 @@ const memberOf = async (email) => {
   ).id;
 };
 const leo = await memberOf("leo.bernard@demo.local");
+const pendingCall = await one(
+  db
+    .from("call_analyses")
+    .select("id")
+    .eq("subject_membership_id", leo)
+    .eq("status", "a_valider")
+    .limit(1)
+    .single(),
+  "analyse d'appel à valider",
+);
 const ines = await memberOf("ines.robert@demo.local");
 const tom = await memberOf("tom.martin@demo.local");
 const toWrite = await one(
@@ -206,6 +216,24 @@ const personas = [
         `${e}/equipe/${leo}?vue=plan`,
         "Son plan de progrès",
         "Les actions, en retard en tête.",
+      ],
+      [
+        "manager-appels",
+        `${e}/equipe/${leo}?vue=appels`,
+        "Ses appels analysés",
+        "Pack IA : chaque appel envoyé, avec son statut.",
+      ],
+      [
+        "manager-analyse-appel",
+        `${e}/appels/${pendingCall.id}`,
+        "Un bilan d'appel à valider",
+        "3 points forts, 3 axes avec un Dojo à créer, des notes proposées à retenir ou écarter.",
+      ],
+      [
+        "manager-appel-envoi",
+        `${e}/equipe/${leo}/appels/nouveau`,
+        "Envoyer un appel",
+        "Le fichier audio et la case « client informé », obligatoire.",
       ],
       [
         "manager-evaluation",

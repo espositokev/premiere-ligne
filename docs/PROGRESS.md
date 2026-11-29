@@ -183,6 +183,6 @@
 
 - ✅ Partie 1 : activation des options par le super admin, compteurs du mois, génération de Dojos réservée aux entreprises avec une option.
 - ✅ Dojos d'actualité (sans sous-compétence) et page Consignes IA pour le super admin.
-- ⏳ Partie 2 : analyse d'appels (audio, case « client informé », transcription, bilan 3 forces / 3 axes, notes proposées validées par le manager, un Dojo par axe).
+- ✅ Partie 2 : analyse d'appels (audio, case « client informé », transcription, bilan 3 forces / 3 axes, notes proposées validées par le manager, un Dojo par axe). Clés Mistral et Anthropic à créer à la mise en ligne.
 - ⏳ Partie 3 : contestation d'une note par le commercial, arbitrée par le manager.
 - ⏳ Plus tard : paiement en ligne des options.

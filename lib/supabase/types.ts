@@ -40,6 +40,44 @@ type OrganizationRow = {
   updated_at: string | null;
 };
 
+type CallAnalysisRow = {
+  id: string;
+  organization_id: string;
+  subject_membership_id: string;
+  author_user_id: string | null;
+  title: string | null;
+  call_date: string;
+  consent_confirmed: boolean;
+  status: "envoi" | "en_cours" | "a_valider" | "validee" | "echec";
+  error: string | null;
+  audio_path: string | null;
+  audio_deleted_at: string | null;
+  duration_seconds: number | null;
+  summary: string | null;
+  strengths: Json;
+  improvements: Json;
+  evaluation_id: string | null;
+  analyzed_at: string | null;
+  validated_at: string | null;
+  created_at: string;
+};
+
+type CallAnalysisTranscriptRow = {
+  analysis_id: string;
+  organization_id: string;
+  transcript: string;
+};
+
+type CallAnalysisScoreRow = {
+  analysis_id: string;
+  skill_id: string;
+  organization_id: string;
+  proposed_score: number;
+  justification: string | null;
+  decision: "proposee" | "acceptee" | "ecartee";
+  final_score: number | null;
+};
+
 type AiInstructionVersionRow = {
   id: string;
   kind: "dojo";
@@ -431,6 +469,57 @@ export type Database = {
         >;
         Update: Partial<OrganizationRow>;
         Relationships: [];
+      };
+      call_analyses: {
+        Row: CallAnalysisRow;
+        Insert: InsertOf<
+          CallAnalysisRow,
+          | "id"
+          | "created_at"
+          | "author_user_id"
+          | "title"
+          | "status"
+          | "error"
+          | "audio_path"
+          | "audio_deleted_at"
+          | "duration_seconds"
+          | "summary"
+          | "strengths"
+          | "improvements"
+          | "evaluation_id"
+          | "analyzed_at"
+          | "validated_at"
+        >;
+        Update: Partial<CallAnalysisRow>;
+        Relationships: [
+          Rel<"call_analyses_organization_id_fkey", ["organization_id"], "organizations", ["id"]>,
+          Rel<
+            "call_analyses_subject_membership_id_organization_id_fkey",
+            ["subject_membership_id", "organization_id"],
+            "memberships",
+            ["id", "organization_id"]
+          >,
+          Rel<"call_analyses_author_user_id_fkey", ["author_user_id"], "profiles", ["id"]>,
+        ];
+      };
+      call_analysis_transcripts: {
+        Row: CallAnalysisTranscriptRow;
+        Insert: CallAnalysisTranscriptRow;
+        Update: Partial<CallAnalysisTranscriptRow>;
+        Relationships: [];
+      };
+      call_analysis_scores: {
+        Row: CallAnalysisScoreRow;
+        Insert: InsertOf<CallAnalysisScoreRow, "decision" | "final_score" | "justification">;
+        Update: Partial<CallAnalysisScoreRow>;
+        Relationships: [
+          Rel<
+            "call_analysis_scores_skill_id_organization_id_fkey",
+            ["skill_id", "organization_id"],
+            "skills",
+            ["id", "organization_id"]
+          >,
+        ];
       };
       ai_instruction_versions: {
         Row: AiInstructionVersionRow;

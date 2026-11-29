@@ -39,7 +39,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Démarrer Supabase en local (avec la boîte mail de test)
-        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare,supavisor,edge-runtime,realtime,storage-api
+        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare,supavisor,edge-runtime,realtime
       - name: Exposer les clés locales à l'application
         run: |
           pnpm exec supabase status -o env > /tmp/supabase.env
@@ -52,6 +52,7 @@ jobs:
             echo "APP_URL=http://localhost:3100"
             echo "SUPABASE_JWT_SECRET=$JWT_SECRET"
             echo "PREVIEW_COOKIE_SECRET=$(openssl rand -hex 32)"
+            echo "PL_AI_SIMULATION=1"
           } >> "$GITHUB_ENV"
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
