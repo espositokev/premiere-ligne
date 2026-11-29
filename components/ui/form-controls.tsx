@@ -144,15 +144,17 @@ export function ConfirmSubmitButton({
     return () => clearTimeout(timer);
   }, [armed]);
 
+  // Deux boutons distincts (clés différentes) : sinon React réutilise le même élément, qui devient
+  // « submit » pendant le clic et envoie le formulaire sans attendre la confirmation.
   if (!armed) {
     return (
-      <Button type="button" variant={variant} size={size} onClick={() => setArmed(true)}>
+      <Button key="arm" type="button" variant={variant} size={size} onClick={() => setArmed(true)}>
         {label}
       </Button>
     );
   }
   return (
-    <Button type="submit" variant="danger" size={size} disabled={pending} autoFocus>
+    <Button key="confirm" type="submit" variant="danger" size={size} disabled={pending} autoFocus>
       {pending ? "…" : confirmLabel}
     </Button>
   );
