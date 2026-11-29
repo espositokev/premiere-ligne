@@ -3,7 +3,7 @@
  */
 
 export type ActionStatus = "a_faire" | "en_cours" | "faite" | "abandonnee";
-export type ActionSource = "coaching" | "evaluation" | "manuelle";
+export type ActionSource = "coaching" | "evaluation" | "manuelle" | "analyse_appel";
 
 export const ACTION_STATUS_LABELS: Record<ActionStatus, string> = {
   a_faire: "À faire",
@@ -16,6 +16,7 @@ export const ACTION_SOURCE_LABELS: Record<ActionSource, string> = {
   coaching: "Coaching",
   evaluation: "Évaluation",
   manuelle: "Ajoutée",
+  analyse_appel: "Analyse d'appel",
 };
 
 type Timing = { status: ActionStatus; dueDate: string | null };

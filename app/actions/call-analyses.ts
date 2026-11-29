@@ -80,8 +80,10 @@ export async function prepareCallUpload(formData: FormData): Promise<PrepareUplo
   }
 
   const context = await getOrgContext(input.slug);
-  if (!COACH_ROLES.has(context.role)) {
-    return { ok: false, state: formError("Seuls les managers analysent des appels.") };
+  // Le manager envoie l'appel d'un commercial qu'il suit, le commercial envoie les siens.
+  const ownCall = input.member_id === context.membershipId;
+  if (!ownCall && !COACH_ROLES.has(context.role)) {
+    return { ok: false, state: formError("Tu ne peux envoyer que tes propres appels.") };
   }
   if (!transcriptionAvailable() || !callAnalysisAvailable()) {
     return {
@@ -170,7 +172,8 @@ export async function startCallAnalysis(analysisId: string): Promise<FormState> 
     return formError(UNEXPECTED_ERROR);
   }
   // Une nouvelle tentative après un échec ne compte pas une deuxième fois.
-  if (analysis.status === "envoi") await recordAiUsage(analysis.organization_id, "analyse_appel");
+  if (analysis.status === "envoi")
+    await recordAiUsage(analysis.organization_id, "analyse_appel", user.id);
   await audit({
     action: "call_analysis.started",
     actorUserId: user.id,
@@ -223,6 +226,72 @@ export async function decideProposedScore(
   return formSuccess(decision === "acceptee" ? "Note retenue" : "Note écartée");
 }
 
+const repViewSchema = z.object({
+  analysis_id: uuidSchema,
+  comment: z
+    .string()
+    .trim()
+    .max(2000, "2000 caractères maximum")
+    .transform((v) => v || null),
+});
+
+/**
+ * Le regard du commercial sur son appel, avant le débrief : sa note et un mot sur chaque
+ * sous-compétence, et un commentaire général. Le manager le voit à côté de l'avis de l'IA.
+ */
+export async function saveRepView(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireUser();
+  const parsed = repViewSchema.safeParse({
+    analysis_id: formData.get("analysis_id"),
+    comment: formData.get("comment") ?? "",
+  });
+  if (!parsed.success) return formError("Vérifiez les champs.", fieldErrors(parsed.error));
+  const { analysis_id, comment } = parsed.data;
+
+  const scores: { skillId: string; score: number | null; comment: string | null }[] = [];
+  for (const skillId of formData.getAll("skill_id")) {
+    const id = uuidSchema.safeParse(skillId);
+    if (!id.success) return formError("Demande invalide.");
+    const rawScore = String(formData.get(`score_${id.data}`) ?? "");
+    const score = rawScore === "" ? null : Number(rawScore);
+    if (score !== null && !(Number.isInteger(score) && score >= 0 && score <= 4)) {
+      return formError("Note invalide.");
+    }
+    const note = String(formData.get(`comment_${id.data}`) ?? "").trim();
+    if (note.length > 500) {
+      return formError("500 caractères maximum par commentaire.", {
+        [`comment_${id.data}`]: "500 caractères maximum",
+      });
+    }
+    scores.push({ skillId: id.data, score, comment: note || null });
+  }
+
+  const supabase = await createClient();
+  const { data: updated, error } = await supabase
+    .from("call_analyses")
+    .update({ rep_comment: comment })
+    .eq("id", analysis_id)
+    .select("id");
+  if (error && error.code !== "42501") {
+    console.error("[analyse appel] regard", error.message);
+    return formError(UNEXPECTED_ERROR);
+  }
+  if (error || !updated?.length) return formError("Ton regard ne peut plus être modifié.");
+  for (const s of scores) {
+    const { error: scoreError } = await supabase
+      .from("call_analysis_scores")
+      .update({ rep_score: s.score, rep_comment: s.comment })
+      .eq("analysis_id", analysis_id)
+      .eq("skill_id", s.skillId);
+    if (scoreError) {
+      console.error("[analyse appel] regard note", scoreError.message);
+      return formError(UNEXPECTED_ERROR);
+    }
+  }
+  revalidatePath("/e", "layout");
+  return formSuccess("Ton regard est enregistré");
+}
+
 /**
  * Validation du bilan par le manager : les notes retenues entrent dans la matrice du commercial
  * (évaluation validée, signée par le manager), le commercial voit son bilan, l'audio est supprimé.
@@ -234,12 +303,19 @@ export async function validateCallAnalysis(
   const user = await requireUser();
   const id = uuidSchema.safeParse(formData.get("analysis_id"));
   if (!id.success) return formError("Demande invalide.");
+  // Axe prioritaire choisi au débrief (index dans les axes de travail), ou aucun.
+  const priorityRaw = String(formData.get("priority") ?? "");
+  const priority = priorityRaw === "" ? null : Number(priorityRaw);
+  if (priority !== null && !(Number.isInteger(priority) && priority >= 0 && priority < 5)) {
+    return formError("Axe prioritaire invalide.");
+  }
+  const dueDate = z.iso.date().safeParse(formData.get("due_date"));
 
   const supabase = await createClient();
   const { data: analysis } = await supabase
     .from("call_analyses")
     .select(
-      "id, organization_id, subject_membership_id, call_date, status, audio_path, organizations!inner(slug)",
+      "id, organization_id, subject_membership_id, call_date, status, audio_path, improvements, organizations!inner(slug)",
     )
     .eq("id", id.data)
     .maybeSingle();
@@ -318,6 +394,34 @@ export async function validateCallAnalysis(
     }
   }
 
+  // L'axe prioritaire devient une action du plan de progrès, créée avec les droits du manager.
+  let actionCreated = false;
+  const improvements = Array.isArray(analysis.improvements)
+    ? (analysis.improvements as { skill_id?: unknown; title?: unknown; advice?: unknown }[])
+    : [];
+  const axis = priority !== null ? improvements[priority] : undefined;
+  if (axis && typeof axis.title === "string") {
+    const { data: action, error: actionError } = await supabase
+      .from("actions")
+      .insert({
+        organization_id: analysis.organization_id,
+        subject_membership_id: analysis.subject_membership_id,
+        skill_id: typeof axis.skill_id === "string" ? axis.skill_id : null,
+        title: axis.title.slice(0, 200),
+        description: typeof axis.advice === "string" ? axis.advice.slice(0, 2000) : null,
+        due_date: dueDate.success ? dueDate.data : null,
+        source: "analyse_appel",
+      })
+      .select("id")
+      .single();
+    if (action && !actionError) {
+      actionCreated = true;
+      await supabase.from("call_analyses").update({ action_id: action.id }).eq("id", analysis.id);
+    } else {
+      console.error("[analyse appel] action", actionError?.message);
+    }
+  }
+
   await deleteCallAudio(analysis.id, analysis.audio_path);
   await audit({
     action: "call_analysis.validated",
@@ -325,14 +429,16 @@ export async function validateCallAnalysis(
     organizationId: analysis.organization_id,
     targetType: "call_analysis",
     targetId: analysis.id,
-    details: { notes_retenues: retained.length },
+    details: { notes_retenues: retained.length, action: actionCreated },
   });
   revalidatePath(`/e/${analysis.organizations.slug}`, "layout");
-  return formSuccess(
+  const parts = [
     retained.length > 0
-      ? `Bilan validé : ${retained.length} note${retained.length > 1 ? "s" : ""} ajoutée${retained.length > 1 ? "s" : ""} à la matrice`
-      : "Bilan validé",
-  );
+      ? `${retained.length} note${retained.length > 1 ? "s" : ""} dans la matrice`
+      : null,
+    actionCreated ? "1 action au plan de progrès" : null,
+  ].filter(Boolean);
+  return formSuccess(parts.length > 0 ? `Débrief validé : ${parts.join(", ")}` : "Débrief validé");
 }
 
 /** Supprime une analyse pas encore validée (mauvais fichier, échec) et son fichier audio. */

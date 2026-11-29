@@ -127,7 +127,7 @@ export async function createDojo(_prev: FormState, formData: FormData): Promise<
       instructions,
     );
     if (!result.ok) return formError(result.error);
-    await recordAiUsage(organization.id, "dojo");
+    await recordAiUsage(organization.id, "dojo", user.id);
     title = result.title;
     content = result.content;
   }

@@ -57,6 +57,8 @@ type CallAnalysisRow = {
   strengths: Json;
   improvements: Json;
   evaluation_id: string | null;
+  rep_comment: string | null;
+  action_id: string | null;
   analyzed_at: string | null;
   validated_at: string | null;
   created_at: string;
@@ -76,6 +78,8 @@ type CallAnalysisScoreRow = {
   justification: string | null;
   decision: "proposee" | "acceptee" | "ecartee";
   final_score: number | null;
+  rep_score: number | null;
+  rep_comment: string | null;
 };
 
 type AiInstructionVersionRow = {
@@ -400,7 +404,7 @@ type ActionRow = {
   description: string | null;
   due_date: string | null;
   status: "a_faire" | "en_cours" | "faite" | "abandonnee";
-  source: "coaching" | "evaluation" | "manuelle";
+  source: "coaching" | "evaluation" | "manuelle" | "analyse_appel";
   coaching_id: string | null;
   created_by: string;
   done_at: string | null;
@@ -487,6 +491,8 @@ export type Database = {
           | "strengths"
           | "improvements"
           | "evaluation_id"
+          | "rep_comment"
+          | "action_id"
           | "analyzed_at"
           | "validated_at"
         >;
@@ -510,7 +516,10 @@ export type Database = {
       };
       call_analysis_scores: {
         Row: CallAnalysisScoreRow;
-        Insert: InsertOf<CallAnalysisScoreRow, "decision" | "final_score" | "justification">;
+        Insert: InsertOf<
+          CallAnalysisScoreRow,
+          "decision" | "final_score" | "justification" | "rep_score" | "rep_comment"
+        >;
         Update: Partial<CallAnalysisScoreRow>;
         Relationships: [
           Rel<

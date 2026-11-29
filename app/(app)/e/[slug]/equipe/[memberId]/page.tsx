@@ -247,8 +247,8 @@ export default async function MemberPage({
             <section className="flex flex-col gap-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-muted">
-                  Un appel ou un rendez-vous enregistré, analysé selon la matrice : 3 points forts,
-                  3 axes de travail et des notes que vous validez.
+                  Un appel enregistré, envoyé par vous ou par le commercial : l&apos;IA prépare un
+                  bilan, il donne son regard, vous décidez ensemble au débrief.
                 </p>
                 {aiOverview?.plan === "pack_ia" ? (
                   <Button asChild className="w-full shrink-0 sm:w-auto">

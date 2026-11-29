@@ -1,10 +1,10 @@
-import { AlarmClock, CalendarClock, ChevronRight, ClipboardPen, FileText } from "lucide-react";
+import { AlarmClock, CalendarClock, ChevronRight, ClipboardPen, FileText, Mic } from "lucide-react";
 import Link from "next/link";
 
 import type { LucideIcon } from "lucide-react";
 
 export type TodoItem = {
-  icon: "coaching" | "report" | "late" | "self";
+  icon: "coaching" | "report" | "late" | "self" | "call";
   title: string;
   text: string;
   href: string;
@@ -16,6 +16,7 @@ const ICONS: Record<TodoItem["icon"], LucideIcon> = {
   report: FileText,
   late: AlarmClock,
   self: ClipboardPen,
+  call: Mic,
 };
 
 /** Encart « À faire pour toi » en tête de « Ma progression » (§4.9). */

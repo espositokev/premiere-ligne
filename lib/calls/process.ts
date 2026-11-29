@@ -4,6 +4,8 @@ import { analyzeCall } from "@/lib/ai/call-analyzer";
 import { transcribeAudio } from "@/lib/ai/transcription";
 import { now } from "@/lib/clock";
 import type { MatrixSkill } from "@/lib/domain/call-analysis";
+import { sendEmail } from "@/lib/email/send";
+import { callAnalysisReadyEmail } from "@/lib/email/templates";
 import { createServiceClient } from "@/lib/supabase/service";
 
 export const CALLS_BUCKET = "appels";
@@ -114,9 +116,85 @@ export async function processCallAnalysis(analysisId: string): Promise<void> {
       })
       .eq("id", analysis.id);
     if (error) throw error;
+    await notifyAnalysisReady(analysis.id);
   } catch (error) {
     console.error("[analyse appel] traitement", error);
     await fail("L'analyse n'a pas abouti. Réessayez dans quelques minutes.");
+  }
+}
+
+function appUrl(): string {
+  return (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+}
+
+/**
+ * Bilan prêt : on prévient l'autre personne du débrief. Appel envoyé par le commercial → ses
+ * managers ; appel envoyé par le manager → le commercial. Un échec d'email ne bloque rien.
+ */
+export async function notifyAnalysisReady(analysisId: string): Promise<void> {
+  try {
+    const db = createServiceClient();
+    const { data: analysis } = await db
+      .from("call_analyses")
+      .select(
+        "id, organization_id, call_date, author_user_id, organizations!inner(slug), memberships!inner(id, user_id, team_id, profiles!inner(first_name, last_name, email))",
+      )
+      .eq("id", analysisId)
+      .maybeSingle();
+    if (!analysis) return;
+    const rep = analysis.memberships;
+    const link = `${appUrl()}/e/${analysis.organizations.slug}/appels/${analysis.id}`;
+    const callDate = new Date(`${analysis.call_date}T12:00:00Z`).toLocaleDateString("fr-FR", {
+      day: "numeric",
+      month: "long",
+    });
+    const { data: author } = analysis.author_user_id
+      ? await db
+          .from("profiles")
+          .select("first_name, last_name")
+          .eq("id", analysis.author_user_id)
+          .maybeSingle()
+      : { data: null };
+    const uploaderName = author ? `${author.first_name} ${author.last_name}` : "Première Ligne";
+    const repName = `${rep.profiles.first_name} ${rep.profiles.last_name}`;
+
+    if (analysis.author_user_id === rep.user_id) {
+      if (!rep.team_id) return;
+      const { data: managers } = await db
+        .from("team_managers")
+        .select("memberships!inner(active, profiles!inner(first_name, email))")
+        .eq("team_id", rep.team_id);
+      for (const m of managers ?? []) {
+        if (!m.memberships.active) continue;
+        await sendEmail({
+          to: m.memberships.profiles.email,
+          ...callAnalysisReadyEmail({
+            firstName: m.memberships.profiles.first_name,
+            repName,
+            uploaderName,
+            callDate,
+            link,
+          }),
+          template: "appel.bilan_pret",
+          organizationId: analysis.organization_id,
+        });
+      }
+    } else {
+      await sendEmail({
+        to: rep.profiles.email,
+        ...callAnalysisReadyEmail({
+          firstName: rep.profiles.first_name,
+          repName: null,
+          uploaderName,
+          callDate,
+          link,
+        }),
+        template: "appel.bilan_pret",
+        organizationId: analysis.organization_id,
+      });
+    }
+  } catch (error) {
+    console.error("[analyse appel] notification", error);
   }
 }
 

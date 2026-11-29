@@ -728,8 +728,10 @@ await must(
         {
           organization_id: org.id,
           subject_membership_id: leo.id,
-          author_user_id: julienId,
+          author_user_id: leo.userId,
           title: "Découverte showroom VO",
+          rep_comment:
+            "Je suis allé trop vite sur le modèle. Je veux travailler la reformulation avant de présenter.",
           call_date: callDate(1),
           consent_confirmed: true,
           status: "a_valider",
@@ -762,12 +764,21 @@ await must(
         proposed_score: k < 3 ? 3 : 1,
         justification:
           k < 3 ? "Observé clairement pendant l'appel." : "Peu présent dans cet appel.",
+        rep_score: [3, 4, 3, 2, 1, null][k],
+        rep_comment: [
+          null,
+          "Le client s'est ouvert tout de suite",
+          null,
+          "J'ai quand même posé deux questions sur l'usage",
+          null,
+          null,
+        ][k],
       })),
     ),
     "notes proposées",
   );
   void validated;
-  console.log("→ analyses d'appels : 1 validée, 1 à valider");
+  console.log("→ analyses d'appels : 1 validée, 1 à débriefer (envoyée par Léo)");
 }
 
 const b2b = await organization("Démo Services B2B", "demo-services-b2b", "Vente — socle général");

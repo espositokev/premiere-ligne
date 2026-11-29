@@ -33,7 +33,8 @@ export function CallUploadForm({
 }: {
   slug: string;
   memberId: string;
-  repFirstName: string;
+  /** Prénom du commercial quand le manager envoie ; null quand le commercial envoie le sien. */
+  repFirstName: string | null;
   today: string;
 }) {
   const router = useRouter();
@@ -152,8 +153,10 @@ export function CallUploadForm({
           <span>
             <span className="font-semibold">Le client a été informé de l&apos;enregistrement.</span>{" "}
             <span className="text-muted">
-              Obligatoire : on n&apos;enregistre pas une conversation sans prévenir. {repFirstName}{" "}
-              sait aussi que ses appels peuvent être analysés pour sa formation.
+              Obligatoire : on n&apos;enregistre pas une conversation sans prévenir.
+              {repFirstName
+                ? ` ${repFirstName} sait aussi que ses appels peuvent être analysés pour sa formation.`
+                : ""}
             </span>
           </span>
         </label>

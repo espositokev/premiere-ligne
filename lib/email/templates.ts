@@ -271,3 +271,35 @@ ${input.items.map((i) => `- ${i.repName}, ${i.when} : ${i.link}`).join("\n")}
 ${SIGNATURE}`;
   return { subject, html, text };
 }
+
+/** Bilan d'appel prêt : la personne qui n'a pas envoyé l'appel est prévenue, pour préparer le débrief. */
+export function callAnalysisReadyEmail(input: {
+  firstName: string;
+  /** Nom du commercial quand l'email va au manager, null quand il va au commercial. */
+  repName: string | null;
+  uploaderName: string;
+  callDate: string;
+  link: string;
+}) {
+  const subject = input.repName
+    ? `Appel de ${input.repName} : bilan prêt à débriefer`
+    : "Le bilan de ton appel est prêt";
+  const intro = input.repName
+    ? `<strong>${escapeHtml(input.uploaderName)}</strong> a envoyé un appel du ${escapeHtml(input.callDate)}. Le bilan de l'IA est prêt : vous pouvez le débriefer ensemble.`
+    : `<strong>${escapeHtml(input.uploaderName)}</strong> a envoyé ton appel du ${escapeHtml(input.callDate)}. Lis le bilan et donne ton regard avant le débrief.`;
+  const introText = input.repName
+    ? `${input.uploaderName} a envoyé un appel du ${input.callDate}. Le bilan de l'IA est prêt : vous pouvez le débriefer ensemble.`
+    : `${input.uploaderName} a envoyé ton appel du ${input.callDate}. Lis le bilan et donne ton regard avant le débrief.`;
+  const html = layout(
+    `Bonjour ${input.firstName},`,
+    `${paragraph(intro)}${button(input.link, "Voir le bilan")}`,
+  );
+  const text = `Bonjour ${input.firstName},
+
+${introText}
+
+Voir le bilan : ${input.link}
+
+${SIGNATURE}`;
+  return { subject, html, text };
+}

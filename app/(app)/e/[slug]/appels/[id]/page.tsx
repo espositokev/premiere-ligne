@@ -3,19 +3,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import {
-  deleteCallAnalysis,
-  retryCallAnalysis,
-  validateCallAnalysis,
-} from "@/app/actions/call-analyses";
+import { deleteCallAnalysis, retryCallAnalysis } from "@/app/actions/call-analyses";
 import { AnalysisRefresher } from "@/components/calls/analysis-refresher";
+import { DebriefValidateForm } from "@/components/calls/debrief-validate-form";
+import { RepViewForm } from "@/components/calls/rep-view-form";
 import { ScoreDecision } from "@/components/calls/score-decision";
 import { ToggleForm } from "@/components/org/toggle-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page";
-import { ScoreBadge } from "@/components/ui/score-badge";
 import { getOrgContext } from "@/lib/auth/org-context";
 import { now } from "@/lib/clock";
 import { getCallAnalysis } from "@/lib/data/call-analyses";
@@ -41,8 +38,10 @@ export default async function CallAnalysisPage({ params }: PageProps<"/e/[slug]/
   const analysis = await getCallAnalysis(id);
   if (!analysis || analysis.organizationId !== context.organization.id) notFound();
 
-  const coach = COACH_ROLES.has(context.role);
-  const toDecide = coach && analysis.status === "a_valider";
+  const isRep = context.membershipId === analysis.subjectMembershipId;
+  const coach = !isRep && COACH_ROLES.has(context.role);
+  const toDebrief = analysis.status === "a_valider";
+  const repFirstName = analysis.repName.split(" ")[0] ?? analysis.repName;
   const back = coach
     ? `/e/${slug}/equipe/${analysis.subjectMembershipId}?vue=appels`
     : `/e/${slug}/moi`;
@@ -52,17 +51,25 @@ export default async function CallAnalysisPage({ params }: PageProps<"/e/[slug]/
   const duration = formatDuration(analysis.durationSeconds);
   const retained = analysis.scores.filter((s) => s.decision === "acceptee");
   const undecided = analysis.scores.filter((s) => s.decision === "proposee").length;
+  const repAnswered =
+    analysis.repComment !== null || analysis.scores.some((s) => s.repScore !== null);
   const showReport = analysis.status === "a_valider" || analysis.status === "validee";
-  const deleteForm =
-    coach && analysis.status !== "validee" ? (
-      <ToggleForm
-        action={deleteCallAnalysis}
-        fields={{ analysis_id: analysis.id, back }}
-        label="Supprimer cette analyse"
-        confirmLabel="Oui, supprimer"
-        variant="ghost"
-      />
-    ) : null;
+  // Le manager supprime une analyse non validée ; le commercial, un appel qu'il a envoyé lui-même.
+  const canDelete =
+    analysis.status !== "validee" &&
+    (coach || (isRep && analysis.authorUserId === context.user.id));
+  const deleteForm = canDelete ? (
+    <ToggleForm
+      action={deleteCallAnalysis}
+      fields={{ analysis_id: analysis.id, back }}
+      label="Supprimer cette analyse"
+      confirmLabel="Oui, supprimer"
+      variant="ghost"
+    />
+  ) : null;
+  const myPlan = isRep
+    ? `/e/${slug}/moi/plan`
+    : `/e/${slug}/equipe/${analysis.subjectMembershipId}?vue=plan`;
 
   return (
     <>
@@ -117,7 +124,7 @@ export default async function CallAnalysisPage({ params }: PageProps<"/e/[slug]/
               </p>
             </div>
           </div>
-          {coach ? (
+          {coach || canDelete ? (
             <div className="flex flex-wrap gap-3">
               {analysis.status !== "envoi" && !analysis.audioDeleted ? (
                 <ToggleForm
@@ -183,60 +190,80 @@ export default async function CallAnalysisPage({ params }: PageProps<"/e/[slug]/
             </Card>
           </div>
 
-          {toDecide ? (
+          {toDebrief && isRep ? (
             <Card>
-              <CardTitle>Notes proposées</CardTitle>
-              <p className="mt-1 mb-4 text-sm text-muted">
-                Proposées par l&apos;IA à partir de cet appel. Retenez, corrigez ou écartez chaque
-                note : seules les notes retenues entreront dans la matrice de{" "}
-                {analysis.repName.split(" ")[0]}.
+              <CardTitle>Ton regard avant le débrief</CardTitle>
+              <p className="mt-1 mb-5 text-sm text-muted">
+                L&apos;IA propose, ton manager et toi décidez. Donne ta note sur chaque
+                sous-compétence et dis ce que tu retiens de l&apos;appel : ton manager le verra à
+                côté de l&apos;avis de l&apos;IA. Tu peux le modifier jusqu&apos;au débrief.
               </p>
-              {analysis.scores.length ? (
-                <ul className="divide-y divide-line">
-                  {analysis.scores.map((score) => (
-                    <ScoreDecision key={score.skillId} analysisId={analysis.id} score={score} />
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-muted">Aucune note proposée pour cet appel.</p>
-              )}
-              <div className="mt-6 flex flex-col gap-2 border-t border-line pt-4">
-                <p className="text-sm text-muted">
-                  {retained.length} note{retained.length > 1 ? "s" : ""} retenue
-                  {retained.length > 1 ? "s" : ""}
-                  {undecided ? ` · ${undecided} sans décision (elles ne seront pas ajoutées)` : ""}.
-                  Une fois validé, le bilan est visible par {analysis.repName.split(" ")[0]} et le
-                  fichier audio est supprimé.
-                </p>
-                <ToggleForm
-                  action={validateCallAnalysis}
-                  fields={{ analysis_id: analysis.id }}
-                  label="Valider le bilan"
-                  confirmLabel="Oui, valider"
-                  variant="secondary"
-                />
-              </div>
+              <RepViewForm
+                analysisId={analysis.id}
+                scores={analysis.scores}
+                comment={analysis.repComment}
+              />
             </Card>
           ) : null}
 
-          {analysis.status === "validee" && retained.length ? (
+          {analysis.scores.length && (!isRep || !toDebrief) ? (
             <Card>
-              <CardTitle>Notes validées</CardTitle>
+              <CardTitle>{toDebrief ? "Débrief" : "Décisions du débrief"}</CardTitle>
+              {toDebrief ? (
+                <p className="mt-1 mb-4 text-sm text-muted">
+                  {repAnswered
+                    ? `L'avis de l'IA, le regard de ${repFirstName}, puis votre décision. Parlez-en ensemble : seules les notes retenues entreront dans sa matrice.`
+                    : `${repFirstName} n'a pas encore donné son regard. Vous pouvez attendre qu'il le fasse, ou en parler directement au débrief.`}
+                </p>
+              ) : null}
               <ul className="mt-3 divide-y divide-line">
-                {retained.map((s) => (
-                  <li key={s.skillId} className="flex items-center justify-between gap-3 py-2">
-                    <span>
-                      <span className="block text-xs text-muted">{s.competencyName}</span>
-                      {s.skillName}
-                    </span>
-                    <ScoreBadge score={s.finalScore} />
-                  </li>
+                {analysis.scores.map((score) => (
+                  <ScoreDecision
+                    key={score.skillId}
+                    analysisId={analysis.id}
+                    score={score}
+                    repFirstName={isRep ? "Toi" : repFirstName}
+                    canDecide={coach && toDebrief}
+                  />
                 ))}
               </ul>
+              {analysis.repComment ? (
+                <div className="mt-4 border-t border-line pt-4">
+                  <p className="text-sm font-semibold">
+                    {isRep ? "Ce que tu retiens" : `Ce que retient ${repFirstName}`}
+                  </p>
+                  <p className="mt-1 text-sm whitespace-pre-line text-muted">
+                    {analysis.repComment}
+                  </p>
+                </div>
+              ) : null}
+              {coach && toDebrief ? (
+                <div className="mt-6 border-t border-line pt-4">
+                  <DebriefValidateForm
+                    analysisId={analysis.id}
+                    axes={analysis.improvements.map((i) => ({
+                      title: i.title,
+                      skillName: i.skillName,
+                    }))}
+                    summary={`${retained.length} note${retained.length > 1 ? "s" : ""} retenue${retained.length > 1 ? "s" : ""}${undecided ? ` · ${undecided} sans décision (elles ne seront pas ajoutées)` : ""}. Une fois validé, le fichier audio est supprimé.`}
+                  />
+                </div>
+              ) : null}
+              {analysis.status === "validee" && analysis.actionId ? (
+                <p className="mt-4 border-t border-line pt-4 text-sm">
+                  Axe prioritaire ajouté au plan de progrès.{" "}
+                  <Link
+                    href={myPlan}
+                    className="font-semibold text-forest-light hover:text-forest-deep"
+                  >
+                    Voir le plan
+                  </Link>
+                </p>
+              ) : null}
             </Card>
           ) : null}
 
-          {coach && analysis.transcript ? (
+          {analysis.transcript ? (
             <Card>
               <details>
                 <summary className="cursor-pointer font-semibold">Texte de l&apos;appel</summary>
@@ -246,8 +273,8 @@ export default async function CallAnalysisPage({ params }: PageProps<"/e/[slug]/
           ) : null}
 
           <p className="text-sm text-muted">
-            Bilan proposé par l&apos;IA à partir de l&apos;appel, relu par le manager. Seules les
-            notes validées par le manager comptent dans la matrice.
+            Bilan proposé par l&apos;IA à partir de l&apos;appel, point de départ du débrief. Seules
+            les notes décidées au débrief comptent dans la matrice.
             {analysis.audioDeleted ? " Le fichier audio a été supprimé." : ""}
           </p>
           {deleteForm}

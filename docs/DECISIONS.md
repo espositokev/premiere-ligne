@@ -162,3 +162,16 @@ Coût estimé : moins d'1 € par appel analysé (transcription de 30 minutes, b
 - **Axe de travail → Dojo** : le bouton ouvre « Nouveau Dojo » avec la sous-compétence et le sujet préremplis (le quota de Dojos s'applique).
 - **Simulation** : `PL_AI_SIMULATION=1` (développement et tests automatiques) remplace transcription et analyse par un exemple ; jamais actif en production (`VERCEL_ENV`).
 - **Mise en ligne** : il faudra une clé `MISTRAL_API_KEY` (compte Mistral) et `ANTHROPIC_API_KEY`.
+
+### Analyse d'appels à deux (29 novembre 2026, remplace en partie la section précédente)
+
+Demande du fondateur : le bilan de l'IA est un point de départ de discussion entre le manager et le commercial.
+
+- **Qui envoie** : le manager (fiche du commercial) ou le commercial lui-même (« Ma progression » › « Mes appels » › « Envoyer un appel »), uniquement ses propres appels. Même case « client informé » obligatoire, même quota du Pack IA. L'usage est compté et lu avec la clé serveur après contrôle des droits, car le commercial ne lit pas le compteur de l'entreprise.
+- **Qui est prévenu** : quand le bilan est prêt, la personne qui n'a pas envoyé l'appel reçoit un email (appel envoyé par le commercial → ses managers ; par le manager → le commercial).
+- **Ce que voit le commercial** : tout, tout de suite (choix du fondateur) : résumé, points forts, axes, notes proposées par l'IA et texte de l'appel. Cela remplace « visible seulement une fois validé ».
+- **Statut « À débriefer »** (anciennement « À valider »). Le commercial donne son regard : sa note (0 à 4) et un mot pour chaque sous-compétence, et ce qu'il retient de l'appel. Seul lui peut l'écrire, jusqu'à la validation (contrôlé dans la base).
+- **Débrief** : le manager voit, pour chaque sous-compétence, l'IA, le commercial et sa décision côte à côte ; un écart de 2 points ou plus est signalé « à discuter ». Seul le manager retient ou écarte une note et valide (contrôlé dans la base).
+- **Axe prioritaire** : à la validation, le manager choisit l'axe décidé ensemble (ou aucun) et une échéance facultative ; il devient une action du plan de progrès (origine « Analyse d'appel »). Le bouton Dojo reste sur chaque axe pour le manager.
+- **Contestation** : elle est intégrée au débrief (le regard du commercial avant la décision). Un bouton de contestation pour les évaluations classiques n'est pas fait pour l'instant.
+- **Suppression** : le commercial peut supprimer un appel qu'il a envoyé tant qu'il n'est pas validé.

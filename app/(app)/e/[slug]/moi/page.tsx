@@ -1,5 +1,6 @@
-import { ClipboardPen, Settings2 } from "lucide-react";
+import { ClipboardPen, Mic, Settings2 } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { startEvaluation } from "@/app/actions/evaluations";
@@ -8,12 +9,14 @@ import { EvaluationHistory } from "@/components/evaluation/evaluation-history";
 import { MemberProgress } from "@/components/evaluation/member-progress";
 import { ProgressSummary } from "@/components/evaluation/progress-summary";
 import { RepTodo, type TodoItem } from "@/components/evaluation/rep-todo";
+import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/form-controls";
 import { EmptyState, PageHeader } from "@/components/ui/page";
 import { TabsNav } from "@/components/ui/tabs-nav";
 import { getOrgContext } from "@/lib/auth/org-context";
 import { now as currentTime } from "@/lib/clock";
 import { listActions } from "@/lib/data/actions";
+import { loadAiOverview } from "@/lib/data/ai-usage";
 import { listCallAnalyses } from "@/lib/data/call-analyses";
 import { listCoachings } from "@/lib/data/coachings";
 import { formatShortDate, loadProgress } from "@/lib/data/progress";
@@ -32,13 +35,16 @@ export default async function MyProgressPage({ params, searchParams }: PageProps
   if (context.role !== "sales_rep" || !context.membershipId) redirect(`/e/${slug}`);
   const tab = vue === "historique" ? "historique" : vue === "appels" ? "appels" : "matrice";
 
-  const [progress, coachings, actions, settings, calls] = await Promise.all([
+  const [progress, coachings, actions, settings, calls, aiOverview] = await Promise.all([
     loadProgress(context.organization.id, context.membershipId),
     listCoachings(context.organization.id, { memberId: context.membershipId }),
     listActions(context.organization.id, { memberId: context.membershipId }),
     getOrgSettings(context.organization.id),
     listCallAnalyses(context.membershipId),
+    loadAiOverview(context.organization.id),
   ]);
+  const packIa = aiOverview.plan === "pack_ia";
+  const toDebrief = calls.filter((c) => c.status === "a_valider");
   const now = currentTime();
   const today = todayInZone(now);
   const nextCoaching = groupCoachings(coachings, now).upcoming[0];
@@ -73,6 +79,12 @@ export default async function MyProgressPage({ params, searchParams }: PageProps
             },
           ]
         : []),
+    ...toDebrief.slice(0, 2).map((c) => ({
+      icon: "call" as const,
+      title: "Bilan d'appel à débriefer",
+      text: c.title ?? "Donne ton regard sur les notes avant le débrief",
+      href: `/e/${slug}/appels/${c.id}`,
+    })),
     ...(nextCoaching
       ? [
           {
@@ -155,7 +167,7 @@ export default async function MyProgressPage({ params, searchParams }: PageProps
               tabs={[
                 { key: "matrice", label: "Ma matrice", href: base },
                 { key: "historique", label: "Historique", href: `${base}?vue=historique` },
-                ...(calls.length
+                ...(calls.length || packIa
                   ? [{ key: "appels", label: "Mes appels", href: `${base}?vue=appels` }]
                   : []),
               ]}
@@ -186,7 +198,26 @@ export default async function MyProgressPage({ params, searchParams }: PageProps
               />
             )
           ) : tab === "appels" ? (
-            <CallAnalysisList analyses={calls} hrefFor={(a) => `/e/${slug}/appels/${a.id}`} />
+            <section className="flex flex-col gap-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-muted">
+                  Envoie un appel enregistré : l&apos;IA prépare un bilan, tu donnes ton regard,
+                  puis vous en parlez avec ton manager.
+                </p>
+                {packIa ? (
+                  <Button asChild className="w-full shrink-0 sm:w-auto">
+                    <Link href={`${base}/appels/nouveau`}>
+                      <Mic aria-hidden="true" /> Envoyer un appel
+                    </Link>
+                  </Button>
+                ) : null}
+              </div>
+              {calls.length ? (
+                <CallAnalysisList analyses={calls} hrefFor={(a) => `/e/${slug}/appels/${a.id}`} />
+              ) : (
+                <p className="text-muted">Aucun appel pour l&apos;instant.</p>
+              )}
+            </section>
           ) : (
             <EvaluationHistory
               self

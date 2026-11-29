@@ -8,7 +8,7 @@ export type ScoreDecision = "proposee" | "acceptee" | "ecartee";
 export const CALL_STATUS_LABELS: Record<CallAnalysisStatus, string> = {
   envoi: "Envoi du fichier",
   en_cours: "Analyse en cours",
-  a_valider: "À valider",
+  a_valider: "À débriefer",
   validee: "Validé",
   echec: "Échec",
 };

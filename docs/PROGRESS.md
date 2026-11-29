@@ -184,5 +184,6 @@
 - ✅ Partie 1 : activation des options par le super admin, compteurs du mois, génération de Dojos réservée aux entreprises avec une option.
 - ✅ Dojos d'actualité (sans sous-compétence) et page Consignes IA pour le super admin.
 - ✅ Partie 2 : analyse d'appels (audio, case « client informé », transcription, bilan 3 forces / 3 axes, notes proposées validées par le manager, un Dojo par axe). Clés Mistral et Anthropic à créer à la mise en ligne.
-- ⏳ Partie 3 : contestation d'une note par le commercial, arbitrée par le manager.
+- ✅ Analyse d'appels à deux : le commercial envoie ses appels et voit le bilan tout de suite, donne son regard sur chaque note, débrief en 3 colonnes (IA, commercial, manager), axe prioritaire ajouté au plan de progrès, email à l'autre personne quand le bilan est prêt.
+- ⏳ Plus tard, si besoin : contester une note d'une évaluation classique.
 - ⏳ Plus tard : paiement en ligne des options.

@@ -226,8 +226,8 @@ const personas = [
       [
         "manager-analyse-appel",
         `${e}/appels/${pendingCall.id}`,
-        "Un bilan d'appel à valider",
-        "3 points forts, 3 axes avec un Dojo à créer, des notes proposées à retenir ou écarter.",
+        "Le débrief d'un appel",
+        "L'IA, le regard de Léo et la décision du manager côte à côte, puis l'axe prioritaire.",
       ],
       [
         "manager-appel-envoi",
@@ -284,6 +284,24 @@ const personas = [
         `${e}/coachings/demander`,
         "Demander un coaching",
         "Il choisit ce qu'il veut travailler.",
+      ],
+      [
+        "commercial-appels",
+        `${e}/moi?vue=appels`,
+        "Mes appels",
+        "Il envoie ses appels lui-même ; son manager est prévenu.",
+      ],
+      [
+        "commercial-regard-appel",
+        `${e}/appels/${pendingCall.id}`,
+        "Son regard avant le débrief",
+        "Tout le bilan tout de suite, et sa note face à chaque note de l'IA.",
+      ],
+      [
+        "commercial-appel-envoi",
+        `${e}/moi/appels/nouveau`,
+        "Envoyer un de ses appels",
+        "Même écran que le manager, en tutoiement.",
       ],
     ],
   },

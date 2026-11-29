@@ -80,12 +80,10 @@ insert into public.call_analysis_transcripts (analysis_id, organization_id, tran
 
 -- Le commercial ne voit ni le bilan non validé ni le texte de l'appel.
 select pg_temp.login('00000000-0000-0000-0000-0000000000a3');
-select is((select count(*)::int from public.call_analyses), 0, 'le commercial ne voit pas un bilan à valider');
+select is((select count(*)::int from public.call_analyses), 1, 'le commercial voit son bilan à débriefer');
 select throws_ok(
-  $$ insert into public.call_analyses (organization_id, subject_membership_id, call_date, consent_confirmed, author_user_id)
-     values ('aaaaaaaa-0000-0000-0000-000000000000', '10000000-0000-0000-0000-000000000003', '2026-11-28', true,
-             '00000000-0000-0000-0000-0000000000a3') $$,
-  '42501', null, 'le commercial n''envoie pas d''appel lui-même');
+  $$ update public.call_analyses set status = 'validee' where id = '30000000-0000-0000-0000-000000000001' $$,
+  '42501', null, 'le commercial ne valide pas son bilan');
 select pg_temp.logout();
 
 select pg_temp.login('00000000-0000-0000-0000-0000000000a2');
@@ -102,7 +100,7 @@ select pg_temp.logout();
 
 select pg_temp.login('00000000-0000-0000-0000-0000000000a3');
 select is((select count(*)::int from public.call_analyses), 1, 'le commercial voit son bilan validé');
-select is((select count(*)::int from public.call_analysis_transcripts), 0, 'le commercial ne voit pas le texte de l''appel');
+select is((select count(*)::int from public.call_analysis_transcripts), 1, 'le commercial lit le texte de son appel');
 select pg_temp.logout();
 
 select pg_temp.login('00000000-0000-0000-0000-0000000000a4');

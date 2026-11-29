@@ -67,10 +67,13 @@ export default async function NewCallAnalysisPage({
                   L&apos;appel est transcrit, puis analysé selon votre matrice (1 à 2 minutes).
                 </li>
                 <li>Vous recevez 3 points forts, 3 axes de travail et des notes proposées.</li>
-                <li>Vous retenez ou corrigez chaque note, puis vous validez le bilan.</li>
                 <li>
-                  {member.firstName} voit son bilan validé ; les notes retenues entrent dans sa
-                  matrice.
+                  {member.firstName} voit le bilan tout de suite et donne son regard sur chaque
+                  note.
+                </li>
+                <li>
+                  Au débrief, vous décidez des notes et de l&apos;axe prioritaire, puis vous
+                  validez.
                 </li>
               </ol>
             </Card>
