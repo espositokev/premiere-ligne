@@ -68,7 +68,10 @@ test.describe("Analyse d'appels", () => {
     await expect(page.getByText(/1 note retenue/)).toBeVisible();
     await page.getByRole("button", { name: "Valider le bilan" }).click();
     await page.getByRole("button", { name: "Oui, valider" }).click();
-    await expect(page.getByText(/Bilan validé/).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Notes validées" })).toBeVisible();
+    await expect(
+      page.getByText("Le fichier audio a été supprimé.", { exact: false }),
+    ).toBeVisible();
 
     const repContext = await browser.newContext();
     const repPage = await repContext.newPage();
