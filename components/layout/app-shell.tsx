@@ -197,13 +197,20 @@ export function AppShell({
   );
 }
 
+// Particules ignorées : « Marie-Charlotte de La Rochefoucauld » donne « MR », pas « MD ».
+const PARTICLES = new Set(["de", "du", "des", "la", "le", "d'", "van", "von", "da", "di"]);
+
 function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
+  const words = name.split(/\s+/).filter(Boolean);
+  const first = words[0] ?? "";
+  const last = words.slice(1).find((w) => !PARTICLES.has(w.toLowerCase()));
+  // Lettre par lettre au sens de l'écran (accents, emoji) : première « graphie », pas premier octet.
+  const head = (w: string | undefined) =>
+    w
+      ? (Array.from(new Intl.Segmenter("fr", { granularity: "grapheme" }).segment(w))[0]?.segment ??
+        "")
+      : "";
+  return (head(first) + head(last)).toUpperCase();
 }
 
 function UserMenu({

@@ -48,15 +48,17 @@ export function TeamTable({
           <li key={r.id}>
             <Link
               href={`/e/${slug}/equipe/${r.id}`}
-              className="flex items-center gap-3 rounded-(--radius-card) border border-line bg-surface px-4 py-3"
+              className="flex items-center gap-3 rounded-(--radius-card) border border-line bg-surface px-4 py-3 transition-[background-color,transform] duration-100 ease-out hover:bg-bone active:scale-[0.99] active:bg-bone motion-reduce:active:scale-100"
             >
               <div className="min-w-0 flex-1">
-                <p className="font-semibold">{r.name}</p>
+                <p className="line-clamp-2 font-semibold" title={r.name}>
+                  {r.name}
+                </p>
                 <p className="text-xs text-muted">
                   {showTeam && r.teamName ? `${r.teamName} · ` : ""}Éval.{" "}
                   {shortDate(r.lastEvaluatedAt)} ·{" "}
                   <span className={cn(late(r) && "font-semibold text-danger")}>
-                    Coaching {shortDate(r.lastCoachingAt)}
+                    {r.lastCoachingAt ? `Coaching ${shortDate(r.lastCoachingAt)}` : "Jamais coaché"}
                   </span>
                   {r.overdueActions ? (
                     <span className="font-semibold text-danger">

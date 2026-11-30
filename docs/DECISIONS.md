@@ -188,3 +188,8 @@ Le fondateur a choisi d'appliquer le skill apple-design (principes de design d'A
 - **Coachings** : statut sur la ligne du nom (la date ne se coupe plus), jours vides de la semaine en lignes compactes, flèches de semaine en icônes sur téléphone.
 - **Actions en retard** : plus de carte rouge ni de pastille en double, la date en rouge suffit.
 - Corrigés au passage : la page d'accueil débordait à droite sur téléphone ; les noms longs du radar étaient coupés.
+
+### mobile-native et break-ui (30 novembre 2026)
+
+- **mobile-native** : la page va jusque sous l'encoche (`viewport-fit=cover`) et les barres gardent leurs marges de sécurité ; le clavier réduit la page au lieu de la recouvrir ; plus de flash gris au toucher ni de délai de double-tap ; un appui long sur un bouton ne sélectionne pas son texte ; plus de « tirer pour rafraîchir » ; barre d'état blanche, comme l'en-tête. Le zoom reste autorisé (accessibilité). Les champs étaient déjà à 16 px (pas de zoom à la saisie). À vérifier sur un vrai téléphone.
+- **break-ui** : `DEMO_DATA=pire node scripts/seed-demo.mjs` (ou la visite guidée lancée avec « pire ») remplit l'appli avec les pires données réalistes : nom d'entreprise et d'équipe très longs, « Marie-Charlotte de La Rochefoucauld-Montbel », « Jo Li », intitulé d'action de 140 caractères. Jamais pour une démonstration client. Corrigé : initiales « MR » et non « MD » (particules ignorées, lettres accentuées ou emoji gérés) ; « Jamais coaché » au lieu de « Coaching — » ; nom sur deux lignes au plus dans la liste de l'équipe ; « 1 coaching à venir » au singulier.

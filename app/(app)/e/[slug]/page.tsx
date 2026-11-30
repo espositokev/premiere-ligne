@@ -284,7 +284,7 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
             className="mb-8"
             tiles={[
               {
-                label: "Coachings à venir",
+                label: data.upcoming.length === 1 ? "Coaching à venir" : "Coachings à venir",
                 value: data.upcoming.length,
                 hint: "sur 14 jours",
                 href: `${base}/coachings?vue=semaine`,
@@ -300,7 +300,7 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
                 hint: "évalués depuis 90 jours",
               },
               {
-                label: "Commerciaux",
+                label: reps.length === 1 ? "Commercial" : "Commerciaux",
                 value: reps.length,
                 href: `${base}/equipe`,
               },
