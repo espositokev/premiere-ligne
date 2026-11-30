@@ -12,7 +12,7 @@ test.describe("Pilotage", () => {
     const seed = await seedTeam(uniqueSuffix());
     await loginWithCode(page, seed.managerEmail);
     await page.goto(`/e/${seed.slug}`);
-    await expect(page.getByText("Jamais coaché")).toBeVisible();
+    await expect(page.getByText("Jamais coaché").first()).toBeVisible();
     await expect(page.getByText("Points faibles de l'équipe")).toBeVisible();
     const csv = await page.request.get(`/e/${seed.slug}/export/commerciaux`);
     expect(csv.status()).toBe(200);
