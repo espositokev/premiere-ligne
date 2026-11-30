@@ -4,6 +4,8 @@
 
 **Produit.** SaaS multi-entreprises de Première Ligne (conseil et formation des forces de vente, « On forme là où ça se joue. »). Les managers évaluent leurs commerciaux sur un référentiel de compétences (notes 0 à 4), font des coachings terrain avec compte rendu, suivent un plan de progrès et assignent des Dojos (exercices d'entraînement). Chaque commercial voit sa progression. Utilisé surtout sur téléphone, entre deux rendez-vous : chaque écran doit être simple et rapide.
 
+**Design.** Avant de créer ou de modifier un écran, lire `DESIGN.md`.
+
 **Référence.** `docs/SPEC.md` (cahier des charges complet) ; écarts et choix dans `docs/DECISIONS.md` (prioritaires sur la spec) ; avancement dans `docs/PROGRESS.md`. Travailler étape par étape (§16 de la spec), une branche par étape.
 
 **Fondateur.** Kevin, non développeur. Lui expliquer en français simple ce qu'il doit faire lui-même, pas à pas. Ne jamais créer de compte ni saisir de mot de passe à sa place.
