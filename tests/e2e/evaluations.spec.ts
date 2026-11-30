@@ -67,6 +67,12 @@ test.describe("Évaluations", () => {
     await repPage.getByRole("button", { name: "Valider mon auto-évaluation" }).click();
     await repPage.getByRole("button", { name: "Confirmer la validation" }).click();
     await expect(repPage.getByRole("heading", { name: "Ma progression" })).toBeVisible();
+    // Sur téléphone, les compétences de la matrice sont repliées : on ouvre « Accueil ».
+    const accueil = repPage.getByRole("button", { name: /^Accueil/ });
+    if ((await accueil.getAttribute("aria-expanded")) === "false" && (await accueil.isVisible())) {
+      const box = await accueil.boundingBox();
+      if (box && (repPage.viewportSize()?.width ?? 1280) < 768) await accueil.click();
+    }
     await expect(repPage.getByText(/Moi : 4/)).toBeVisible();
     await repContext.close();
   });
