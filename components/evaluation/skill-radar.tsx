@@ -37,8 +37,8 @@ export function SkillRadar({
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart
             data={data}
-            outerRadius="68%"
-            margin={{ top: 8, right: 36, bottom: 8, left: 36 }}
+            outerRadius="62%"
+            margin={{ top: 8, right: 56, bottom: 8, left: 56 }}
           >
             <PolarGrid stroke="var(--color-line)" />
             <PolarAngleAxis dataKey="axis" tick={{ fill: "var(--color-muted)", fontSize: 10 }} />

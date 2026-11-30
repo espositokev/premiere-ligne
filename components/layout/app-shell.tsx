@@ -114,7 +114,7 @@ export function AppShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* En-tête (mobile) */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-surface px-4 lg:hidden">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line/60 bg-surface/80 px-4 backdrop-blur-xl backdrop-saturate-150 lg:hidden [@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none">
           <div className="flex min-w-0 items-center gap-2">
             <Logo kind="mark" className="h-7" />
             <span className="truncate font-display text-sm font-semibold">{contextLabel}</span>
@@ -160,7 +160,7 @@ export function AppShell({
         {mobileNav.length > 1 ? (
           <nav
             aria-label="Navigation principale"
-            className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+            className="fixed inset-x-0 bottom-0 z-20 border-t border-line/60 bg-surface/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 lg:hidden [@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
           >
             <ul className="mx-auto flex max-w-lg">
               {mobileNav.map((item) => {

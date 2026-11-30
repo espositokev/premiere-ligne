@@ -19,18 +19,21 @@ export function StatTiles({ tiles, className }: { tiles: StatTile[]; className?:
         const content = (
           <Card
             className={cn(
-              "h-full transition-colors",
-              tile.href && "group-hover:border-forest",
-              tile.alert && "border-danger/40 bg-danger/[0.03]",
+              "h-full transition-[border-color,transform] duration-100 ease-out",
+              tile.href &&
+                "group-hover:border-forest group-active:scale-[0.98] motion-reduce:group-active:scale-100",
             )}
           >
             <p
               className={cn(
-                "font-display text-3xl font-semibold tabular-nums sm:text-4xl",
+                "flex items-center gap-2 font-display text-3xl font-semibold tracking-[-0.02em] tabular-nums sm:text-4xl",
                 tile.alert && "text-danger",
               )}
             >
               {tile.value}
+              {tile.alert ? (
+                <span aria-hidden="true" className="size-2 rounded-full bg-danger" />
+              ) : null}
             </p>
             <p className="mt-1 text-sm font-medium">{tile.label}</p>
             {tile.hint ? <p className="text-xs text-muted">{tile.hint}</p> : null}

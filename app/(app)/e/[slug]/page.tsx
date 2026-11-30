@@ -6,6 +6,7 @@ import { CoachingList } from "@/components/coaching/coaching-list";
 import { CoachingsChart } from "@/components/dashboard/coachings-chart";
 import { StatTiles } from "@/components/dashboard/stat-tiles";
 import { TeamTable } from "@/components/dashboard/team-table";
+import { TodayList, type TodayItem } from "@/components/dashboard/today-list";
 import { WeakestSkills } from "@/components/dashboard/weakest-skills";
 import { SkillRadar } from "@/components/evaluation/skill-radar";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { PageHeader, SectionTitle } from "@/components/ui/page";
 import { requireCoach } from "@/lib/auth/require-org";
 import type { CoachingSummary } from "@/lib/data/coachings";
 import { loadDashboard } from "@/lib/data/dashboard";
+import { daysSinceEnd, formatShortDay, todayInZone } from "@/lib/domain/coaching";
 import { listInvitations, listMembers, listTeams } from "@/lib/data/organization";
 import { canAdministerOrg } from "@/lib/domain/roles";
 import { cn } from "@/lib/utils";
@@ -70,13 +72,56 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
   const data = await loadDashboard(orgId, context.role);
   const hrefCoaching = (c: CoachingSummary) => `${base}/coachings/${c.id}`;
 
+  // Le manager ouvre l'appli entre deux rendez-vous : ce qu'il doit faire passe en premier, dans
+  // une seule liste, du plus urgent au moins urgent.
+  const todo: TodayItem[] = [
+    ...data.toWrite.slice(0, 5).map((c) => {
+      const late = daysSinceEnd(c, data.now);
+      return {
+        key: `cr-${c.id}`,
+        kind: "report" as const,
+        title: `Compte rendu · ${c.subjectName}`,
+        detail: `Coaching du ${formatShortDay(c.scheduledAt)}`,
+        aside: late > 0 ? `${late} j de retard` : "À rédiger",
+        urgent: late >= 2,
+        href: hrefCoaching(c),
+      };
+    }),
+    ...data.requests.slice(0, 4).map((r) => ({
+      key: `dm-${r.id}`,
+      kind: "request" as const,
+      title: `Demande de coaching · ${r.requesterName}`,
+      detail: r.message ?? "Sans message",
+      aside: "Répondre",
+      href: `${base}/coachings?vue=demandes`,
+    })),
+    ...data.withoutCoaching.slice(0, 6).map((r) => ({
+      key: `sv-${r.id}`,
+      kind: "follow" as const,
+      title: `Planifier · ${r.name}`,
+      detail:
+        r.daysSinceCoaching === null
+          ? "Jamais coaché"
+          : `Pas de coaching depuis ${r.daysSinceCoaching} jours`,
+      aside: "Planifier",
+      href: `${base}/coachings/nouveau?commercial=${r.id}`,
+    })),
+  ];
+  const todayLabel = new Date(`${todayInZone(data.now)}T12:00:00Z`).toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+
   return (
     <>
       <PageHeader
-        title={context.organization.name}
-        description={admin ? "Pilotage de l'entreprise" : "Votre équipe"}
+        title={admin ? context.organization.name : "Aujourd'hui"}
+        description={
+          admin ? "Pilotage de l'entreprise" : `${context.organization.name} · ${todayLabel}`
+        }
         action={
-          data.rows.length ? (
+          admin && data.rows.length ? (
             <Button asChild variant="outline" size="sm">
               <a href={`${base}/export/commerciaux`} download>
                 <Download aria-hidden="true" /> Exporter (CSV)
@@ -116,106 +161,153 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
         </section>
       ) : null}
 
-      <StatTiles
-        className="mb-4"
-        tiles={[
-          {
-            label: "Comptes rendus à rédiger",
-            value: data.toWrite.length,
-            href: `${base}/coachings`,
-            alert: data.toWrite.length > 0,
-          },
-          {
-            label: "Coachings à venir",
-            value: data.upcoming.length,
-            hint: "sur 14 jours",
-            href: `${base}/coachings?vue=semaine`,
-          },
-          {
-            label: "Demandes de coaching",
-            value: data.requests.length,
-            href: `${base}/coachings?vue=demandes`,
-          },
-          {
-            label: "Sans coaching",
-            value: data.withoutCoaching.length,
-            hint: `depuis plus de ${data.settings.daysWithoutCoaching} jours`,
-            alert: data.withoutCoaching.length > 0,
-          },
-        ]}
-      />
       {admin ? (
-        <StatTiles
-          className="mb-8"
-          tiles={[
-            {
-              label: "Maîtrise moyenne",
-              value: data.mastery === null ? "–" : `${data.mastery} %`,
-              hint: "compétences à 3 ou plus",
-            },
-            {
-              label: "Couverture",
-              value: data.coverage === null ? "–" : `${data.coverage} %`,
-              hint: "commerciaux évalués depuis 90 jours",
-            },
-            {
-              label: "CR sous 48 h",
-              value: data.onTimeRate === null ? "–" : `${data.onTimeRate} %`,
-              hint: "sur les 90 derniers jours",
-            },
-            {
-              label: "Commerciaux",
-              value: reps.length,
-              hint: `${managers.length} manager${managers.length > 1 ? "s" : ""} · ${activeTeams.length} équipe${activeTeams.length > 1 ? "s" : ""}`,
-              href: `${base}/equipe`,
-            },
-          ]}
-        />
-      ) : (
-        <div className="mb-8" />
-      )}
-
-      <div className="grid gap-8 lg:grid-cols-2">
-        <section>
-          <SectionTitle>Comptes rendus à rédiger</SectionTitle>
-          {data.toWrite.length ? (
-            <CoachingList
-              coachings={data.toWrite.slice(0, 5)}
-              now={data.now}
-              hrefFor={hrefCoaching}
+        <>
+          <StatTiles
+            className="mb-4"
+            tiles={[
+              {
+                label: "Comptes rendus à rédiger",
+                value: data.toWrite.length,
+                href: `${base}/coachings`,
+                alert: data.toWrite.length > 0,
+              },
+              {
+                label: "Coachings à venir",
+                value: data.upcoming.length,
+                hint: "sur 14 jours",
+                href: `${base}/coachings?vue=semaine`,
+              },
+              {
+                label: "Demandes de coaching",
+                value: data.requests.length,
+                href: `${base}/coachings?vue=demandes`,
+              },
+              {
+                label: "Sans coaching",
+                value: data.withoutCoaching.length,
+                hint: `depuis plus de ${data.settings.daysWithoutCoaching} jours`,
+                alert: data.withoutCoaching.length > 0,
+              },
+            ]}
+          />
+          {admin ? (
+            <StatTiles
+              className="mb-8"
+              tiles={[
+                {
+                  label: "Maîtrise moyenne",
+                  value: data.mastery === null ? "–" : `${data.mastery} %`,
+                  hint: "compétences à 3 ou plus",
+                },
+                {
+                  label: "Couverture",
+                  value: data.coverage === null ? "–" : `${data.coverage} %`,
+                  hint: "commerciaux évalués depuis 90 jours",
+                },
+                {
+                  label: "CR sous 48 h",
+                  value: data.onTimeRate === null ? "–" : `${data.onTimeRate} %`,
+                  hint: "sur les 90 derniers jours",
+                },
+                {
+                  label: "Commerciaux",
+                  value: reps.length,
+                  hint: `${managers.length} manager${managers.length > 1 ? "s" : ""} · ${activeTeams.length} équipe${activeTeams.length > 1 ? "s" : ""}`,
+                  href: `${base}/equipe`,
+                },
+              ]}
             />
           ) : (
-            <p className="text-muted">Aucun compte rendu en retard</p>
+            <div className="mb-8" />
           )}
-        </section>
-        <section>
-          <SectionTitle>À suivre en priorité</SectionTitle>
-          {data.withoutCoaching.length ? (
-            <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface">
-              {data.withoutCoaching.slice(0, 6).map((r) => (
-                <li key={r.id}>
-                  <Link
-                    href={`${base}/equipe/${r.id}`}
-                    className="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-bone"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">{r.name}</span>
-                      <span className="block text-sm text-danger">
-                        {r.daysSinceCoaching === null
-                          ? "Jamais coaché"
-                          : `Pas de coaching depuis ${r.daysSinceCoaching} jours`}
-                      </span>
-                    </span>
-                    <span className="text-sm font-semibold text-forest-light">Planifier</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted">Tous les commerciaux ont été coachés récemment.</p>
-          )}
-        </section>
-      </div>
+
+          <div className="grid gap-8 lg:grid-cols-2">
+            <section className="min-w-0">
+              <SectionTitle>Comptes rendus à rédiger</SectionTitle>
+              {data.toWrite.length ? (
+                <CoachingList
+                  coachings={data.toWrite.slice(0, 5)}
+                  now={data.now}
+                  hrefFor={hrefCoaching}
+                />
+              ) : (
+                <p className="text-muted">Aucun compte rendu en retard</p>
+              )}
+            </section>
+            <section className="min-w-0">
+              <SectionTitle>À suivre en priorité</SectionTitle>
+              {data.withoutCoaching.length ? (
+                <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface">
+                  {data.withoutCoaching.slice(0, 6).map((r) => (
+                    <li key={r.id}>
+                      <Link
+                        href={`${base}/equipe/${r.id}`}
+                        className="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-bone"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold">{r.name}</span>
+                          <span className="block text-sm text-danger">
+                            {r.daysSinceCoaching === null
+                              ? "Jamais coaché"
+                              : `Pas de coaching depuis ${r.daysSinceCoaching} jours`}
+                          </span>
+                        </span>
+                        <span className="text-sm font-semibold text-forest-light">Planifier</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted">Tous les commerciaux ont été coachés récemment.</p>
+              )}
+            </section>
+          </div>
+        </>
+      ) : (
+        <>
+          <section className="mb-6">
+            <SectionTitle>
+              À faire
+              {todo.length ? (
+                <span className="ml-2 align-middle text-base font-medium text-muted tabular-nums">
+                  {todo.length}
+                </span>
+              ) : null}
+            </SectionTitle>
+            <TodayList
+              items={todo}
+              empty="Rien d'urgent : comptes rendus à jour, toute l'équipe a été coachée récemment."
+            />
+          </section>
+          <StatTiles
+            className="mb-8"
+            tiles={[
+              {
+                label: "Coachings à venir",
+                value: data.upcoming.length,
+                hint: "sur 14 jours",
+                href: `${base}/coachings?vue=semaine`,
+              },
+              {
+                label: "Maîtrise de l'équipe",
+                value: data.mastery === null ? "–" : `${data.mastery} %`,
+                hint: "compétences à 3 ou plus",
+              },
+              {
+                label: "Couverture",
+                value: data.coverage === null ? "–" : `${data.coverage} %`,
+                hint: "évalués depuis 90 jours",
+              },
+              {
+                label: "Commerciaux",
+                value: reps.length,
+                href: `${base}/equipe`,
+              },
+            ]}
+          />
+        </>
+      )}
 
       {data.hasFramework && data.rows.length ? (
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
@@ -306,7 +398,21 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
 
       {data.rows.length ? (
         <section className="mt-8">
-          <SectionTitle>{admin ? "Tous les commerciaux" : "Mon équipe"}</SectionTitle>
+          <SectionTitle
+            aside={
+              admin ? undefined : (
+                <a
+                  href={`${base}/export/commerciaux`}
+                  download
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest-light hover:underline"
+                >
+                  <Download aria-hidden="true" className="size-4" /> Exporter
+                </a>
+              )
+            }
+          >
+            {admin ? "Tous les commerciaux" : "Mon équipe"}
+          </SectionTitle>
           <TeamTable
             rows={data.rows}
             slug={slug}
