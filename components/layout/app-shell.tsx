@@ -114,7 +114,7 @@ export function AppShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* En-tête (mobile) */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line/60 bg-surface/80 px-4 backdrop-blur-xl backdrop-saturate-150 lg:hidden [@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none">
+        <header className="sticky top-0 z-20 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center justify-between border-b border-line/60 bg-surface/80 px-4 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl backdrop-saturate-150 lg:hidden [@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none">
           <div className="flex min-w-0 items-center gap-2">
             <Logo kind="mark" className="h-7" />
             <span className="truncate font-display text-sm font-semibold">{contextLabel}</span>

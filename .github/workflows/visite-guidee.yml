@@ -4,6 +4,12 @@ name: Visite guidée
 # et publie les captures sur la branche « visite-guidee ».
 on:
   workflow_dispatch:
+    inputs:
+      donnees:
+        description: "Jeu de données : demo (normal) ou pire (noms longs, cas limites)"
+        default: demo
+        type: choice
+        options: [demo, pire]
   push:
     branches: [etape-6-7-pilotage]
 
@@ -43,6 +49,8 @@ jobs:
           } >> "$GITHUB_ENV"
       - name: Données de démonstration
         run: node scripts/seed-demo.mjs
+        env:
+          DEMO_DATA: ${{ inputs.donnees || 'demo' }}
       - run: pnpm exec playwright install --with-deps chromium
       - name: Construire et lancer l'application
         run: |

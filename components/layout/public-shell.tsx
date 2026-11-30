@@ -9,7 +9,7 @@ import { fr } from "@/lib/i18n/fr";
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <header className="border-b border-line bg-surface">
+      <header className="border-b border-line bg-surface pt-[env(safe-area-inset-top,0px)]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" aria-label={`${fr.brand.name}, accueil`}>
             <Logo />

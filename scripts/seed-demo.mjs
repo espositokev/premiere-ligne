@@ -16,6 +16,10 @@
 import { createClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+// DEMO_DATA=pire : mêmes comptes, mais les pires données réalistes (noms composés très longs,
+// prénom de deux lettres, intitulés longs) pour vérifier que rien ne casse (skill break-ui).
+// Jamais pour une démonstration client.
+const WORST = process.env.DEMO_DATA === "pire";
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) {
   console.error("NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont nécessaires.");
@@ -266,7 +270,11 @@ console.log("→ données de démonstration remises à zéro");
 
 await user("admin@demo.local", "Kevin", "Esposito", true);
 
-const org = await organization("Concession Démo", "concession-demo", "Vente automobile");
+const org = await organization(
+  WORST ? "Groupe Automobiles Garonne-Atlantique · Site de Mérignac" : "Concession Démo",
+  "concession-demo",
+  "Vente automobile",
+);
 const claireId = await user("claire.martin@demo.local", "Claire", "Martin");
 const julienId = await user("julien.petit@demo.local", "Julien", "Petit");
 const sarahId = await user("sarah.leroy@demo.local", "Sarah", "Leroy");
@@ -276,7 +284,14 @@ const sarah = await member(org.id, sarahId, "manager", { job_title: "Chef des ve
 
 const nord = (
   await must(
-    db.from("teams").insert({ organization_id: org.id, name: "Équipe Nord" }).select("id").single(),
+    db
+      .from("teams")
+      .insert({
+        organization_id: org.id,
+        name: WORST ? "Équipe véhicules d'occasion Bordeaux-Lac" : "Équipe Nord",
+      })
+      .select("id")
+      .single(),
     "équipe",
   )
 ).id;
@@ -304,6 +319,25 @@ const repsSpec = [
   ["hugo.simon", "Hugo", "Simon", sud, 1.3, "Conseiller commercial VN"],
   ["manon.michel", "Manon", "Michel", sud, 1.9, "Conseillère commerciale VN"],
 ];
+if (WORST) {
+  repsSpec[0] = [
+    "leo.bernard",
+    "Marie-Charlotte",
+    "de La Rochefoucauld-Montbel",
+    nord,
+    1.7,
+    "Conseillère commerciale véhicules d'occasion, reprises et financement",
+  ];
+  repsSpec[2] = ["tom.martin", "Jo", "Li", nord, 1.1, "Vendeur"];
+  repsSpec[3] = [
+    "chloe.dubois",
+    "Chloé",
+    "Dubois-Vasquez de Almeida",
+    nord,
+    2.6,
+    "Conseillère commerciale senior",
+  ];
+}
 const reps = [];
 for (const [login, first, last, team, level, title] of repsSpec) {
   const userId = await user(`${login}@demo.local`, first, last);
@@ -555,7 +589,9 @@ await must(
     {
       organization_id: org.id,
       subject_membership_id: reps[0].id,
-      title: "Relire la fiche « Financement LOA »",
+      title: WORST
+        ? "Relire la fiche « Financement LOA / LLD avec option d'achat » et préparer trois exemples de mensualités pour les clients du samedi matin"
+        : "Relire la fiche « Financement LOA »",
       due_date: dateOnly(3),
       status: "a_faire",
       source: "manuelle",

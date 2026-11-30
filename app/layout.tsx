@@ -29,8 +29,13 @@ export const metadata: Metadata = {
   description: fr.home.lead,
 };
 
+// Sur téléphone (skill mobile-native) : la page va jusque sous l'encoche, les marges de sécurité
+// sont rendues par les barres ; le clavier réduit la page au lieu de la recouvrir ; la barre
+// d'état prend la couleur de l'en-tête (blanc). Le zoom reste autorisé (accessibilité).
 export const viewport: Viewport = {
-  themeColor: "#0b3d2e",
+  themeColor: "#ffffff",
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
