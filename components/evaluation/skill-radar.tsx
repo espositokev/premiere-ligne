@@ -11,6 +11,42 @@ import {
 
 import type { RadarPoint } from "@/lib/domain/evaluation";
 
+type TickProps = {
+  x?: number | string;
+  y?: number | string;
+  textAnchor?: "start" | "middle" | "end" | "inherit";
+  payload?: { value?: string };
+};
+
+/** Libellé d'axe sur deux lignes au besoin : rien n'est coupé sur un écran de téléphone. */
+function AxisTick({ x, y, textAnchor, payload }: TickProps) {
+  const label = payload?.value ?? "";
+  const words = label.split(" ");
+  const lines =
+    label.length > 12 && words.length > 1
+      ? [
+          words.slice(0, Math.ceil(words.length / 2)).join(" "),
+          words.slice(Math.ceil(words.length / 2)).join(" "),
+        ]
+      : [label];
+  return (
+    <text
+      x={x}
+      y={y}
+      textAnchor={textAnchor}
+      fill="var(--color-muted)"
+      fontSize={10}
+      dominantBaseline="central"
+    >
+      {lines.map((line, i) => (
+        <tspan key={line} x={x} dy={i === 0 ? (lines.length > 1 ? "-0.55em" : 0) : "1.1em"}>
+          {line}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
 /**
  * Radar des compétences : un axe par compétence (moyenne de ses sous-compétences, 0 à 4).
  * Dernière évaluation en plein, précédente en clair, auto-évaluation en pointillés (§4.6).
@@ -38,10 +74,10 @@ export function SkillRadar({
           <RadarChart
             data={data}
             outerRadius="62%"
-            margin={{ top: 8, right: 56, bottom: 8, left: 56 }}
+            margin={{ top: 12, right: 44, bottom: 12, left: 44 }}
           >
             <PolarGrid stroke="var(--color-line)" />
-            <PolarAngleAxis dataKey="axis" tick={{ fill: "var(--color-muted)", fontSize: 10 }} />
+            <PolarAngleAxis dataKey="axis" tick={<AxisTick />} />
             <PolarRadiusAxis domain={[0, 4]} tickCount={5} tick={false} axisLine={false} />
             {hasPrevious ? (
               <Radar

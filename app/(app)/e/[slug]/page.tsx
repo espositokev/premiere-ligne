@@ -80,9 +80,9 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
       return {
         key: `cr-${c.id}`,
         kind: "report" as const,
-        title: `Compte rendu · ${c.subjectName}`,
-        detail: `Coaching du ${formatShortDay(c.scheduledAt)}`,
-        aside: late > 0 ? `${late} j de retard` : "À rédiger",
+        title: c.subjectName,
+        detail: `Compte rendu · coaching du ${formatShortDay(c.scheduledAt)}`,
+        aside: late > 0 ? `Retard ${late} j` : "À rédiger",
         urgent: late >= 2,
         href: hrefCoaching(c),
       };
@@ -90,15 +90,15 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
     ...data.requests.slice(0, 4).map((r) => ({
       key: `dm-${r.id}`,
       kind: "request" as const,
-      title: `Demande de coaching · ${r.requesterName}`,
-      detail: r.message ?? "Sans message",
+      title: r.requesterName,
+      detail: r.message ? `Demande de coaching : ${r.message}` : "Demande de coaching",
       aside: "Répondre",
       href: `${base}/coachings?vue=demandes`,
     })),
     ...data.withoutCoaching.slice(0, 6).map((r) => ({
       key: `sv-${r.id}`,
       kind: "follow" as const,
-      title: `Planifier · ${r.name}`,
+      title: r.name,
       detail:
         r.daysSinceCoaching === null
           ? "Jamais coaché"
