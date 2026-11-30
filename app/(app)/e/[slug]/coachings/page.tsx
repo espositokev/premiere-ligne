@@ -204,15 +204,17 @@ export default async function CoachingsPage({
       {tab === "semaine" ? (
         <>
           <div className="mb-4 flex items-center justify-between gap-2">
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="outline" size="sm" className="size-11 px-0 sm:w-auto sm:px-3">
               <Link
                 href={`${base}?vue=semaine&semaine=${shiftDays(monday, -7)}`}
                 aria-label="Semaine précédente"
+                scroll={false}
               >
-                <ChevronLeft aria-hidden="true" /> Précédente
+                <ChevronLeft aria-hidden="true" />
+                <span className="hidden sm:inline">Précédente</span>
               </Link>
             </Button>
-            <p className="text-sm font-semibold">
+            <p className="text-center text-sm font-semibold">
               Semaine du{" "}
               {new Date(`${monday}T12:00:00Z`).toLocaleDateString("fr-FR", {
                 day: "numeric",
@@ -220,12 +222,14 @@ export default async function CoachingsPage({
                 timeZone: "UTC",
               })}
             </p>
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="outline" size="sm" className="size-11 px-0 sm:w-auto sm:px-3">
               <Link
                 href={`${base}?vue=semaine&semaine=${shiftDays(monday, 7)}`}
                 aria-label="Semaine suivante"
+                scroll={false}
               >
-                Suivante <ChevronRight aria-hidden="true" />
+                <span className="hidden sm:inline">Suivante</span>
+                <ChevronRight aria-hidden="true" />
               </Link>
             </Button>
           </div>

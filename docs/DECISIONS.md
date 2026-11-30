@@ -175,3 +175,16 @@ Demande du fondateur : le bilan de l'IA est un point de départ de discussion en
 - **Axe prioritaire** : à la validation, le manager choisit l'axe décidé ensemble (ou aucun) et une échéance facultative ; il devient une action du plan de progrès (origine « Analyse d'appel »). Le bouton Dojo reste sur chaque axe pour le manager.
 - **Contestation** : elle est intégrée au débrief (le regard du commercial avant la décision). Un bouton de contestation pour les évaluations classiques n'est pas fait pour l'instant.
 - **Suppression** : le commercial peut supprimer un appel qu'il a envoyé tant qu'il n'est pas validé.
+
+### Passe de finition « apple-design » (30 novembre 2026)
+
+Le fondateur a choisi d'appliquer le skill apple-design (principes de design d'Apple) à l'appli. Ce qui a changé :
+
+- **Accueil du manager** : « Aujourd'hui » et une seule liste « À faire » (comptes rendus en retard, demandes, commerciaux à planifier), le nom en premier, l'action à droite. Les chiffres deviennent des repères calmes ; le rouge est réservé au retard. Export à côté du tableau de l'équipe.
+- **Retour immédiat à l'appui** : boutons, lignes et cartes s'enfoncent légèrement dès qu'on appuie (désactivé si l'utilisateur réduit les animations).
+- **Barres translucides sur téléphone** (barre du haut, menu du bas), opaques si l'utilisateur réduit la transparence.
+- **Matrice sur téléphone** : chaque compétence est repliée, avec sa moyenne, une pastille par sous-compétence et « N à travailler » ; on l'ouvre d'un geste. Sur ordinateur, tout reste ouvert.
+- **Onglets** : la rangée défile au doigt avec un fondu à droite, l'onglet ouvert est toujours visible, et changer d'onglet ne fait plus remonter la page.
+- **Coachings** : statut sur la ligne du nom (la date ne se coupe plus), jours vides de la semaine en lignes compactes, flèches de semaine en icônes sur téléphone.
+- **Actions en retard** : plus de carte rouge ni de pastille en double, la date en rouge suffit.
+- Corrigés au passage : la page d'accueil débordait à droite sur téléphone ; les noms longs du radar étaient coupés.

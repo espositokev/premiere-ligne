@@ -105,10 +105,7 @@ export function ActionCard({
 
   return (
     <article
-      className={cn(
-        "rounded-(--radius-card) border bg-surface p-4",
-        overdue ? "border-danger/50 bg-danger/[0.03]" : "border-line",
-      )}
+      className={cn("rounded-(--radius-card) border border-line bg-surface p-4")}
       data-action={action.title}
     >
       <div className="flex items-start gap-3">
@@ -158,19 +155,20 @@ export function ActionCard({
             <p className="mt-2 text-sm whitespace-pre-line">{action.description}</p>
           ) : null}
         </div>
-        <Badge
-          tone={
-            overdue
-              ? "danger"
-              : action.status === "faite"
+        {/* En retard : la date le dit déjà, en rouge ; pas de seconde pastille. */}
+        {overdue ? null : (
+          <Badge
+            tone={
+              action.status === "faite"
                 ? "success"
                 : action.status === "en_cours"
                   ? "accent"
                   : "muted"
-          }
-        >
-          {overdue ? "En retard" : ACTION_STATUS_LABELS[action.status]}
-        </Badge>
+            }
+          >
+            {ACTION_STATUS_LABELS[action.status]}
+          </Badge>
+        )}
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">

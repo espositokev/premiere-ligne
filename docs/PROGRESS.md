@@ -187,3 +187,7 @@
 - ✅ Analyse d'appels à deux : le commercial envoie ses appels et voit le bilan tout de suite, donne son regard sur chaque note, débrief en 3 colonnes (IA, commercial, manager), axe prioritaire ajouté au plan de progrès, email à l'autre personne quand le bilan est prêt.
 - ⏳ Plus tard, si besoin : contester une note d'une évaluation classique.
 - ⏳ Plus tard : paiement en ligne des options.
+
+## Finition apple-design (branche etape-9-essai-apple-design)
+
+- ✅ Accueil du manager, fiche commercial (matrice repliable sur téléphone, onglets), coachings (liste, semaine), espace commercial (plan de progrès, à faire).

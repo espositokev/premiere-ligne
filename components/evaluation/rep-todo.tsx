@@ -34,9 +34,7 @@ export function RepTodo({ items }: { items: TodoItem[] }) {
             <li key={item.href + item.title}>
               <Link
                 href={item.href}
-                className={`flex min-h-16 items-center gap-3 rounded-(--radius-card) border px-4 py-3 hover:bg-bone ${
-                  item.urgent ? "border-danger/50 bg-danger/[0.04]" : "border-line bg-surface"
-                }`}
+                className="flex min-h-16 items-center gap-3 rounded-(--radius-card) border border-line bg-surface px-4 py-3 transition-[background-color,transform] duration-100 ease-out hover:bg-bone active:scale-[0.99] active:bg-bone motion-reduce:active:scale-100"
               >
                 <span
                   className={`flex size-10 shrink-0 items-center justify-center rounded-full ${

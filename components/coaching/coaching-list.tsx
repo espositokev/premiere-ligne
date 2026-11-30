@@ -43,12 +43,19 @@ export function CoachingList({
           <li key={c.id}>
             <Link
               href={hrefFor(c)}
-              className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-bone"
+              className="flex min-h-16 items-center gap-3 px-4 py-3 transition-[background-color,transform] duration-100 ease-out hover:bg-bone active:scale-[0.99] active:bg-bone motion-reduce:active:scale-100"
             >
               <div className="min-w-0 flex-1">
-                <p className="font-semibold">
-                  {showRep ? c.subjectName : showCoach ? `Avec ${c.coachName}` : "Coaching"}
-                </p>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="min-w-0 truncate font-semibold">
+                    {showRep ? c.subjectName : showCoach ? `Avec ${c.coachName}` : "Coaching"}
+                  </p>
+                  <Badge tone={STATUS_TONE[status]} className="shrink-0">
+                    {status === "a_rediger" && days > 0
+                      ? `À rédiger · ${days} j`
+                      : COACHING_STATUS_LABELS[status]}
+                  </Badge>
+                </div>
                 <p className="flex items-center gap-1.5 text-sm text-muted">
                   <CalendarClock aria-hidden="true" className="size-3.5 shrink-0" />
                   <span className="first-letter:uppercase">{formatWhen(c.scheduledAt)}</span>
@@ -60,11 +67,6 @@ export function CoachingList({
                   </p>
                 ) : null}
               </div>
-              <Badge tone={STATUS_TONE[status]}>
-                {status === "a_rediger" && days > 0
-                  ? `À rédiger · ${days} j`
-                  : COACHING_STATUS_LABELS[status]}
-              </Badge>
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted" />
             </Link>
           </li>
@@ -99,10 +101,14 @@ export function WeekCalendar({
         return (
           <li
             key={day}
-            className={`rounded-(--radius-card) border bg-surface p-2 md:min-h-40 ${isToday ? "border-forest" : "border-line"}`}
+            className={`rounded-(--radius-card) border bg-surface md:min-h-40 md:p-2 ${
+              items.length === 0
+                ? "flex items-center justify-between gap-3 px-3 py-2 md:block"
+                : "p-3"
+            } ${isToday ? "border-forest" : "border-line"}`}
           >
             <p
-              className={`mb-2 text-sm font-semibold first-letter:uppercase ${isToday ? "text-forest-deep" : "text-muted"}`}
+              className={`text-sm font-semibold first-letter:uppercase md:mb-2 ${items.length ? "mb-2" : ""} ${isToday ? "text-forest-deep" : "text-muted"}`}
             >
               {date.toLocaleDateString("fr-FR", {
                 weekday: "short",
@@ -120,7 +126,7 @@ export function WeekCalendar({
                   <li key={c.id}>
                     <Link
                       href={hrefFor(c)}
-                      className={`block rounded-(--radius-control) px-2 py-1.5 text-xs hover:opacity-90 ${
+                      className={`flex min-h-11 items-center gap-1.5 rounded-(--radius-control) px-3 py-2 text-sm transition-[opacity,transform] duration-100 ease-out hover:opacity-90 active:scale-[0.98] motion-reduce:active:scale-100 md:block md:min-h-0 md:px-2 md:py-1.5 md:text-xs ${
                         c.status === "cloture"
                           ? "bg-forest/8 text-forest-deep"
                           : "bg-fluo/60 text-forest-deep"

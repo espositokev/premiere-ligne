@@ -1,6 +1,5 @@
 import { ArrowDown, ArrowUp, Equal } from "lucide-react";
 
-import { Card } from "@/components/ui/card";
 import { ScoreBadge } from "@/components/ui/score-badge";
 import {
   activeSkills,
@@ -12,7 +11,18 @@ import {
 } from "@/lib/domain/evaluation";
 import type { FrameworkTree } from "@/lib/domain/framework";
 import { SCORE_VALUES } from "@/lib/domain/levels";
+import { levelTone } from "@/lib/domain/levels";
 import { fr } from "@/lib/i18n/fr";
+
+import { CompetencyCard } from "./competency-card";
+
+const DOT_TONE = {
+  low: "bg-level-low",
+  mid: "bg-level-mid",
+  good: "bg-level-good",
+  expert: "bg-level-expert",
+  none: "bg-level-none/40",
+} as const;
 import { cn } from "@/lib/utils";
 
 /**
@@ -98,29 +108,60 @@ export function SkillMatrix({
                 .map((competency) => {
                   const skills = activeSkills(competency);
                   const average = averageOf(skills, read);
+                  const toWork = skills.filter((skill) => {
+                    const score = latest.get(skill.id)?.score;
+                    return score !== undefined && score <= 1;
+                  }).length;
                   return (
-                    <Card key={competency.id} className="p-0">
-                      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-                        <div className="min-w-0">
-                          <h4 className="font-display font-semibold">{competency.name}</h4>
-                          {average.unrated > 0 ? (
-                            <p className="text-xs text-muted">
-                              {average.unrated} non évaluée{average.unrated > 1 ? "s" : ""}
-                            </p>
-                          ) : null}
-                        </div>
-                        <span
-                          className={cn(
-                            "rounded-full px-2.5 py-1 font-display text-sm font-semibold tabular-nums",
-                            average.value === null
-                              ? "bg-level-none/25 text-muted"
-                              : "bg-forest/8 text-forest-deep",
-                          )}
-                          aria-label={`Moyenne ${formatAverage(average.value)} sur 4`}
-                        >
-                          {formatAverage(average.value)}
+                    <CompetencyCard
+                      key={competency.id}
+                      header={
+                        <span className="flex items-center gap-3">
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-display font-semibold tracking-[-0.01em]">
+                              {competency.name}
+                            </span>
+                            <span
+                              className="mt-1 flex items-center gap-1 md:hidden"
+                              aria-hidden="true"
+                            >
+                              {skills.map((skill) => (
+                                <span
+                                  key={skill.id}
+                                  className={cn(
+                                    "size-2 rounded-full",
+                                    DOT_TONE[levelTone(latest.get(skill.id)?.score ?? null)],
+                                  )}
+                                />
+                              ))}
+                            </span>
+                            {toWork > 0 || average.unrated > 0 ? (
+                              <span className="mt-0.5 block text-xs text-muted">
+                                {[
+                                  toWork > 0 ? `${toWork} à travailler` : null,
+                                  average.unrated > 0
+                                    ? `${average.unrated} non évaluée${average.unrated > 1 ? "s" : ""}`
+                                    : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </span>
+                            ) : null}
+                          </span>
+                          <span
+                            className={cn(
+                              "rounded-full px-2.5 py-1 font-display text-sm font-semibold tabular-nums",
+                              average.value === null
+                                ? "bg-level-none/25 text-muted"
+                                : "bg-forest/8 text-forest-deep",
+                            )}
+                            aria-label={`Moyenne ${formatAverage(average.value)} sur 4`}
+                          >
+                            {formatAverage(average.value)}
+                          </span>
                         </span>
-                      </div>
+                      }
+                    >
                       <ul className="divide-y divide-line">
                         {skills.map((skill) => {
                           const current = latest.get(skill.id);
@@ -128,7 +169,7 @@ export function SkillMatrix({
                           return (
                             <li key={skill.id}>
                               <details className="group">
-                                <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-2.5 hover:bg-bone [&::-webkit-details-marker]:hidden">
+                                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 py-2.5 transition-colors duration-100 hover:bg-bone active:bg-bone [&::-webkit-details-marker]:hidden">
                                   <div className="min-w-0 flex-1">
                                     <p className="text-sm font-medium">{skill.name}</p>
                                     <p className="text-xs text-muted">
@@ -160,7 +201,7 @@ export function SkillMatrix({
                           );
                         })}
                       </ul>
-                    </Card>
+                    </CompetencyCard>
                   );
                 })}
             </div>
