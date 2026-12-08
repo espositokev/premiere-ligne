@@ -1,0 +1,242 @@
+# Mise en ligne de Première Ligne (production).
+# Lancement manuel : Actions > Mise en ligne > Run workflow.
+# Secrets requis : SUPABASE_ACCESS_TOKEN (supabase.com/dashboard/account/tokens)
+#                  VERCEL_TOKEN (vercel.com/account/settings/tokens)
+# Chaque étape est rejouable sans risque (idempotente).
+name: Mise en ligne
+
+on:
+  workflow_dispatch:
+    inputs:
+      etapes:
+        description: "Étapes à lancer (migrations,auth,vercel,admin,deploiement)"
+        default: "migrations,auth,vercel,admin,deploiement"
+      email_admin:
+        description: "Email du super admin"
+        default: "kevin.esposito@hotmail.fr"
+      app_url:
+        description: "URL publique du site (vide = détection automatique)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mise-en-ligne
+  cancel-in-progress: false
+
+env:
+  PROJECT_REF: oimwkjnfdvzdnoluwwrr
+  SUPABASE_API: https://api.supabase.com/v1
+  VERCEL_PROJECT: premiere-ligne
+  ETAPES: ${{ inputs.etapes }}
+
+jobs:
+  mise-en-ligne:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier les secrets
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::Secret SUPABASE_ACCESS_TOKEN manquant"; exit 1; }
+          test -n "$VERCEL_TOKEN" || { echo "::error::Secret VERCEL_TOKEN manquant"; exit 1; }
+
+      - name: Projet Vercel et URL du site
+        id: vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          APP_URL_INPUT: ${{ inputs.app_url }}
+        run: |
+          set -euo pipefail
+          P=$(curl -fsS -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v9/projects/$VERCEL_PROJECT")
+          PID=$(echo "$P" | jq -r .id)
+          echo "Projet Vercel : $(echo "$P" | jq -r .name) ($PID)"
+          D=$(curl -fsS -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v9/projects/$PID/domains")
+          echo "Domaines :"; echo "$D" | jq -r '.domains[] | "  \(.name) vérifié=\(.verified) redirection=\(.redirect // "-")"'
+          if [ -n "$APP_URL_INPUT" ]; then
+            URL="$APP_URL_INPUT"
+          else
+            DOM=$(echo "$D" | jq -r '[.domains[] | select(.verified and (.redirect == null))] | (map(select(.name | endswith(".vercel.app") | not)) + .) | .[0].name')
+            URL="https://$DOM"
+          fi
+          echo "URL du site : $URL"
+          echo "pid=$PID" >> "$GITHUB_OUTPUT"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Attendre que la base soit prête
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 30); do
+            S=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$SUPABASE_API/projects/$PROJECT_REF" | jq -r .status)
+            echo "Statut : $S"; [ "$S" = "ACTIVE_HEALTHY" ] && exit 0; sleep 10
+          done
+          exit 1
+
+      - name: Migrations
+        if: contains(env.ETAPES, 'migrations')
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          q() { # exécute du SQL via l'API de gestion, sortie JSON
+            jq -n --rawfile s "$1" '{query: $s}' > /tmp/body.json
+            curl -sS -o /tmp/out.json -w "%{http_code}" -X POST \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+              --data-binary @/tmp/body.json "$SUPABASE_API/projects/$PROJECT_REF/database/query"
+          }
+          cat > /tmp/init.sql <<'SQL'
+          create schema if not exists supabase_migrations;
+          create table if not exists supabase_migrations.schema_migrations (
+            version text primary key, statements text[], name text);
+          SQL
+          [ "$(q /tmp/init.sql)" -lt 300 ] || { cat /tmp/out.json; exit 1; }
+          echo "select coalesce(json_agg(version), '[]') as v from supabase_migrations.schema_migrations;" > /tmp/done.sql
+          [ "$(q /tmp/done.sql)" -lt 300 ] || { cat /tmp/out.json; exit 1; }
+          DONE=$(jq -c '.[0].v' /tmp/out.json)
+          for f in supabase/migrations/*.sql; do
+            base=$(basename "$f" .sql); version=${base%%_*}; name=${base#*_}
+            if echo "$DONE" | jq -e --arg v "$version" 'index($v)' > /dev/null; then
+              echo "Déjà appliquée : $base"; continue
+            fi
+            { echo "begin;"; cat "$f"; echo ";";
+              echo "insert into supabase_migrations.schema_migrations (version, name) values ('$version', '$name');";
+              echo "commit;"; } > /tmp/m.sql
+            code=$(q /tmp/m.sql)
+            if [ "$code" -ge 300 ]; then echo "::error::Échec $base"; cat /tmp/out.json; exit 1; fi
+            echo "Appliquée : $base"
+          done
+
+      - name: Authentification (inscription coupée, code par email, URL du site)
+        if: contains(env.ETAPES, 'auth')
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          APP_URL: ${{ steps.vercel.outputs.url }}
+        run: |
+          set -euo pipefail
+          jq -n --arg url "$APP_URL" --rawfile tpl supabase/templates/code-connexion.html '{
+            site_url: $url,
+            uri_allow_list: ($url + "/**"),
+            disable_signup: true,
+            external_anonymous_users_enabled: false,
+            external_email_enabled: true,
+            mailer_autoconfirm: false,
+            mailer_secure_email_change_enabled: true,
+            mailer_otp_length: 6,
+            mailer_otp_exp: 3600,
+            jwt_exp: 3600,
+            refresh_token_rotation_enabled: true,
+            security_refresh_token_reuse_interval: 10,
+            mailer_subjects_magic_link: "Votre code de connexion Première Ligne",
+            mailer_templates_magic_link_content: $tpl
+          }' > /tmp/auth.json
+          code=$(curl -sS -o /tmp/out.json -w "%{http_code}" -X PATCH \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+            --data-binary @/tmp/auth.json "$SUPABASE_API/projects/$PROJECT_REF/config/auth")
+          [ "$code" -lt 300 ] || { cat /tmp/out.json; exit 1; }
+          jq '{site_url, uri_allow_list, disable_signup, mailer_otp_length, mailer_subjects_magic_link}' /tmp/out.json
+
+      - name: Clés Supabase (masquées)
+        id: keys
+        if: contains(env.ETAPES, 'vercel') || contains(env.ETAPES, 'admin')
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          K=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$SUPABASE_API/projects/$PROJECT_REF/api-keys?reveal=true")
+          ANON=$(echo "$K" | jq -r '[.[] | select(.name == "anon")][0].api_key')
+          SERVICE=$(echo "$K" | jq -r '[.[] | select(.name == "service_role")][0].api_key')
+          test -n "$ANON" && test "$ANON" != null && test -n "$SERVICE" && test "$SERVICE" != null
+          echo "::add-mask::$ANON"; echo "::add-mask::$SERVICE"
+          echo "anon=$ANON" >> "$GITHUB_OUTPUT"
+          echo "service=$SERVICE" >> "$GITHUB_OUTPUT"
+          A=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$SUPABASE_API/projects/$PROJECT_REF/postgrest" || echo '{}')
+          JWT=$(echo "$A" | jq -r '.jwt_secret // empty')
+          if [ -n "$JWT" ]; then echo "::add-mask::$JWT"; echo "jwt=$JWT" >> "$GITHUB_OUTPUT"; echo "Secret JWT trouvé"; else echo "Secret JWT non disponible (« voir en tant que » restera désactivé)"; fi
+
+      - name: Variables d'environnement Vercel (production)
+        if: contains(env.ETAPES, 'vercel')
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          PID: ${{ steps.vercel.outputs.pid }}
+          APP_URL: ${{ steps.vercel.outputs.url }}
+          ANON: ${{ steps.keys.outputs.anon }}
+          SERVICE: ${{ steps.keys.outputs.service }}
+          JWT: ${{ steps.keys.outputs.jwt }}
+        run: |
+          set -euo pipefail
+          EXIST=$(curl -fsS -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v10/projects/$PID/env")
+          setv() { # nom valeur type [garder_si_existe]
+            if [ "${4:-}" = garder ] && echo "$EXIST" | jq -e --arg k "$1" '.envs[] | select(.key == $k and (.target | index("production")))' > /dev/null; then
+              echo "Déjà présente, conservée : $1"; return; fi
+            jq -n --arg k "$1" --arg v "$2" --arg t "$3" '{key: $k, value: $v, type: $t, target: ["production"]}' > /tmp/env.json
+            code=$(curl -sS -o /tmp/out.json -w "%{http_code}" -X POST \
+              -H "Authorization: Bearer $VERCEL_TOKEN" -H "Content-Type: application/json" \
+              --data-binary @/tmp/env.json "https://api.vercel.com/v10/projects/$PID/env?upsert=true")
+            [ "$code" -lt 300 ] || { echo "::error::$1"; jq '.error.message' /tmp/out.json; exit 1; }
+            echo "Renseignée : $1"
+          }
+          setv NEXT_PUBLIC_SUPABASE_URL "https://$PROJECT_REF.supabase.co" plain
+          setv NEXT_PUBLIC_SUPABASE_ANON_KEY "$ANON" plain
+          setv SUPABASE_SERVICE_ROLE_KEY "$SERVICE" sensitive
+          setv APP_URL "$APP_URL" plain
+          setv EMAIL_FROM "Première Ligne <notifications@premiereligne-app.fr>" plain
+          CRON=$(openssl rand -hex 24); echo "::add-mask::$CRON"
+          PREV=$(openssl rand -hex 32); echo "::add-mask::$PREV"
+          setv CRON_SECRET "$CRON" sensitive garder
+          setv PREVIEW_COOKIE_SECRET "$PREV" sensitive garder
+          if [ -n "$JWT" ]; then setv SUPABASE_JWT_SECRET "$JWT" sensitive; fi
+          # Jamais en production : simulation IA et redirection des emails.
+          for k in PL_AI_SIMULATION DEV_EMAIL_REDIRECT SEED_PASSWORD; do
+            echo "$EXIST" | jq -r --arg k "$k" '.envs[] | select(.key == $k and (.target | index("production"))) | .id' | while read -r id; do
+              curl -fsS -X DELETE -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v9/projects/$PID/env/$id" > /dev/null
+              echo "Retirée de la production : $k"
+            done
+          done
+
+      - uses: pnpm/action-setup@v4
+        if: contains(env.ETAPES, 'admin')
+      - uses: actions/setup-node@v4
+        if: contains(env.ETAPES, 'admin')
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Compte super admin
+        if: contains(env.ETAPES, 'admin')
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://${{ env.PROJECT_REF }}.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ steps.keys.outputs.service }}
+          EMAIL_ADMIN: ${{ inputs.email_admin }}
+        run: |
+          pnpm install --frozen-lockfile
+          node scripts/create-super-admin.mjs "$EMAIL_ADMIN" "Kevin" "Esposito"
+
+      - name: Redéployer la production
+        if: contains(env.ETAPES, 'deploiement')
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          PID: ${{ steps.vercel.outputs.pid }}
+        run: |
+          set -euo pipefail
+          jq -n --arg n "$VERCEL_PROJECT" --arg repo "$GITHUB_REPOSITORY" '{
+            name: $n, target: "production",
+            gitSource: {type: "github", org: ($repo | split("/")[0]), repo: ($repo | split("/")[1]), ref: "master"}
+          }' > /tmp/dep.json
+          code=$(curl -sS -o /tmp/out.json -w "%{http_code}" -X POST \
+            -H "Authorization: Bearer $VERCEL_TOKEN" -H "Content-Type: application/json" \
+            --data-binary @/tmp/dep.json "https://api.vercel.com/v13/deployments?forceNew=1")
+          [ "$code" -lt 300 ] || { jq '.error' /tmp/out.json; exit 1; }
+          DID=$(jq -r .id /tmp/out.json); echo "Déploiement : $DID"
+          for i in $(seq 1 60); do
+            S=$(curl -fsS -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v13/deployments/$DID" | jq -r .readyState)
+            echo "État : $S"
+            case "$S" in READY) exit 0;; ERROR|CANCELED) exit 1;; esac
+            sleep 10
+          done
+          exit 1
