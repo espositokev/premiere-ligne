@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       etapes:
-        description: "Étapes à lancer (migrations,auth,vercel,admin,deploiement)"
+        description: "Étapes à lancer (migrations,auth,gabarit,vercel,admin,deploiement)"
         default: "migrations,auth,vercel,admin,deploiement"
       email_admin:
         description: "Email du super admin"
@@ -118,9 +118,10 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           APP_URL: ${{ steps.vercel.outputs.url }}
+          GABARIT: ${{ contains(inputs.etapes, 'gabarit') && '1' || '' }}
         run: |
           set -euo pipefail
-          jq -n --arg url "$APP_URL" --rawfile tpl supabase/templates/code-connexion.html '{
+          jq -n --arg url "$APP_URL" '{
             site_url: $url,
             uri_allow_list: ($url + "/**"),
             disable_signup: true,
@@ -132,10 +133,14 @@ jobs:
             mailer_otp_exp: 3600,
             jwt_exp: 3600,
             refresh_token_rotation_enabled: true,
-            security_refresh_token_reuse_interval: 10,
-            mailer_subjects_magic_link: "Votre code de connexion Première Ligne",
-            mailer_templates_magic_link_content: $tpl
+            security_refresh_token_reuse_interval: 10
           }' > /tmp/auth.json
+          # Le gabarit d'email exige un serveur d'envoi (SMTP) personnalisé : étape « gabarit ».
+          if [ "${GABARIT:-}" = 1 ]; then
+            jq --rawfile tpl supabase/templates/code-connexion.html \
+              '. + {mailer_subjects_magic_link: "Votre code de connexion Première Ligne", mailer_templates_magic_link_content: $tpl}' \
+              /tmp/auth.json > /tmp/auth2.json && mv /tmp/auth2.json /tmp/auth.json
+          fi
           code=$(curl -sS -o /tmp/out.json -w "%{http_code}" -X PATCH \
             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
             --data-binary @/tmp/auth.json "$SUPABASE_API/projects/$PROJECT_REF/config/auth")
