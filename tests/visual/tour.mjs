@@ -95,6 +95,10 @@ const dojo = await one(
   db.from("dojo_sessions").select("dojo_id").eq("organization_id", org.id).limit(1).single(),
   "dojo",
 );
+const fieldAudit = await one(
+  db.from("field_audits").select("id").like("client_name", "%(démo)%").limit(1).single(),
+  "audit terrain",
+);
 const e = "/e/concession-demo";
 
 const personas = [
@@ -119,6 +123,30 @@ const personas = [
         "/admin/modeles",
         "Les modèles de matrice",
         "Tes deux modèles, copiés chez chaque nouveau client.",
+      ],
+      [
+        "admin-audits",
+        "/admin/audits",
+        "Tes audits terrain",
+        "La liste de tes journées d'audit chez les clients.",
+      ],
+      [
+        "admin-audit-observations",
+        `/admin/audits/${fieldAudit.id}?onglet=observations`,
+        "Un audit : les observations",
+        "Chaque étape du flux en 8 points, avec photos, enregistrée toute seule.",
+      ],
+      [
+        "admin-audit-irritants",
+        `/admin/audits/${fieldAudit.id}?onglet=irritants`,
+        "Un audit : les irritants classés",
+        "Temps perdu × fréquence × facilité : les premiers deviennent tes pistes.",
+      ],
+      [
+        "admin-audit-dossier",
+        `/admin/audits/${fieldAudit.id}?onglet=dossier`,
+        "Un audit : le dossier pour Claude",
+        "À copier ou télécharger, puis à coller avec /conception-solution-ia.",
       ],
       [
         "admin-journal",

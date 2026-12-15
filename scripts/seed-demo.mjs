@@ -78,6 +78,7 @@ async function reset() {
     const { error } = await db.rpc("purge_organization", { org: org.id });
     if (error) console.warn("purge :", error.message);
   }
+  await db.from("field_audits").delete().like("client_name", "%(démo)%");
   const { data: list } = await db.auth.admin.listUsers({ perPage: 1000 });
   for (const user of list?.users ?? []) {
     if (user.email?.endsWith("@demo.local")) {
@@ -268,7 +269,7 @@ async function coaching(org, input) {
 await reset();
 console.log("→ données de démonstration remises à zéro");
 
-await user("admin@demo.local", "Kevin", "Esposito", true);
+const adminId = await user("admin@demo.local", "Kevin", "Esposito", true);
 
 const org = await organization(
   WORST ? "Groupe Automobiles Garonne-Atlantique · Site de Mérignac" : "Concession Démo",
@@ -851,6 +852,113 @@ for (const [login, first, last] of [
   );
 }
 console.log("→ Démo Services B2B : 4 personnes");
+
+// Un audit terrain du super admin (offre « Solutions IA sur mesure »).
+const auditRow = await must(
+  db
+    .from("field_audits")
+    .insert({
+      client_name: WORST
+        ? "Groupe Automobile Atlantique Sud-Ouest — site de La Rochelle Périgny (démo)"
+        : "Garage du Port (démo)",
+      sector: "Automobile",
+      headcount: "18 salariés, 6 vendeurs",
+      flow_studied: "Du lead internet à la signature",
+      contacts: "Directeur commercial, deux vendeurs VO, assistante commerciale",
+      audit_date: dateOnly(-2),
+      status: "en_cours",
+      created_by: adminId,
+    })
+    .select("id")
+    .single(),
+  "audit terrain",
+);
+await must(
+  db.from("field_audit_steps").insert([
+    {
+      audit_id: auditRow.id,
+      position: 1,
+      actor: "Assistante commerciale",
+      gesture:
+        "Ouvre la boîte mail des leads du site et des plateformes, recopie chaque demande dans le logiciel de gestion",
+      tool: "Outlook, logiciel de gestion",
+      data_in_out: "Mail du lead → fiche prospect",
+      duration: "4 min par lead",
+      frequency: "25 leads par jour",
+      pain_points: "Leads du week-end traités le lundi midi",
+      workarounds: "Tableau Excel perso pour suivre qui a rappelé",
+    },
+    {
+      audit_id: auditRow.id,
+      position: 2,
+      actor: "Vendeur VO",
+      gesture: "Rappelle le prospect, envoie un devis par mail",
+      tool: "Téléphone, Word",
+      duration: "15 min",
+      frequency: "8 fois par jour",
+      pain_points: WORST ? null : "Relances oubliées quand le devis n'est pas signé",
+    },
+  ]),
+  "étapes d'audit",
+);
+await must(
+  db.from("field_audit_tools").insert([
+    {
+      audit_id: auditRow.id,
+      name: "Logiciel de gestion (DMS)",
+      used_by: "Tous",
+      data_held: "Fiches clients, stock, devis",
+      export_possible: "oui",
+      connection_possible: "a_verifier",
+    },
+    {
+      audit_id: auditRow.id,
+      name: "Outlook",
+      used_by: "Assistante",
+      export_possible: "oui",
+      connection_possible: "oui",
+    },
+  ]),
+  "outils d'audit",
+);
+await must(
+  db.from("field_audit_pain_points").insert([
+    {
+      audit_id: auditRow.id,
+      description: "Ressaisie des leads à la main",
+      time_lost: 4,
+      frequency: 5,
+      ease: 4,
+    },
+    {
+      audit_id: auditRow.id,
+      description: "Relances des devis non signés oubliées",
+      time_lost: 3,
+      frequency: 4,
+      ease: 5,
+    },
+    {
+      audit_id: auditRow.id,
+      description: "Leads du week-end traités le lundi",
+      time_lost: 2,
+      frequency: 2,
+      ease: 3,
+    },
+  ]),
+  "irritants d'audit",
+);
+await must(
+  db.from("field_audit_ideas").insert([
+    {
+      audit_id: auditRow.id,
+      content: "Lire les mails de leads et créer la fiche prospect automatiquement",
+    },
+    { audit_id: auditRow.id, content: "Relance préparée par l'IA 48 h après un devis non signé" },
+  ]),
+  "idées d'audit",
+);
+console.log("→ audit terrain de démonstration");
+
 console.log(
   "✓ Données de démonstration prêtes. Super admin : admin@demo.local (connexion par code).",
 );
