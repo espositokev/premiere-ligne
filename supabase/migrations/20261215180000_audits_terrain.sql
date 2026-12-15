@@ -137,6 +137,10 @@ alter table public.field_audit_pain_points enable row level security;
 alter table public.field_audit_ideas enable row level security;
 alter table public.field_audit_files enable row level security;
 
+-- Les droits par défaut du projet accordent tout : on retire explicitement la suppression.
+revoke delete, truncate on public.field_audits from authenticated, anon;
+revoke all on public.field_audits, public.field_audit_steps, public.field_audit_tools,
+  public.field_audit_pain_points, public.field_audit_ideas, public.field_audit_files from anon;
 grant select, insert, update on public.field_audits to authenticated;
 grant select, insert, update, delete on public.field_audit_steps, public.field_audit_tools,
   public.field_audit_pain_points, public.field_audit_ideas, public.field_audit_files to authenticated;
