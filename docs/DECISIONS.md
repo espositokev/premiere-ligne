@@ -199,3 +199,13 @@ Le fondateur a choisi d'appliquer le skill apple-design (principes de design d'A
 Choisi par le fondateur parmi les pistes (canvas « Première Ligne — Pistes de logo », synthèse A) : trois joueurs penchés vers l'avant, de plus en plus grands, posés sur une ligne de terrain, avec un petit ballon ovale devant eux. Lecture : la progression, la poussée collective de la première ligne, et « là où ça se joue ». Le ballon est la seule touche de fluo ; sur fond clair il est cerclé de vert. Nom en Sora demi-gras, une ligne, approche resserrée (« Première Ligne »).
 
 Fichiers : `components/brand/logo.tsx` (appli et site), `app/icon.svg` et `app/apple-icon.png` (onglet, écran d'accueil), `public/logo_*` (mêmes noms qu'avant), et toutes les déclinaisons dans `public/brand/` (symbole clair/foncé, versions horizontales au nom vectorisé, icône d'appli, logo LinkedIn 400 et 1024 px).
+
+## Audits terrain (15 décembre 2026)
+
+- **Besoin du fondateur** : un outil pour suivre la trame d'observation pendant les journées d'audit de l'offre « Solutions IA sur mesure », sans rien oublier, avec photos et fichiers, l'historique de tous les audits, et un dossier complet à donner à Claude (skill `conception-solution-ia`) pour trouver les pistes et démarrer le projet.
+- **Où** : dans l'espace super admin (`/admin/audits`). Ces données ne concernent aucune entreprise cliente de l'application : six tables `field_audit*` réservées au super admin par la RLS, et un espace de stockage privé `audits` (liens d'envoi et de lecture signés par le serveur après contrôle des droits, comme pour les appels).
+- **Trame** : contexte ; étapes observées avec 8 points (qui, geste, outil, données, temps, fréquence, irritants, bricolages) et pièces jointes par étape ; inventaire des outils (export et connexion possibles) ; irritants notés de 1 à 5 (temps perdu, fréquence, facilité) et classés par leur produit (1 à 125) ; idées tenues à part.
+- **Enregistrement automatique** champ par champ (en quittant le champ) : rien ne se perd entre deux écrans. Pas de mode hors ligne en V1.
+- **Un audit ne se supprime pas** : il passe en « terminé » ou « archivé ». Ses éléments (notes de travail) se suppriment librement.
+- **Dossier** : Markdown généré (fonction pure `buildAuditDossier`), à copier ou télécharger. Les fichiers n'y sont que listés.
+- **Reporté à un temps 2** (choix du fondateur) : restitution propre au dirigeant ; la dictée passe par le micro du clavier du téléphone.

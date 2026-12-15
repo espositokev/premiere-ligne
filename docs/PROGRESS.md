@@ -191,3 +191,13 @@
 ## Finition apple-design (branche etape-9-essai-apple-design)
 
 - ✅ Accueil du manager, fiche commercial (matrice repliable sur téléphone, onglets), coachings (liste, semaine), espace commercial (plan de progrès, à faire).
+
+## Étape 10 — Audits terrain (branche etape-10-audits)
+
+- ✅ Page « Audits » du super admin : liste, « Nouvel audit », archives.
+- ✅ Fiche d'audit en 6 onglets : contexte, observations (8 points par étape, ordre modifiable, photos), outils et données, irritants classés, idées, dossier.
+- ✅ Enregistrement automatique de chaque champ, photos prises depuis le téléphone et fichiers joints (espace privé).
+- ✅ Dossier Markdown pour Claude : copier ou télécharger.
+- ✅ Tests : 12 tests unitaires (priorité, dossier), 12 tests SQL de RLS, parcours de bout en bout.
+- ⏳ Mise en production : appliquer la migration sur le projet Supabase V1 (nouvelle clé d'accès à créer, l'ancienne a expiré).
+- ⏳ Temps 2 : restitution au dirigeant.

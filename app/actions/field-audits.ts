@@ -1,0 +1,455 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+
+import { audit } from "@/lib/audit";
+import { requireSuperAdmin } from "@/lib/auth/current-user";
+import { AUDITS_BUCKET, ensureAuditsBucket } from "@/lib/data/field-audits";
+import { AUDIT_FILE_MAX_BYTES, AUDIT_FILE_TYPES } from "@/lib/domain/field-audit";
+import { formError, formSuccess, UNEXPECTED_ERROR, type FormState } from "@/lib/forms";
+import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
+import { fieldErrors, uuidSchema } from "@/lib/validation/schemas";
+
+/** Résultat d'un enregistrement automatique (champ quitté, note choisie). */
+export type SaveResult = { ok: true } | { ok: false; message: string };
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${max} caractères maximum`)
+    .transform((v) => v || null);
+
+const dateOrNull = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "Date invalide")
+  .transform((v) => v || null);
+
+const score = z.coerce.number().int().min(1, "Note de 1 à 5").max(5, "Note de 1 à 5");
+const feasibility = z.enum(["oui", "non", "a_verifier"]);
+
+/**
+ * Champs modifiables un par un (enregistrement automatique), par table.
+ * Toute autre colonne est refusée : on ne laisse jamais le navigateur choisir ce qu'il écrit.
+ */
+const EDITABLE = {
+  field_audits: {
+    client_name: z
+      .string()
+      .trim()
+      .min(1, "Le nom du client est obligatoire")
+      .max(120, "120 caractères maximum"),
+    sector: optionalText(120),
+    headcount: optionalText(60),
+    flow_studied: optionalText(300),
+    contacts: optionalText(2000),
+    context_notes: optionalText(4000),
+    audit_date: dateOrNull,
+  },
+  field_audit_steps: {
+    actor: optionalText(120),
+    gesture: optionalText(2000),
+    tool: optionalText(200),
+    data_in_out: optionalText(2000),
+    duration: optionalText(60),
+    frequency: optionalText(60),
+    pain_points: optionalText(2000),
+    workarounds: optionalText(2000),
+  },
+  field_audit_tools: {
+    name: z
+      .string()
+      .trim()
+      .min(1, "Le nom de l'outil est obligatoire")
+      .max(120, "120 caractères maximum"),
+    used_by: optionalText(200),
+    data_held: optionalText(1000),
+    export_possible: feasibility,
+    connection_possible: feasibility,
+    notes: optionalText(1000),
+  },
+  field_audit_pain_points: {
+    description: z
+      .string()
+      .trim()
+      .min(1, "Décrivez l'irritant")
+      .max(1000, "1 000 caractères maximum"),
+    time_lost: score,
+    frequency: score,
+    ease: score,
+  },
+  field_audit_ideas: {
+    content: z.string().trim().min(1, "L'idée est vide").max(2000, "2 000 caractères maximum"),
+  },
+  field_audit_files: {
+    caption: optionalText(300),
+  },
+} as const;
+
+type EditableTable = keyof typeof EDITABLE;
+
+function revalidateAudit(auditId?: string) {
+  revalidatePath("/admin/audits");
+  if (auditId) revalidatePath(`/admin/audits/${auditId}`);
+}
+
+/** Enregistre un champ dès qu'il est quitté : rien ne se perd pendant l'audit. */
+export async function saveAuditField(input: {
+  table: string;
+  id: string;
+  field: string;
+  value: string;
+}): Promise<SaveResult> {
+  await requireSuperAdmin();
+  const table = input.table as EditableTable;
+  const fields = EDITABLE[table] as Record<string, z.ZodType> | undefined;
+  const schema = fields?.[input.field];
+  const id = uuidSchema.safeParse(input.id);
+  if (!fields || !schema || !id.success) return { ok: false, message: "Demande invalide." };
+  const parsed = schema.safeParse(input.value);
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "Valeur invalide." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from(table)
+    .update({ [input.field]: parsed.data } as never)
+    .eq("id", id.data)
+    .select(table === "field_audits" ? "id" : "audit_id")
+    .maybeSingle();
+  if (error || !data) {
+    console.error("[audit terrain] enregistrement", error?.message);
+    return { ok: false, message: "Pas enregistré. Vérifiez la connexion et réessayez." };
+  }
+  const row = data as { id?: string; audit_id?: string };
+  revalidateAudit(row.audit_id ?? row.id);
+  return { ok: true };
+}
+
+const createSchema = z.object({
+  client_name: EDITABLE.field_audits.client_name,
+  flow_studied: optionalText(300),
+  audit_date: dateOrNull,
+});
+
+/** Crée un audit et ouvre sa fiche. */
+export async function createFieldAudit(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireSuperAdmin();
+  const parsed = createSchema.safeParse({
+    client_name: formData.get("client_name") ?? "",
+    flow_studied: formData.get("flow_studied") ?? "",
+    audit_date: formData.get("audit_date") ?? "",
+  });
+  if (!parsed.success) return formError("Vérifiez les champs indiqués.", fieldErrors(parsed.error));
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("field_audits")
+    .insert({ ...parsed.data, created_by: user.id })
+    .select("id")
+    .single();
+  if (error || !data) {
+    console.error("[audit terrain] création", error?.message);
+    return formError(UNEXPECTED_ERROR);
+  }
+  await audit({
+    action: "field_audit.created",
+    actorUserId: user.id,
+    targetType: "field_audit",
+    targetId: data.id,
+    details: { client: parsed.data.client_name },
+  });
+  revalidateAudit();
+  redirect(`/admin/audits/${data.id}?onglet=observations`);
+}
+
+/** Passe un audit en cours, terminé ou archivé (un audit ne se supprime pas). */
+export async function setFieldAuditStatus(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await requireSuperAdmin();
+  const parsed = z
+    .object({ id: uuidSchema, status: z.enum(["en_cours", "termine", "archive"]) })
+    .safeParse({ id: formData.get("id"), status: formData.get("status") });
+  if (!parsed.success) return formError("Demande invalide.");
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("field_audits")
+    .update({ status: parsed.data.status })
+    .eq("id", parsed.data.id);
+  if (error) return formError(UNEXPECTED_ERROR);
+  await audit({
+    action: "field_audit.status_changed",
+    actorUserId: user.id,
+    targetType: "field_audit",
+    targetId: parsed.data.id,
+    details: { status: parsed.data.status },
+  });
+  revalidateAudit(parsed.data.id);
+  const labels = { en_cours: "Audit rouvert", termine: "Audit terminé", archive: "Audit archivé" };
+  return formSuccess(labels[parsed.data.status]);
+}
+
+/** Ajoute une étape vide à la fin du flux : on la remplit ensuite champ par champ. */
+export async function addAuditStep(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const auditId = uuidSchema.safeParse(formData.get("audit_id"));
+  if (!auditId.success) return formError("Demande invalide.");
+  const supabase = await createClient();
+  const { data: last } = await supabase
+    .from("field_audit_steps")
+    .select("position")
+    .eq("audit_id", auditId.data)
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { error } = await supabase
+    .from("field_audit_steps")
+    .insert({ audit_id: auditId.data, position: (last?.position ?? 0) + 1 });
+  if (error) {
+    console.error("[audit terrain] étape", error.message);
+    return formError(UNEXPECTED_ERROR);
+  }
+  revalidateAudit(auditId.data);
+  return formSuccess("Étape ajoutée");
+}
+
+/** Monte ou descend une étape dans le flux. */
+export async function moveAuditStep(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const parsed = z
+    .object({ id: uuidSchema, direction: z.enum(["up", "down"]) })
+    .safeParse({ id: formData.get("id"), direction: formData.get("direction") });
+  if (!parsed.success) return formError("Demande invalide.");
+  const supabase = await createClient();
+  const { data: step } = await supabase
+    .from("field_audit_steps")
+    .select("id, audit_id, position")
+    .eq("id", parsed.data.id)
+    .maybeSingle();
+  if (!step) return formError("Étape introuvable.");
+  const { data: steps } = await supabase
+    .from("field_audit_steps")
+    .select("id, position")
+    .eq("audit_id", step.audit_id)
+    .order("position")
+    .order("created_at");
+  const list = steps ?? [];
+  const index = list.findIndex((s) => s.id === step.id);
+  const target = parsed.data.direction === "up" ? index - 1 : index + 1;
+  if (index < 0 || target < 0 || target >= list.length) return formSuccess("Déjà en place");
+  const reordered = [...list];
+  const [moved] = reordered.splice(index, 1);
+  if (moved) reordered.splice(target, 0, moved);
+  for (const [i, s] of reordered.entries()) {
+    if (s.position !== i + 1) {
+      await supabase
+        .from("field_audit_steps")
+        .update({ position: i + 1 })
+        .eq("id", s.id);
+    }
+  }
+  revalidateAudit(step.audit_id);
+  return formSuccess("Ordre mis à jour");
+}
+
+const deletableTables = [
+  "field_audit_steps",
+  "field_audit_tools",
+  "field_audit_pain_points",
+  "field_audit_ideas",
+] as const;
+
+/** Supprime une étape, un outil, un irritant ou une idée (ce sont des notes de travail). */
+export async function deleteAuditItem(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const parsed = z
+    .object({ id: uuidSchema, table: z.enum(deletableTables) })
+    .safeParse({ id: formData.get("id"), table: formData.get("table") });
+  if (!parsed.success) return formError("Demande invalide.");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from(parsed.data.table)
+    .delete()
+    .eq("id", parsed.data.id)
+    .select("audit_id")
+    .maybeSingle();
+  if (error || !data) return formError(UNEXPECTED_ERROR);
+  revalidateAudit(data.audit_id);
+  return formSuccess("Supprimé");
+}
+
+const toolSchema = z.object({
+  audit_id: uuidSchema,
+  name: EDITABLE.field_audit_tools.name,
+  used_by: optionalText(200),
+});
+
+/** Ajoute un outil à l'inventaire. */
+export async function addAuditTool(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const parsed = toolSchema.safeParse({
+    audit_id: formData.get("audit_id"),
+    name: formData.get("name") ?? "",
+    used_by: formData.get("used_by") ?? "",
+  });
+  if (!parsed.success) return formError("Vérifiez les champs indiqués.", fieldErrors(parsed.error));
+  const supabase = await createClient();
+  const { error } = await supabase.from("field_audit_tools").insert(parsed.data);
+  if (error) return formError(UNEXPECTED_ERROR);
+  revalidateAudit(parsed.data.audit_id);
+  return formSuccess("Outil ajouté");
+}
+
+const painPointSchema = z.object({
+  audit_id: uuidSchema,
+  description: EDITABLE.field_audit_pain_points.description,
+  time_lost: score,
+  frequency: score,
+  ease: score,
+});
+
+/** Ajoute un irritant avec ses trois notes. */
+export async function addAuditPainPoint(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const parsed = painPointSchema.safeParse({
+    audit_id: formData.get("audit_id"),
+    description: formData.get("description") ?? "",
+    time_lost: formData.get("time_lost") ?? 3,
+    frequency: formData.get("frequency") ?? 3,
+    ease: formData.get("ease") ?? 3,
+  });
+  if (!parsed.success) return formError("Vérifiez les champs indiqués.", fieldErrors(parsed.error));
+  const supabase = await createClient();
+  const { error } = await supabase.from("field_audit_pain_points").insert(parsed.data);
+  if (error) return formError(UNEXPECTED_ERROR);
+  revalidateAudit(parsed.data.audit_id);
+  return formSuccess("Irritant ajouté");
+}
+
+/** Ajoute une idée de solution. */
+export async function addAuditIdea(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const parsed = z
+    .object({ audit_id: uuidSchema, content: EDITABLE.field_audit_ideas.content })
+    .safeParse({ audit_id: formData.get("audit_id"), content: formData.get("content") ?? "" });
+  if (!parsed.success) return formError("Vérifiez les champs indiqués.", fieldErrors(parsed.error));
+  const supabase = await createClient();
+  const { error } = await supabase.from("field_audit_ideas").insert(parsed.data);
+  if (error) return formError(UNEXPECTED_ERROR);
+  revalidateAudit(parsed.data.audit_id);
+  return formSuccess("Idée notée");
+}
+
+const uploadSchema = z.object({
+  audit_id: uuidSchema,
+  step_id: uuidSchema.nullable(),
+  file_name: z.string().trim().min(1).max(200),
+  mime_type: z
+    .string()
+    .refine((m) => AUDIT_FILE_TYPES.includes(m), "Ce type de fichier n'est pas accepté"),
+  size_bytes: z
+    .number()
+    .int()
+    .min(1, "Fichier vide")
+    .max(AUDIT_FILE_MAX_BYTES, "25 Mo maximum par fichier"),
+});
+
+export type UploadTicket =
+  { ok: true; fileId: string; path: string; token: string } | { ok: false; message: string };
+
+/**
+ * Étape 1 de l'envoi d'une photo ou d'un fichier : le serveur vérifie les droits, enregistre
+ * la pièce et donne un lien d'envoi signé. Le fichier part ensuite directement vers l'espace privé.
+ */
+export async function requestAuditUpload(input: {
+  audit_id: string;
+  step_id: string | null;
+  file_name: string;
+  mime_type: string;
+  size_bytes: number;
+}): Promise<UploadTicket> {
+  await requireSuperAdmin();
+  const parsed = uploadSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "Fichier refusé." };
+  }
+  const extension = (parsed.data.file_name.split(".").pop() ?? "bin")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "")
+    .slice(0, 8);
+  const fileId = crypto.randomUUID();
+  const path = `${parsed.data.audit_id}/${fileId}.${extension || "bin"}`;
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("field_audit_files").insert({
+    id: fileId,
+    audit_id: parsed.data.audit_id,
+    step_id: parsed.data.step_id,
+    storage_path: path,
+    file_name: parsed.data.file_name,
+    mime_type: parsed.data.mime_type,
+    size_bytes: parsed.data.size_bytes,
+  });
+  if (error) {
+    console.error("[audit terrain] pièce jointe", error.message);
+    return { ok: false, message: UNEXPECTED_ERROR };
+  }
+
+  // Lien d'envoi signé, créé avec la clé serveur une fois les droits vérifiés ci-dessus.
+  const db = createServiceClient();
+  await ensureAuditsBucket();
+  const { data: upload, error: uploadError } = await db.storage
+    .from(AUDITS_BUCKET)
+    .createSignedUploadUrl(path);
+  if (uploadError || !upload) {
+    console.error("[audit terrain] lien d'envoi", uploadError?.message);
+    await supabase.from("field_audit_files").delete().eq("id", fileId);
+    return { ok: false, message: UNEXPECTED_ERROR };
+  }
+  return { ok: true, fileId, path, token: upload.token };
+}
+
+/** Étape 2 : le fichier est arrivé, la pièce apparaît dans l'audit. */
+export async function confirmAuditUpload(fileId: string): Promise<SaveResult> {
+  await requireSuperAdmin();
+  const id = uuidSchema.safeParse(fileId);
+  if (!id.success) return { ok: false, message: "Demande invalide." };
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("field_audit_files")
+    .update({ uploaded: true })
+    .eq("id", id.data)
+    .select("audit_id")
+    .maybeSingle();
+  if (!data) return { ok: false, message: "Pièce introuvable." };
+  revalidateAudit(data.audit_id);
+  return { ok: true };
+}
+
+/** Supprime une pièce jointe et son fichier. */
+export async function deleteAuditFile(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const id = uuidSchema.safeParse(formData.get("id"));
+  if (!id.success) return formError("Demande invalide.");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("field_audit_files")
+    .delete()
+    .eq("id", id.data)
+    .select("audit_id, storage_path")
+    .maybeSingle();
+  if (error || !data) return formError(UNEXPECTED_ERROR);
+  const { error: removeError } = await createServiceClient()
+    .storage.from(AUDITS_BUCKET)
+    .remove([data.storage_path]);
+  if (removeError) console.error("[audit terrain] suppression fichier", removeError.message);
+  revalidateAudit(data.audit_id);
+  return formSuccess("Pièce supprimée");
+}

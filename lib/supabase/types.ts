@@ -429,6 +429,73 @@ type DojoSessionRow = {
 
 type DojoSessionParticipantRow = { session_id: string; membership_id: string; organization_id: string };
 
+type FieldAuditRow = {
+  id: string;
+  client_name: string;
+  sector: string | null;
+  headcount: string | null;
+  flow_studied: string | null;
+  contacts: string | null;
+  context_notes: string | null;
+  audit_date: string | null;
+  status: "en_cours" | "termine" | "archive";
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type FieldAuditStepRow = {
+  id: string;
+  audit_id: string;
+  position: number;
+  actor: string | null;
+  gesture: string | null;
+  tool: string | null;
+  data_in_out: string | null;
+  duration: string | null;
+  frequency: string | null;
+  pain_points: string | null;
+  workarounds: string | null;
+  created_at: string;
+};
+
+type FieldAuditToolRow = {
+  id: string;
+  audit_id: string;
+  name: string;
+  used_by: string | null;
+  data_held: string | null;
+  export_possible: "oui" | "non" | "a_verifier";
+  connection_possible: "oui" | "non" | "a_verifier";
+  notes: string | null;
+  created_at: string;
+};
+
+type FieldAuditPainPointRow = {
+  id: string;
+  audit_id: string;
+  description: string;
+  time_lost: number;
+  frequency: number;
+  ease: number;
+  created_at: string;
+};
+
+type FieldAuditIdeaRow = { id: string; audit_id: string; content: string; created_at: string };
+
+type FieldAuditFileRow = {
+  id: string;
+  audit_id: string;
+  step_id: string | null;
+  storage_path: string;
+  file_name: string;
+  mime_type: string;
+  size_bytes: number;
+  caption: string | null;
+  uploaded: boolean;
+  created_at: string;
+};
+
 type Generated = "id" | "created_at" | "updated_at";
 type InsertOf<Row, Optional extends keyof Row> = Omit<Row, Optional> & Partial<Pick<Row, Optional>>;
 
@@ -957,6 +1024,69 @@ export type Database = {
             ["id", "organization_id"]
           >,
         ];
+      };
+      field_audits: {
+        Row: FieldAuditRow;
+        Insert: InsertOf<
+          FieldAuditRow,
+          | Generated
+          | "sector"
+          | "headcount"
+          | "flow_studied"
+          | "contacts"
+          | "context_notes"
+          | "audit_date"
+          | "status"
+          | "created_by"
+        >;
+        Update: Partial<FieldAuditRow>;
+        Relationships: [];
+      };
+      field_audit_steps: {
+        Row: FieldAuditStepRow;
+        Insert: InsertOf<
+          FieldAuditStepRow,
+          | "id"
+          | "created_at"
+          | "position"
+          | "actor"
+          | "gesture"
+          | "tool"
+          | "data_in_out"
+          | "duration"
+          | "frequency"
+          | "pain_points"
+          | "workarounds"
+        >;
+        Update: Partial<FieldAuditStepRow>;
+        Relationships: [Rel<"field_audit_steps_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];
+      };
+      field_audit_tools: {
+        Row: FieldAuditToolRow;
+        Insert: InsertOf<
+          FieldAuditToolRow,
+          "id" | "created_at" | "used_by" | "data_held" | "export_possible" | "connection_possible" | "notes"
+        >;
+        Update: Partial<FieldAuditToolRow>;
+        Relationships: [Rel<"field_audit_tools_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];
+      };
+      field_audit_pain_points: {
+        Row: FieldAuditPainPointRow;
+        Insert: InsertOf<FieldAuditPainPointRow, "id" | "created_at" | "time_lost" | "frequency" | "ease">;
+        Update: Partial<FieldAuditPainPointRow>;
+        Relationships: [Rel<"field_audit_pain_points_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];
+      };
+      field_audit_ideas: {
+        Row: FieldAuditIdeaRow;
+        Insert: InsertOf<FieldAuditIdeaRow, "id" | "created_at">;
+        Update: Partial<FieldAuditIdeaRow>;
+        Relationships: [Rel<"field_audit_ideas_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];
+      };
+      field_audit_files: {
+        Row: FieldAuditFileRow;
+        Insert: InsertOf<FieldAuditFileRow, "id" | "created_at" | "step_id" | "caption" | "uploaded">;
+        Update: Partial<FieldAuditFileRow>;
+        Relationships: [Rel<"field_audit_files_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];
       };
     };
     Views: {

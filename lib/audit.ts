@@ -11,6 +11,8 @@ export type AuditAction =
   | "organization.status_changed"
   | "organization.ai_plan_changed"
   | "ai_instructions.updated"
+  | "field_audit.created"
+  | "field_audit.status_changed"
   | "call_analysis.started"
   | "call_analysis.validated"
   | "call_analysis.deleted"
