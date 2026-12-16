@@ -81,28 +81,27 @@ export function AppShell({
       {/* Barre latérale flottante (ordinateur) : une pilule d'icônes qui s'ouvre au survol. */}
       <aside
         aria-label="Barre latérale"
-        className="group/rail fixed top-4 bottom-4 left-4 z-30 hidden w-16 flex-col overflow-hidden rounded-[2rem] bg-forest py-4 text-bone shadow-[0_12px_40px_rgb(7_40_32/0.22)] transition-[width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-within:w-64 hover:w-64 motion-reduce:transition-none lg:flex"
+        className="group/rail fixed top-1/2 left-4 z-30 hidden max-h-[calc(100dvh-2rem)] w-16 -translate-y-1/2 flex-col overflow-hidden rounded-[2rem] bg-forest py-3 text-bone shadow-[0_12px_40px_rgb(7_40_32/0.22)] transition-[width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-within:w-64 hover:w-64 motion-reduce:transition-none lg:flex"
       >
-        <div className="flex flex-col gap-3 px-3">
+        <div className="px-3">
           <Link
             href={nav[0]?.href ?? "/"}
-            aria-label="Première Ligne, accueil"
+            aria-label={`Première Ligne, ${contextLabel}`}
+            title={contextLabel}
             className="flex h-10 items-center gap-3 rounded-(--radius-control) px-1"
           >
             <Logo variant="dark" kind="mark" className="h-8" />
-            <span className="font-display text-base font-bold whitespace-nowrap opacity-0 transition-opacity duration-200 group-focus-within/rail:opacity-100 group-hover/rail:opacity-100">
-              Première Ligne
+            <span className="flex min-w-0 flex-col leading-tight whitespace-nowrap opacity-0 transition-opacity duration-200 group-focus-within/rail:opacity-100 group-hover/rail:opacity-100">
+              <span className="font-display text-base font-bold">Première Ligne</span>
+              <span className="truncate text-xs font-semibold text-fluo">{contextLabel}</span>
             </span>
           </Link>
-          <p
-            className="truncate px-1 text-xs font-semibold whitespace-nowrap text-fluo opacity-0 transition-opacity duration-200 group-focus-within/rail:opacity-100 group-hover/rail:opacity-100"
-            title={contextLabel}
-          >
-            {contextLabel}
-          </p>
         </div>
-        <nav aria-label="Navigation principale" className="mt-2 flex-1 overflow-y-auto px-2">
-          <ul className="flex flex-col gap-1">
+        <nav
+          aria-label="Navigation principale"
+          className="mt-2 min-h-0 flex-1 [scrollbar-width:none] overflow-x-hidden overflow-y-auto px-2 [&::-webkit-scrollbar]:hidden"
+        >
+          <ul className="flex flex-col gap-0.5">
             {nav.map((item) => {
               const Icon = ICONS[item.icon];
               const active = item.href === currentHref;
@@ -116,7 +115,7 @@ export function AppShell({
             })}
           </ul>
         </nav>
-        <div className="flex flex-col gap-1 border-t border-bone/15 px-2 pt-3">
+        <div className="mt-2 flex flex-col gap-0.5 border-t border-bone/15 px-2 pt-2">
           <p className="flex h-11 items-center gap-3 px-1.5">
             <span
               aria-hidden="true"
@@ -284,7 +283,7 @@ const railLabelClass =
 
 function railItemClass(active: boolean) {
   return cn(
-    "flex min-h-11 w-full items-center gap-3 rounded-full px-3 text-left font-medium transition-colors duration-150",
+    "flex min-h-11 w-full shrink-0 items-center gap-3 overflow-hidden rounded-full px-3 text-left font-medium transition-colors duration-150",
     active ? "bg-fluo text-forest-deep" : "text-bone/80 hover:bg-bone/10 hover:text-bone",
   );
 }
