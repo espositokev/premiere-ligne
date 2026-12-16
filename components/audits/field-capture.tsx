@@ -385,7 +385,7 @@ export function FieldCapture({
                       disabled={!currentSaved}
                       onClick={() => onTag(tag.key)}
                       className={cn(
-                        "flex min-h-10 items-center gap-1 rounded-full border px-3.5 text-sm font-semibold transition-[background-color,transform] duration-100 active:scale-95 disabled:opacity-50",
+                        "flex min-h-10 items-center gap-1 rounded-full border px-3 text-sm font-semibold transition-[background-color,transform] duration-100 active:scale-95 disabled:opacity-50",
                         on
                           ? "border-forest bg-forest text-bone"
                           : "border-line bg-bone text-forest-deep",
