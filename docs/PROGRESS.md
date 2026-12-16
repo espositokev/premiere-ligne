@@ -221,3 +221,10 @@
 - ✅ Vue parcours : volumes, pertes, délais, source, étape qui bloque, zoom terrain
 - ✅ Relevés de journée en plein écran, avec signal et répartition
 - ✅ Irritants rangés par levier (temps, volume, transformation), repris dans le dossier
+
+## Étape 14 — Audits terrain : un audit, plusieurs flux
+
+- ✅ Flux avec méthode choisie à la création (panneau sur téléphone, fenêtre sur ordinateur)
+- ✅ Page par flux (parcours, observation en direct, journée), zoom terrain rattaché au parcours
+- ✅ Synthèse : propositions venues des flux à ajouter ou écarter, ajout manuel conservé
+- ✅ Dossier pour Claude organisé par flux ; reprise des données existantes

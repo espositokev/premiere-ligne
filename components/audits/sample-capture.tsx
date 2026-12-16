@@ -44,14 +44,14 @@ function beep(ctx: AudioContext | null) {
  * L'écran reste allumé tant que la page est ouverte (quand le navigateur le permet).
  */
 export function SampleCapture({
-  auditId,
+  flowId,
   title,
   subtitle,
   intervalMinutes,
   samples,
   closeHref,
 }: {
-  auditId: string;
+  flowId: string;
   title: string;
   subtitle: string;
   intervalMinutes: number;
@@ -117,7 +117,7 @@ export function SampleCapture({
     alerted.current = false;
     startTransition(async () => {
       add({ id: `tmp-${Date.now()}`, sampledAt: new Date().toISOString(), activity });
-      const result = await recordAuditSample({ audit_id: auditId, activity, note: text });
+      const result = await recordAuditSample({ flow_id: flowId, activity, note: text });
       if (!result.ok) toast.error(result.message);
     });
   }
@@ -126,8 +126,8 @@ export function SampleCapture({
     prepare();
     setIntervalMinutes(minutes);
     void saveAuditField({
-      table: "field_audits",
-      id: auditId,
+      table: "field_audit_flows",
+      id: flowId,
       field: "sample_interval_minutes",
       value: String(minutes),
     }).then((r) => {

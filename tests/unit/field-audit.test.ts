@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildAuditDossier,
   buildPrefillPrompt,
+  buildSuggestions,
+  flowHighlights,
   dossierFileName,
   formatMinutes,
   formatNumber,
@@ -426,5 +428,159 @@ describe("relevés de journée", () => {
     expect(md).toContain("- Ressaisie : 50 % (1)");
     expect(md).toContain("| Priorité | Levier |");
     expect(md).toContain("| 27 | Temps |");
+  });
+});
+
+describe("plusieurs flux par audit", () => {
+  const step = (id: string, position: number, quick_note: string, tags: string[]) => ({
+    id,
+    position,
+    quick_note,
+    gesture: null,
+    pain_points: null,
+    tags,
+  });
+  const flows = [
+    {
+      id: "f1",
+      kind: "direct" as const,
+      name: "Accueil",
+      steps: [
+        step("s1", 1, "Recopie la fiche", ["ressaisie"]),
+        step("s2", 2, "Tablette à l'accueil", ["idee"]),
+        step("s3", 3, "Salue le client", []),
+      ],
+      stages: [],
+      volumePeriod: "mois" as const,
+      samples: [],
+    },
+    {
+      id: "f2",
+      kind: "parcours" as const,
+      name: "Commande",
+      steps: [],
+      stages: [
+        { id: "a", name: "Demande", volume: 100, lost: null, delay_days: 2, is_bottleneck: false },
+        {
+          id: "b",
+          name: "Commande",
+          volume: 40,
+          lost: null,
+          delay_days: null,
+          is_bottleneck: false,
+        },
+      ],
+      volumePeriod: "mois" as const,
+      samples: [],
+    },
+    {
+      id: "f3",
+      kind: "journee" as const,
+      name: "Prospection",
+      steps: [],
+      stages: [],
+      volumePeriod: "mois" as const,
+      samples: [
+        "ressaisie",
+        "ressaisie",
+        "appel_utile",
+        "pause",
+        "attente",
+        "appel_utile",
+        "appel_utile",
+        "appel_utile",
+        "appel_utile",
+        "appel_utile",
+      ].map((activity) => ({ activity })),
+    },
+  ];
+
+  it("fait remonter étiquettes, blocage et temps perdu, une seule fois", () => {
+    const all = buildSuggestions(flows, new Set());
+    expect(all.painPoints.map((p) => [p.ref, p.description, p.lever])).toEqual([
+      ["step:s1", "Recopie la fiche (ressaisie)", "temps"],
+      [
+        "stage:a",
+        "Blocage à l'étape « Demande » (60 perdus par mois, 2 j d'attente)",
+        "transformation",
+      ],
+      ["sample:f3:ressaisie", "Ressaisie : 20 % de la journée relevée", "temps"],
+    ]);
+    expect(all.ideas).toEqual([
+      { ref: "idea:s2", content: "Tablette à l'accueil", flowName: "Accueil" },
+    ]);
+    const rest = buildSuggestions(flows, new Set(["step:s1", "idea:s2", "stage:a"]));
+    expect(rest.painPoints.map((p) => p.ref)).toEqual(["sample:f3:ressaisie"]);
+    expect(rest.ideas).toEqual([]);
+  });
+
+  it("résume chaque flux pour sa carte", () => {
+    expect(flowHighlights({ ...flows[0]!, validatedCount: 1 })).toEqual({
+      meta: "3 étapes · 1 validée sur 3",
+      alert: null,
+      todo: "à mettre au propre",
+    });
+    expect(flowHighlights(flows[1]!)).toEqual({
+      meta: "2 étapes · 40 % vont au bout",
+      alert: "Ça bloque : Demande",
+      todo: null,
+    });
+    expect(flowHighlights(flows[2]!).meta).toBe("10 relevés · 20 % de ressaisie");
+  });
+
+  it("donne à chaque flux sa partie dans le dossier", () => {
+    const md = buildAuditDossier({
+      client_name: "Menuiserie",
+      sector: null,
+      headcount: null,
+      flow_studied: null,
+      contacts: null,
+      context_notes: null,
+      audit_date: null,
+      steps: [],
+      tools: [],
+      painPoints: [],
+      ideas: [],
+      files: [],
+      flows: [
+        {
+          kind: "direct",
+          name: "Relance des documents",
+          zoomOf: "Documents demandés",
+          steps: [
+            {
+              position: 1,
+              actor: null,
+              gesture: "Appelle le client",
+              tool: null,
+              data_in_out: null,
+              duration: null,
+              frequency: null,
+              pain_points: null,
+              workarounds: null,
+            },
+          ],
+          stages: [],
+          volumePeriod: "mois",
+          samples: [],
+        },
+        {
+          kind: "journee",
+          name: "Prospection",
+          steps: [],
+          stages: [],
+          volumePeriod: "mois",
+          samples: [],
+        },
+      ],
+    });
+    expect(md).toContain("## 2. Les flux analysés");
+    expect(md).toContain(
+      "### Flux 1 — Relance des documents (observation en direct — zoom sur l'étape « Documents demandés »)",
+    );
+    expect(md).toContain("#### Étape 1 — Appelle le client");
+    expect(md).toContain("### Flux 2 — Prospection (journée entière)");
+    expect(md).toContain("_Aucun relevé._");
+    expect(md).not.toContain("## 2. Le flux observé");
   });
 });

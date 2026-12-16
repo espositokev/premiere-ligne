@@ -11,9 +11,16 @@ import { formatPercent, SAMPLE_ACTIVITIES, sampleBreakdown } from "@/lib/domain/
 import { cn } from "@/lib/utils";
 
 /** Relevés de journée : la répartition du temps d'une personne, relevé après relevé. */
-export function SamplesTab({ detail }: { detail: FieldAuditDetail }) {
-  const breakdown = sampleBreakdown(detail.samples);
-  const recent = [...detail.samples].reverse().slice(0, 30);
+export function SamplesTab({
+  detail,
+  flow,
+}: {
+  detail: FieldAuditDetail;
+  flow: FieldAuditDetail["flows"][number];
+}) {
+  const samples = detail.samples.filter((x) => x.flow_id === flow.id);
+  const breakdown = sampleBreakdown(samples);
+  const recent = [...samples].reverse().slice(0, 30);
   const labels = new Map<string, string>(SAMPLE_ACTIVITIES.map((a) => [a.key, a.label]));
 
   return (
@@ -29,7 +36,7 @@ export function SamplesTab({ detail }: { detail: FieldAuditDetail }) {
             </p>
           </div>
           <Button asChild>
-            <Link href={`/admin/audits/${detail.id}/releves`}>
+            <Link href={`/admin/audits/${detail.id}/flux/${flow.id}/releves`}>
               <Timer aria-hidden="true" />
               Lancer les relevés
             </Link>

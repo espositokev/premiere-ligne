@@ -1,6 +1,19 @@
 import { expect, test } from "@playwright/test";
 
+import { type Page } from "@playwright/test";
+
 import { backendAvailable, createUser, loginWithCode, uniqueSuffix } from "./support/backend";
+
+/** Crée un flux depuis la page de l'audit : méthode, nom, puis le bon écran s'ouvre. */
+async function newFlow(page: Page, method: string, name: string) {
+  await page.getByRole("button", { name: "+ Nouveau flux" }).click();
+  await page.getByRole("dialog").getByText(method, { exact: true }).click();
+  await page.getByLabel("Nom du flux").fill(name);
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^Créer/ })
+    .click();
+}
 
 test.describe("Audits terrain (super admin)", () => {
   test.skip(!backendAvailable, "Nécessite Supabase local (CI)");
@@ -15,11 +28,14 @@ test.describe("Audits terrain (super admin)", () => {
     await expect(page.getByRole("heading", { name: "Audits terrain" })).toBeVisible();
     await page.getByRole("link", { name: "Nouvel audit" }).first().click();
     await page.getByLabel("Client").fill(`Concession ${id}`);
-    await page.getByLabel("Flux étudié").fill("Du lead à la vente");
+    await page.getByLabel("Sujet de l'audit").fill("Du lead à la vente");
     await page.getByRole("button", { name: "Créer l'audit" }).click();
-
-    // Observations : une étape, remplie champ par champ (enregistrement automatique).
     await expect(page.getByRole("heading", { name: `Concession ${id}` })).toBeVisible();
+
+    // Un flux observé en direct, puis une étape remplie champ par champ (enregistrement automatique).
+    await newFlow(page, "Une observation en direct", "Accueil des leads");
+    await page.getByRole("link", { name: "Quitter le mode terrain" }).click();
+    await expect(page.getByRole("heading", { name: "Accueil des leads" })).toBeVisible();
     await page.getByRole("button", { name: "+ Ajouter une étape à la main" }).click();
     await expect(page.getByText(/^Étape 1 ·/)).toBeVisible();
     await page.getByLabel("Qui").fill("Hôtesse");
@@ -27,8 +43,10 @@ test.describe("Audits terrain (super admin)", () => {
     await page.getByLabel("L'outil").click();
     await expect(page.getByText("Enregistré").first()).toBeVisible();
 
-    // Irritants : ajout avec ses notes.
-    await page.getByRole("link", { name: "Irritants" }).click();
+    // Synthèse : un irritant vu hors flux, ajouté à la main avec ses notes.
+    await page.getByRole("link", { name: `← Concession ${id}` }).click();
+    await expect(page.getByText("Accueil des leads")).toBeVisible();
+    await page.getByRole("link", { name: /^Synthèse/ }).click();
     await page.getByLabel("Irritant", { exact: true }).fill("Ressaisie des leads");
     await page
       .getByRole("radiogroup", { name: "Temps perdu" })
@@ -41,6 +59,7 @@ test.describe("Audits terrain (super admin)", () => {
     await page.getByRole("link", { name: "Dossier" }).click();
     const dossier = page.locator("pre");
     await expect(dossier).toContainText(`# Dossier d'audit terrain — Concession ${id}`);
+    await expect(dossier).toContainText("### Flux 1 — Accueil des leads (observation en direct)");
     await expect(dossier).toContainText("Recopie le lead du site dans le logiciel");
     await expect(dossier).toContainText("| 1 | Ressaisie des leads | 5/5 | 3/5 | 3/5 | 45 |");
     await expect(page.getByRole("link", { name: "Télécharger (.md)" })).toBeVisible();
@@ -54,12 +73,11 @@ test.describe("Audits terrain (super admin)", () => {
 
     await page.goto("/admin/audits/nouveau");
     await page.getByLabel("Client").fill(`Garage ${id}`);
-    await page.getByLabel("Flux étudié").fill("Prise en charge atelier");
     await page.getByRole("button", { name: "Créer l'audit" }).click();
     await expect(page.getByRole("heading", { name: `Garage ${id}` })).toBeVisible();
 
     // Sur le terrain : deux étapes notées en trois mots, avec une étiquette.
-    await page.getByRole("link", { name: "Mode terrain" }).click();
+    await newFlow(page, "Une observation en direct", "Prise en charge atelier");
     await page.getByRole("button", { name: "Première étape" }).click();
     const note = page.getByLabel("Note de l'étape en cours");
     await expect(note).toBeEnabled();
@@ -87,8 +105,17 @@ test.describe("Audits terrain (super admin)", () => {
     await page.getByRole("button", { name: "Valider l'étape" }).first().click();
     await expect(page.getByText("1 / 2 validées")).toBeVisible();
 
+    // Synthèse : l'étape étiquetée « Ressaisie » remonte, on l'ajoute aux irritants.
+    await page.getByRole("link", { name: `← Garage ${id}` }).click();
+    await page.getByRole("link", { name: /^Synthèse/ }).click();
+    await expect(page.getByText("À trier (1)")).toBeVisible();
+    await page.getByRole("button", { name: "Ajouter aux irritants" }).click();
+    await expect(page.getByText("À trier")).toHaveCount(0);
+    await expect(page.getByText(/Recopie la fiche \(ressaisie\)/).first()).toBeVisible();
+
     await page.getByRole("link", { name: "Dossier" }).click();
     await expect(page.locator("pre")).toContainText("**Étiquettes** : Ressaisie");
+    await expect(page.locator("pre")).toContainText("Recopie la fiche (ressaisie)");
   });
 
   test("parcours sur la durée et relevés de journée", async ({ page }) => {
@@ -103,7 +130,8 @@ test.describe("Audits terrain (super admin)", () => {
     await expect(page.getByRole("heading", { name: `Menuiserie ${id}` })).toBeVisible();
 
     // Parcours : trois étapes, deux volumes, la transformation se calcule.
-    await page.getByRole("link", { name: "Parcours", exact: true }).click();
+    await newFlow(page, "Un parcours sur plusieurs jours", "De la demande à la commande");
+    await expect(page.getByRole("heading", { name: "De la demande à la commande" })).toBeVisible();
     for (const name of ["Demande de devis", "Devis envoyé", "Commande signée"]) {
       await page.getByLabel("Nouvelle étape du parcours").fill(name);
       await page.getByRole("button", { name: "+ Ajouter l'étape" }).click();
@@ -119,9 +147,9 @@ test.describe("Audits terrain (super admin)", () => {
     await page.getByLabel("Volume", { exact: true }).last().blur();
     await expect(page.getByText("50 %").first()).toBeVisible();
 
-    // Relevés : deux touchers, la répartition apparaît.
-    await page.getByRole("link", { name: "Relevés", exact: true }).click();
-    await page.getByRole("link", { name: "Lancer les relevés" }).click();
+    // Journée entière : deux touchers, la répartition apparaît.
+    await page.getByRole("link", { name: `← Menuiserie ${id}` }).click();
+    await newFlow(page, "Une journée entière", "Prospection de Julie");
     await page.getByRole("button", { name: "Ressaisie" }).click();
     await expect(page.getByText("Sa journée, après 1 relevé")).toBeVisible();
     await page.getByRole("button", { name: "Appel utile" }).click();
@@ -130,9 +158,16 @@ test.describe("Audits terrain (super admin)", () => {
     await page.getByRole("link", { name: "Quitter les relevés" }).click();
     await expect(page.getByText("Sa journée, après 2 relevés")).toBeVisible();
 
+    // L'audit liste les deux flux ; le dossier les reprend chacun dans sa partie.
+    await page.getByRole("link", { name: `← Menuiserie ${id}` }).click();
+    await expect(page.getByText("2 relevés · 50 % de ressaisie")).toBeVisible();
     await page.getByRole("link", { name: "Dossier" }).click();
-    await expect(page.locator("pre")).toContainText("## Parcours sur la durée");
-    await expect(page.locator("pre")).toContainText("## Relevés de journée");
+    await expect(page.locator("pre")).toContainText(
+      "### Flux 1 — De la demande à la commande (sur plusieurs jours)",
+    );
+    await expect(page.locator("pre")).toContainText(
+      "### Flux 2 — Prospection de Julie (journée entière)",
+    );
   });
 
   test("un utilisateur qui n'est pas super admin n'accède pas aux audits", async ({ page }) => {

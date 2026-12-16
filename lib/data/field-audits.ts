@@ -1,7 +1,12 @@
 import "server-only";
 
 import { requireSuperAdmin } from "@/lib/auth/current-user";
-import type { AuditDossierInput, AuditStatus, Feasibility } from "@/lib/domain/field-audit";
+import type {
+  AuditDossierInput,
+  SuggestionFlow,
+  AuditStatus,
+  Feasibility,
+} from "@/lib/domain/field-audit";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 
@@ -96,12 +101,14 @@ export type FieldAuditDetail = {
     source: "observe" | "entretien" | "donnees" | null;
     notes: string | null;
     is_bottleneck: boolean;
+    flow_id: string;
   }[];
   samples: {
     id: string;
     sampled_at: string;
     activity: string;
     note: string | null;
+    flow_id: string;
   }[];
   steps: {
     id: string;
@@ -121,6 +128,7 @@ export type FieldAuditDetail = {
     prefilled_at: string | null;
     validated_at: string | null;
     stage_id: string | null;
+    flow_id: string;
   }[];
   tools: {
     id: string;
@@ -138,8 +146,21 @@ export type FieldAuditDetail = {
     frequency: number;
     ease: number;
     lever: "temps" | "volume" | "transformation" | null;
+    origin_ref: string | null;
+    dismissed: boolean;
   }[];
-  ideas: { id: string; content: string }[];
+  ideas: { id: string; content: string; origin_ref: string | null; dismissed: boolean }[];
+  handledRefs: string[];
+  flows: {
+    id: string;
+    kind: "parcours" | "direct" | "journee";
+    name: string;
+    position: number;
+    stage_id: string | null;
+    volume_period: "jour" | "semaine" | "mois";
+    sample_interval_minutes: number;
+    created_at: string;
+  }[];
   files: AuditFileView[];
 };
 
@@ -156,11 +177,11 @@ export async function getFieldAudit(id: string): Promise<FieldAuditDetail | null
     .maybeSingle();
   if (!auditRow) return null;
 
-  const [steps, tools, painPoints, ideas, files, stages, samples] = await Promise.all([
+  const [steps, tools, painPoints, ideas, files, stages, samples, flows] = await Promise.all([
     supabase
       .from("field_audit_steps")
       .select(
-        "id, position, actor, gesture, tool, data_in_out, duration, frequency, pain_points, workarounds, captured_at, quick_note, tags, voice_transcript, prefilled_at, validated_at, stage_id",
+        "id, position, actor, gesture, tool, data_in_out, duration, frequency, pain_points, workarounds, captured_at, quick_note, tags, voice_transcript, prefilled_at, validated_at, stage_id, flow_id",
       )
       .eq("audit_id", id)
       .order("position")
@@ -172,10 +193,14 @@ export async function getFieldAudit(id: string): Promise<FieldAuditDetail | null
       .order("created_at"),
     supabase
       .from("field_audit_pain_points")
-      .select("id, description, time_lost, frequency, ease, lever")
+      .select("id, description, time_lost, frequency, ease, lever, origin_ref, dismissed")
       .eq("audit_id", id)
       .order("created_at"),
-    supabase.from("field_audit_ideas").select("id, content").eq("audit_id", id).order("created_at"),
+    supabase
+      .from("field_audit_ideas")
+      .select("id, content, origin_ref, dismissed")
+      .eq("audit_id", id)
+      .order("created_at"),
     supabase
       .from("field_audit_files")
       .select("id, step_id, storage_path, file_name, mime_type, size_bytes, caption")
@@ -184,15 +209,23 @@ export async function getFieldAudit(id: string): Promise<FieldAuditDetail | null
       .order("created_at"),
     supabase
       .from("field_audit_stages")
-      .select("id, position, name, volume, lost, delay_days, source, notes, is_bottleneck")
+      .select("id, position, name, volume, lost, delay_days, source, notes, is_bottleneck, flow_id")
       .eq("audit_id", id)
       .order("position")
       .order("created_at"),
     supabase
       .from("field_audit_samples")
-      .select("id, sampled_at, activity, note")
+      .select("id, sampled_at, activity, note, flow_id")
       .eq("audit_id", id)
       .order("sampled_at"),
+    supabase
+      .from("field_audit_flows")
+      .select(
+        "id, kind, name, position, stage_id, volume_period, sample_interval_minutes, created_at",
+      )
+      .eq("audit_id", id)
+      .order("position")
+      .order("created_at"),
   ]);
 
   const fileRows = files.data ?? [];
@@ -219,9 +252,14 @@ export async function getFieldAudit(id: string): Promise<FieldAuditDetail | null
     })),
     samples: samples.data ?? [],
     steps: steps.data ?? [],
+    flows: flows.data ?? [],
     tools: tools.data ?? [],
-    painPoints: painPoints.data ?? [],
-    ideas: ideas.data ?? [],
+    // Les irritants et idées écartés ne servent qu'à ne plus les reproposer.
+    painPoints: (painPoints.data ?? []).filter((p) => !p.dismissed),
+    ideas: (ideas.data ?? []).filter((i) => !i.dismissed),
+    handledRefs: [...(painPoints.data ?? []), ...(ideas.data ?? [])]
+      .map((x) => x.origin_ref)
+      .filter((r): r is string => Boolean(r)),
     files: fileRows.map((f) => ({
       id: f.id,
       stepId: f.step_id,
@@ -257,13 +295,42 @@ export function toDossierInput(detail: FieldAuditDetail): AuditDossierInput {
     tools: detail.tools,
     painPoints: detail.painPoints,
     ideas: detail.ideas.map((i) => i.content),
-    stages: detail.stages,
-    volumePeriod: detail.volume_period,
-    samples: detail.samples,
+    flows: detail.flows.map((flow) => ({
+      kind: flow.kind,
+      name: flow.name,
+      zoomOf: flow.stage_id
+        ? (detail.stages.find((st) => st.id === flow.stage_id)?.name ?? null)
+        : null,
+      steps: detail.steps
+        .filter((st) => st.flow_id === flow.id)
+        .map((st, i) => ({ ...st, position: i + 1 })),
+      stages: detail.stages.filter((st) => st.flow_id === flow.id),
+      volumePeriod: flow.volume_period,
+      samples: detail.samples.filter((x) => x.flow_id === flow.id),
+    })),
     files: detail.files.map((f) => ({
       file_name: f.fileName,
       caption: f.caption,
       step_position: f.stepId ? (stepNumber.get(f.stepId) ?? null) : null,
     })),
   };
+}
+
+/** Les flux de l'audit, avec leur contenu, pour les résumés et la synthèse. */
+export function toSuggestionFlows(
+  detail: FieldAuditDetail,
+): (SuggestionFlow & { validatedCount: number })[] {
+  return detail.flows.map((flow) => {
+    const steps = detail.steps.filter((s) => s.flow_id === flow.id);
+    return {
+      id: flow.id,
+      kind: flow.kind,
+      name: flow.name,
+      steps,
+      validatedCount: steps.filter((s) => s.validated_at).length,
+      stages: detail.stages.filter((st) => st.flow_id === flow.id),
+      volumePeriod: flow.volume_period,
+      samples: detail.samples.filter((x) => x.flow_id === flow.id),
+    };
+  });
 }

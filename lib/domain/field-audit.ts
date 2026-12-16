@@ -69,6 +69,217 @@ export type AuditStep = { position: number } & Record<StepFieldKey, string | nul
     tags?: readonly string[];
   };
 
+/** Les trois méthodes pour analyser un flux. */
+export const FLOW_KINDS = [
+  {
+    key: "parcours",
+    label: "Sur plusieurs jours",
+    title: "Un parcours sur plusieurs jours",
+    description: "Les grandes étapes d'un flux qui dure : volumes, clients perdus, délais.",
+    example: "Ex. de la demande de devis à la commande",
+  },
+  {
+    key: "direct",
+    label: "Observation en direct",
+    title: "Une observation en direct",
+    description:
+      "La frise : vous notez chaque geste pendant qu'il se passe, avec photos et notes vocales.",
+    example: "Ex. un rendez-vous, une prise en charge",
+  },
+  {
+    key: "journee",
+    label: "Journée entière",
+    title: "Une journée entière",
+    description:
+      "Un signal à intervalle régulier : vous touchez ce que fait la personne, et obtenez la répartition de sa journée.",
+    example: "Ex. une journée de prospection",
+  },
+] as const;
+
+export type FlowKind = (typeof FLOW_KINDS)[number]["key"];
+
+export function isFlowKind(value: string): value is FlowKind {
+  return FLOW_KINDS.some((k) => k.key === value);
+}
+
+export function flowKindLabel(kind: string): string {
+  return FLOW_KINDS.find((k) => k.key === kind)?.label ?? kind;
+}
+
+type SuggestionStep = {
+  id: string;
+  position: number;
+  quick_note: string | null;
+  gesture: string | null;
+  pain_points: string | null;
+  tags: readonly string[];
+};
+
+export type SuggestionFlow = {
+  id: string;
+  kind: FlowKind;
+  name: string;
+  steps: SuggestionStep[];
+  stages: FunnelStageInput[];
+  volumePeriod: VolumePeriod;
+  samples: { activity: string }[];
+};
+
+export type PainPointSuggestion = {
+  ref: string;
+  description: string;
+  lever: "temps" | "volume" | "transformation" | null;
+  flowName: string;
+};
+
+export type IdeaSuggestion = { ref: string; content: string; flowName: string };
+
+/** Part d'une activité inutile à partir de laquelle on la propose comme irritant. */
+export const SAMPLE_WASTE_THRESHOLD = 0.15;
+
+/**
+ * Ce que les flux font remonter dans la synthèse : étapes étiquetées « Irritant », « Ressaisie »
+ * ou « Attente », étape qui bloque d'un parcours, grosse part de temps perdu d'une journée, et
+ * étapes étiquetées « Idée ». Chaque proposition a une référence stable, pour ne la proposer
+ * qu'une fois (ajoutée ou écartée).
+ */
+export function buildSuggestions(
+  flows: SuggestionFlow[],
+  handled: ReadonlySet<string>,
+): { painPoints: PainPointSuggestion[]; ideas: IdeaSuggestion[] } {
+  const painPoints: PainPointSuggestion[] = [];
+  const ideas: IdeaSuggestion[] = [];
+  for (const flow of flows) {
+    if (flow.kind === "direct") {
+      for (const step of [...flow.steps].sort((a, b) => a.position - b.position)) {
+        const label =
+          clean(step.quick_note) ||
+          clean(step.gesture).split(/\r?\n/)[0] ||
+          `Étape ${step.position}`;
+        const problem = step.tags.some(
+          (t) => t === "irritant" || t === "ressaisie" || t === "attente",
+        );
+        if (problem && !handled.has(`step:${step.id}`)) {
+          const detail = clean(step.pain_points);
+          const kinds = step.tags
+            .filter((t) => t === "ressaisie" || t === "attente")
+            .map((t) => tagLabel(t).toLowerCase());
+          const description = [
+            label,
+            kinds.length > 0 ? `(${kinds.join(", ")})` : "",
+            detail ? `: ${detail}` : "",
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .replace(/ :/, " :");
+          painPoints.push({
+            ref: `step:${step.id}`,
+            description: description.slice(0, 500),
+            lever:
+              step.tags.includes("ressaisie") || step.tags.includes("attente") ? "temps" : null,
+            flowName: flow.name,
+          });
+        }
+        if (step.tags.includes("idee") && !handled.has(`idea:${step.id}`)) {
+          ideas.push({
+            ref: `idea:${step.id}`,
+            content: label.slice(0, 1000),
+            flowName: flow.name,
+          });
+        }
+      }
+    }
+    if (flow.kind === "parcours") {
+      const funnel = funnelSummary(flow.stages);
+      const stage = funnel.stages.find((st) => st.id === funnel.bottleneckId);
+      if (stage && !handled.has(`stage:${stage.id}`)) {
+        const facts = [
+          stage.lostToNext === null
+            ? null
+            : `${formatNumber(stage.lostToNext)} perdus ${VOLUME_PERIOD_LABELS[flow.volumePeriod]}`,
+          stage.delay_days === null ? null : `${formatNumber(stage.delay_days)} j d'attente`,
+        ].filter(Boolean);
+        painPoints.push({
+          ref: `stage:${stage.id}`,
+          description:
+            `Blocage à l'étape « ${stage.name} »${facts.length > 0 ? ` (${facts.join(", ")})` : ""}`.slice(
+              0,
+              500,
+            ),
+          lever: "transformation",
+          flowName: flow.name,
+        });
+      }
+    }
+    if (flow.kind === "journee") {
+      const breakdown = sampleBreakdown(flow.samples);
+      if (breakdown.total >= 4) {
+        for (const item of breakdown.items) {
+          if (item.key === "appel_utile" || item.key === "pause") continue;
+          if (item.share < SAMPLE_WASTE_THRESHOLD) continue;
+          const ref = `sample:${flow.id}:${item.key}`;
+          if (handled.has(ref)) continue;
+          painPoints.push({
+            ref,
+            description: `${item.label} : ${formatPercent(item.share)} de la journée relevée`,
+            lever: "temps",
+            flowName: flow.name,
+          });
+        }
+      }
+    }
+  }
+  return { painPoints, ideas };
+}
+
+/** Résumé d'un flux pour sa carte dans la liste. */
+export function flowHighlights(flow: SuggestionFlow & { validatedCount?: number }): {
+  meta: string;
+  alert: string | null;
+  todo: string | null;
+} {
+  if (flow.kind === "parcours") {
+    const funnel = funnelSummary(flow.stages);
+    const parts = [
+      `${flow.stages.length} étape${flow.stages.length > 1 ? "s" : ""}`,
+      funnel.conversion === null ? null : `${formatPercent(funnel.conversion)} vont au bout`,
+    ].filter(Boolean);
+    const stage = funnel.stages.find((st) => st.id === funnel.bottleneckId);
+    return {
+      meta: parts.join(" · "),
+      alert: stage ? `Ça bloque : ${stage.name}` : null,
+      todo: null,
+    };
+  }
+  if (flow.kind === "direct") {
+    const total = flow.steps.length;
+    const validated = flow.validatedCount ?? 0;
+    return {
+      meta:
+        total === 0
+          ? "Pas encore d'étape"
+          : `${total} étape${total > 1 ? "s" : ""} · ${validated} validée${validated > 1 ? "s" : ""} sur ${total}`,
+      alert: null,
+      todo: total > validated ? "à mettre au propre" : null,
+    };
+  }
+  const breakdown = sampleBreakdown(flow.samples);
+  const waste = breakdown.items.find((i) => i.key !== "appel_utile" && i.key !== "pause");
+  return {
+    meta:
+      breakdown.total === 0
+        ? "Pas encore de relevé"
+        : [
+            `${breakdown.total} relevé${breakdown.total > 1 ? "s" : ""}`,
+            waste ? `${formatPercent(waste.share)} de ${waste.label.toLowerCase()}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · "),
+    alert: null,
+    todo: null,
+  };
+}
+
 /** Les trois leviers de gain : moins de gestes inutiles, plus de clients, mieux les transformer. */
 export const LEVERS = [
   { key: "temps", label: "Temps", hint: "réduire les gestes inutiles" },
@@ -463,6 +674,18 @@ export type AuditDossierInput = {
   stages?: FunnelStageInput[];
   volumePeriod?: VolumePeriod;
   samples?: { activity: string; note: string | null }[];
+  /** Les flux de l'audit : quand ils sont donnés, chaque flux a sa partie dans le dossier. */
+  flows?: DossierFlow[];
+};
+
+export type DossierFlow = {
+  kind: FlowKind;
+  name: string;
+  zoomOf?: string | null;
+  steps: AuditStep[];
+  stages: FunnelStageInput[];
+  volumePeriod: VolumePeriod;
+  samples: { activity: string; note: string | null }[];
 };
 
 /**
@@ -518,6 +741,91 @@ function formatDate(iso: string | null): string {
  * Dossier d'audit en Markdown, à donner à Claude avec le skill « conception-solution-ia »
  * pour trouver les pistes chiffrées (étape 3 du standard) et démarrer le projet.
  */
+
+type Push = (...l: string[]) => void;
+
+function pushSteps(push: Push, list: AuditStep[], level: string) {
+  const steps = [...list].sort((a, b) => a.position - b.position);
+  if (steps.length === 0) {
+    push("_Aucune étape notée._", "");
+    return;
+  }
+  steps.forEach((step, index) => {
+    const title = clean(step.gesture) || clean(step.quick_note);
+    push(`${level} Étape ${index + 1}${title ? ` — ${title.split(/\r?\n/)[0]}` : ""}`, "");
+    for (const field of STEP_FIELDS) {
+      const value = clean(step[field.key]);
+      if (value) push(`- **${field.label}** : ${value.replace(/\r?\n+/g, " ; ")}`);
+    }
+    if (clean(step.quick_note)) push(`- **Note prise sur le terrain** : ${cell(step.quick_note)}`);
+    if (step.tags && step.tags.length > 0) {
+      push(`- **Étiquettes** : ${step.tags.map(tagLabel).join(", ")}`);
+    }
+    if (clean(step.voice_transcript)) {
+      push(`- **Note vocale (transcription)** : ${cell(step.voice_transcript)}`);
+    }
+    const missing = STEP_FIELDS.filter((f) => !clean(step[f.key])).map((f) =>
+      f.label.toLowerCase(),
+    );
+    if (missing.length > 0) push(`- _Non noté : ${missing.join(", ")}_`);
+    push("");
+  });
+}
+
+function pushFunnel(push: Push, stages: FunnelStageInput[], volumePeriod: VolumePeriod) {
+  const funnel = funnelSummary(stages);
+  if (funnel.stages.length === 0) {
+    push("_Aucune étape de parcours._", "");
+    return;
+  }
+  push(
+    `Volumes ${VOLUME_PERIOD_LABELS[volumePeriod]}. Pertes et délais : entre une étape et la suivante.`,
+    "",
+  );
+  push(
+    "| # | Étape | Volume | Perdus ensuite | Délai ensuite | Source |",
+    "| --- | --- | --- | --- | --- | --- |",
+  );
+  funnel.stages.forEach((st, i) => {
+    const lost =
+      st.lostToNext === null
+        ? "—"
+        : `${formatNumber(st.lostToNext)}${st.lossRate === null ? "" : ` (${formatPercent(st.lossRate)})`}`;
+    push(
+      `| ${i + 1} | ${cell(st.name)}${st.id === funnel.bottleneckId ? " **(blocage)**" : ""} | ${st.volume === null ? "—" : formatNumber(st.volume)} | ${lost} | ${st.delay_days === null ? "—" : `${formatNumber(st.delay_days)} j`} | ${st.source ? sourceLabel(st.source) : "—"} |`,
+    );
+  });
+  push("");
+  const facts = [
+    funnel.conversion === null
+      ? null
+      : `Transformation de bout en bout : ${formatPercent(funnel.conversion)}`,
+    funnel.totalDelay === null ? null : `Délai total : ${formatNumber(funnel.totalDelay)} jours`,
+  ].filter(Boolean);
+  if (facts.length > 0) push(facts.join(" · "), "");
+  for (const st of funnel.stages) {
+    if (clean(st.notes)) push(`- **${cell(st.name)}** : ${cell(st.notes)}`);
+  }
+  push("");
+}
+
+function pushSamples(push: Push, samples: { activity: string; note: string | null }[]) {
+  const breakdown = sampleBreakdown(samples);
+  if (breakdown.total === 0) {
+    push("_Aucun relevé._", "");
+    return;
+  }
+  push(
+    `${breakdown.total} relevés à intervalle régulier : ce que faisait la personne à chaque relevé.`,
+    "",
+  );
+  for (const item of breakdown.items)
+    push(`- ${item.label} : ${formatPercent(item.share)} (${item.count})`);
+  const notes = samples.map((x) => clean(x.note)).filter(Boolean);
+  if (notes.length > 0) push("", `Mots notés : ${notes.slice(0, 40).join(" ; ")}`);
+  push("");
+}
+
 export function buildAuditDossier(input: AuditDossierInput): string {
   const lines: string[] = [];
   const push = (...l: string[]) => lines.push(...l);
@@ -540,32 +848,22 @@ export function buildAuditDossier(input: AuditDossierInput): string {
   if (clean(input.context_notes)) push("", clean(input.context_notes));
   push("");
 
-  push("## 2. Le flux observé, étape par étape", "");
-  const steps = [...input.steps].sort((a, b) => a.position - b.position);
-  if (steps.length === 0) {
-    push("_Aucune étape notée._", "");
-  } else {
-    steps.forEach((step, index) => {
-      const title = clean(step.gesture) || clean(step.quick_note);
-      push(`### Étape ${index + 1}${title ? ` — ${title.split(/\r?\n/)[0]}` : ""}`, "");
-      for (const field of STEP_FIELDS) {
-        const value = clean(step[field.key]);
-        if (value) push(`- **${field.label}** : ${value.replace(/\r?\n+/g, " ; ")}`);
-      }
-      if (clean(step.quick_note))
-        push(`- **Note prise sur le terrain** : ${cell(step.quick_note)}`);
-      if (step.tags && step.tags.length > 0) {
-        push(`- **Étiquettes** : ${step.tags.map(tagLabel).join(", ")}`);
-      }
-      if (clean(step.voice_transcript)) {
-        push(`- **Note vocale (transcription)** : ${cell(step.voice_transcript)}`);
-      }
-      const missing = STEP_FIELDS.filter((f) => !clean(step[f.key])).map((f) =>
-        f.label.toLowerCase(),
+  if (input.flows) {
+    push("## 2. Les flux analysés", "");
+    if (input.flows.length === 0) push("_Aucun flux analysé._", "");
+    input.flows.forEach((flow, index) => {
+      const zoom = flow.zoomOf ? ` — zoom sur l'étape « ${cell(flow.zoomOf)} »` : "";
+      push(
+        `### Flux ${index + 1} — ${cell(flow.name)} (${flowKindLabel(flow.kind).toLowerCase()}${zoom})`,
+        "",
       );
-      if (missing.length > 0) push(`- _Non noté : ${missing.join(", ")}_`);
-      push("");
+      if (flow.kind === "direct") pushSteps(push, flow.steps, "####");
+      if (flow.kind === "parcours") pushFunnel(push, flow.stages, flow.volumePeriod);
+      if (flow.kind === "journee") pushSamples(push, flow.samples);
     });
+  } else {
+    push("## 2. Le flux observé, étape par étape", "");
+    pushSteps(push, input.steps, "###");
   }
 
   push("## 3. Outils et données", "");
@@ -610,50 +908,13 @@ export function buildAuditDossier(input: AuditDossierInput): string {
   else ideas.forEach((idea) => push(`- ${idea.replace(/\r?\n+/g, " ; ")}`));
   push("");
 
-  const funnel = funnelSummary(input.stages ?? []);
-  if (funnel.stages.length > 0) {
-    const period = VOLUME_PERIOD_LABELS[input.volumePeriod ?? "mois"];
+  if (!input.flows && (input.stages ?? []).length > 0) {
     push("## Parcours sur la durée", "");
-    push(`Volumes ${period}. Pertes et délais : entre une étape et la suivante.`, "");
-    push(
-      "| # | Étape | Volume | Perdus ensuite | Délai ensuite | Source |",
-      "| --- | --- | --- | --- | --- | --- |",
-    );
-    funnel.stages.forEach((st, i) => {
-      const lost =
-        st.lostToNext === null
-          ? "—"
-          : `${formatNumber(st.lostToNext)}${st.lossRate === null ? "" : ` (${formatPercent(st.lossRate)})`}`;
-      push(
-        `| ${i + 1} | ${cell(st.name)}${st.id === funnel.bottleneckId ? " **(blocage)**" : ""} | ${st.volume === null ? "—" : formatNumber(st.volume)} | ${lost} | ${st.delay_days === null ? "—" : `${formatNumber(st.delay_days)} j`} | ${st.source ? sourceLabel(st.source) : "—"} |`,
-      );
-    });
-    push("");
-    const facts = [
-      funnel.conversion === null
-        ? null
-        : `Transformation de bout en bout : ${formatPercent(funnel.conversion)}`,
-      funnel.totalDelay === null ? null : `Délai total : ${formatNumber(funnel.totalDelay)} jours`,
-    ].filter(Boolean);
-    if (facts.length > 0) push(facts.join(" · "), "");
-    for (const st of funnel.stages) {
-      if (clean(st.notes)) push(`- **${cell(st.name)}** : ${cell(st.notes)}`);
-    }
-    push("");
+    pushFunnel(push, input.stages ?? [], input.volumePeriod ?? "mois");
   }
-
-  const breakdown = sampleBreakdown(input.samples ?? []);
-  if (breakdown.total > 0) {
+  if (!input.flows && (input.samples ?? []).length > 0) {
     push("## Relevés de journée", "");
-    push(
-      `${breakdown.total} relevés à intervalle régulier : ce que faisait la personne à chaque relevé.`,
-      "",
-    );
-    for (const item of breakdown.items)
-      push(`- ${item.label} : ${formatPercent(item.share)} (${item.count})`);
-    const notes = (input.samples ?? []).map((x) => clean(x.note)).filter(Boolean);
-    if (notes.length > 0) push("", `Mots notés : ${notes.slice(0, 40).join(" ; ")}`);
-    push("");
+    pushSamples(push, input.samples ?? []);
   }
 
   if (input.files.length > 0) {

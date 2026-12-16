@@ -457,12 +457,14 @@ type FieldAuditStageRow = {
   source: "observe" | "entretien" | "donnees" | null;
   notes: string | null;
   is_bottleneck: boolean;
+  flow_id: string;
   created_at: string;
 };
 
 type FieldAuditSampleRow = {
   id: string;
   audit_id: string;
+  flow_id: string;
   sampled_at: string;
   activity: "appel_utile" | "ressaisie" | "recherche" | "attente" | "admin" | "pause";
   note: string | null;
@@ -488,6 +490,7 @@ type FieldAuditStepRow = {
   prefilled_at: string | null;
   validated_at: string | null;
   stage_id: string | null;
+  flow_id: string;
   created_at: string;
 };
 
@@ -511,10 +514,31 @@ type FieldAuditPainPointRow = {
   frequency: number;
   ease: number;
   lever: "temps" | "volume" | "transformation" | null;
+  origin_ref: string | null;
+  dismissed: boolean;
   created_at: string;
 };
 
-type FieldAuditIdeaRow = { id: string; audit_id: string; content: string; created_at: string };
+type FieldAuditIdeaRow = {
+  id: string;
+  audit_id: string;
+  content: string;
+  origin_ref: string | null;
+  dismissed: boolean;
+  created_at: string;
+};
+
+type FieldAuditFlowRow = {
+  id: string;
+  audit_id: string;
+  kind: "parcours" | "direct" | "journee";
+  name: string;
+  position: number;
+  stage_id: string | null;
+  volume_period: "jour" | "semaine" | "mois";
+  sample_interval_minutes: number;
+  created_at: string;
+};
 
 type FieldAuditFileRow = {
   id: string;
@@ -1117,7 +1141,14 @@ export type Database = {
         Row: FieldAuditPainPointRow;
         Insert: InsertOf<
           FieldAuditPainPointRow,
-          "id" | "created_at" | "time_lost" | "frequency" | "ease" | "lever"
+          | "id"
+          | "created_at"
+          | "time_lost"
+          | "frequency"
+          | "ease"
+          | "lever"
+          | "origin_ref"
+          | "dismissed"
         >;
         Update: Partial<FieldAuditPainPointRow>;
         Relationships: [Rel<"field_audit_pain_points_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];
@@ -1137,9 +1168,18 @@ export type Database = {
         Update: Partial<FieldAuditSampleRow>;
         Relationships: [Rel<"field_audit_samples_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];
       };
+      field_audit_flows: {
+        Row: FieldAuditFlowRow;
+        Insert: InsertOf<
+          FieldAuditFlowRow,
+          "id" | "created_at" | "position" | "stage_id" | "volume_period" | "sample_interval_minutes"
+        >;
+        Update: Partial<FieldAuditFlowRow>;
+        Relationships: [Rel<"field_audit_flows_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];
+      };
       field_audit_ideas: {
         Row: FieldAuditIdeaRow;
-        Insert: InsertOf<FieldAuditIdeaRow, "id" | "created_at">;
+        Insert: InsertOf<FieldAuditIdeaRow, "id" | "created_at" | "origin_ref" | "dismissed">;
         Update: Partial<FieldAuditIdeaRow>;
         Relationships: [Rel<"field_audit_ideas_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];
       };

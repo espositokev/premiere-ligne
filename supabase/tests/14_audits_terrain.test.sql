@@ -34,9 +34,11 @@ select lives_ok(
   $$ insert into public.field_audits (id, client_name, flow_studied)
      values ('f0000000-0000-0000-0000-000000000001', 'Concession Test', 'Du lead à la vente') $$,
   'le super admin crée un audit');
+insert into public.field_audit_flows (id, audit_id, kind, name)
+values ('f1000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000001', 'direct', 'Accueil');
 select lives_ok(
-  $$ insert into public.field_audit_steps (audit_id, position, actor, gesture)
-     values ('f0000000-0000-0000-0000-000000000001', 1, 'Vendeur', 'Recopie le lead dans le logiciel') $$,
+  $$ insert into public.field_audit_steps (audit_id, flow_id, position, actor, gesture)
+     values ('f0000000-0000-0000-0000-000000000001', 'f1000000-0000-0000-0000-000000000001', 1, 'Vendeur', 'Recopie le lead dans le logiciel') $$,
   'le super admin ajoute une étape observée');
 select lives_ok(
   $$ insert into public.field_audit_pain_points (audit_id, description, time_lost, frequency, ease)

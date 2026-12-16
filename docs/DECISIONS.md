@@ -230,3 +230,11 @@ Fichiers : `components/brand/logo.tsx` (appli et site), `app/icon.svg` et `app/a
 - Pertes entre deux étapes : saisies, sinon déduites des volumes. L'étape qui bloque : désignée à la main, sinon celle qui perd le plus, puis la plus lente.
 - Les irritants se rangent dans un des **trois leviers** de Première Ligne : temps (gestes inutiles), volume (plus de clients), transformation (mieux transformer).
 - Relevés : un signal sonore (et une vibration quand le téléphone le permet) à chaque relevé, écran gardé allumé tant que la page est ouverte.
+
+## Audits terrain : un audit, plusieurs flux (16 décembre 2026)
+
+- Un audit = un client. Dedans, autant de **flux** que nécessaire ; chaque flux a **une méthode**, choisie à sa création (« Nouveau flux ») : parcours sur plusieurs jours, observation en direct (frise) ou journée entière (relevés). Les trois méthodes ne sont plus des onglets.
+- L'audit garde quatre onglets : Flux, Synthèse, Contexte et outils, Dossier. Les anciens liens d'onglets sont redirigés.
+- Le « zoom terrain » d'une étape de parcours ouvre (ou crée) une observation en direct rattachée à cette étape.
+- **Synthèse** : les flux font remonter des propositions (étapes étiquetées Irritant, Ressaisie, Attente ou Idée ; étape qui bloque ; activité inutile à 15 % ou plus d'une journée relevée). On les ajoute aux irritants ou aux idées, ou on les écarte ; une proposition traitée n'est plus reproposée. On peut toujours ajouter un irritant ou une idée à la main (vu hors flux).
+- Le dossier pour Claude a une partie par flux. Les données déjà saisies ont été rangées dans des flux par la migration.

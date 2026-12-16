@@ -64,9 +64,9 @@ export function FieldCapture({
   subtitle,
   steps,
   closeHref,
-  stageId = null,
+  flowId,
 }: {
-  stageId?: string | null;
+  flowId: string;
   auditId: string;
   title: string;
   subtitle: string;
@@ -155,11 +155,7 @@ export function FieldCapture({
       });
       setEdit(null);
       input.current?.focus();
-      const result = await captureAuditStep({
-        audit_id: auditId,
-        quick_note: "",
-        stage_id: stageId,
-      });
+      const result = await captureAuditStep({ flow_id: flowId, quick_note: "" });
       if (!result.ok) toast.error(result.message);
     });
   }

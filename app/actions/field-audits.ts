@@ -12,8 +12,10 @@ import { AUDITS_BUCKET, ensureAuditsBucket } from "@/lib/data/field-audits";
 import {
   AUDIT_FILE_MAX_BYTES,
   AUDIT_FILE_TYPES,
+  isFlowKind,
   isSampleActivity,
   isStepTag,
+  type FlowKind,
   mergeProposal,
   type SampleActivity,
   STEP_FIELDS,
@@ -77,6 +79,11 @@ const EDITABLE = {
     volume_period: z.enum(["jour", "semaine", "mois"]),
     sample_interval_minutes: z.coerce.number().int().min(5).max(60),
   },
+  field_audit_flows: {
+    name: z.string().trim().min(1, "Nommez le flux").max(120, "120 caractères maximum"),
+    volume_period: z.enum(["jour", "semaine", "mois"]),
+    sample_interval_minutes: z.coerce.number().int().min(5).max(60),
+  },
   field_audit_stages: {
     name: z.string().trim().min(1, "Nommez l'étape").max(120, "120 caractères maximum"),
     volume: optionalNumber,
@@ -131,7 +138,28 @@ type EditableTable = keyof typeof EDITABLE;
 
 function revalidateAudit(auditId?: string) {
   revalidatePath("/admin/audits");
-  if (auditId) revalidatePath(`/admin/audits/${auditId}`);
+  // « layout » : la page de l'audit et toutes celles de ses flux.
+  if (auditId) revalidatePath(`/admin/audits/${auditId}`, "layout");
+}
+
+/** Le flux et son audit, après contrôle qu'il existe (les droits sont vérifiés par la base). */
+async function getFlow(flowId: unknown) {
+  const id = uuidSchema.safeParse(flowId);
+  if (!id.success) return null;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("field_audit_flows")
+    .select("id, audit_id, kind, stage_id, name")
+    .eq("id", id.data)
+    .maybeSingle();
+  return data;
+}
+
+function flowHref(auditId: string, flowId: string, kind: string): string {
+  const base = `/admin/audits/${auditId}/flux/${flowId}`;
+  if (kind === "direct") return `${base}/terrain`;
+  if (kind === "journee") return `${base}/releves`;
+  return base;
 }
 
 /** Enregistre un champ dès qu'il est quitté : rien ne se perd pendant l'audit. */
@@ -202,7 +230,7 @@ export async function createFieldAudit(_prev: FormState, formData: FormData): Pr
     details: { client: parsed.data.client_name },
   });
   revalidateAudit();
-  redirect(`/admin/audits/${data.id}?onglet=observations`);
+  redirect(`/admin/audits/${data.id}`);
 }
 
 /** Passe un audit en cours, terminé ou archivé (un audit ne se supprime pas). */
@@ -236,24 +264,27 @@ export async function setFieldAuditStatus(
 /** Ajoute une étape vide à la fin du flux : on la remplit ensuite champ par champ. */
 export async function addAuditStep(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireSuperAdmin();
-  const auditId = uuidSchema.safeParse(formData.get("audit_id"));
-  if (!auditId.success) return formError("Demande invalide.");
+  const flow = await getFlow(formData.get("flow_id"));
+  if (!flow || flow.kind !== "direct") return formError("Demande invalide.");
   const supabase = await createClient();
   const { data: last } = await supabase
     .from("field_audit_steps")
     .select("position")
-    .eq("audit_id", auditId.data)
+    .eq("flow_id", flow.id)
     .order("position", { ascending: false })
     .limit(1)
     .maybeSingle();
-  const { error } = await supabase
-    .from("field_audit_steps")
-    .insert({ audit_id: auditId.data, position: (last?.position ?? 0) + 1 });
+  const { error } = await supabase.from("field_audit_steps").insert({
+    audit_id: flow.audit_id,
+    flow_id: flow.id,
+    stage_id: flow.stage_id,
+    position: (last?.position ?? 0) + 1,
+  });
   if (error) {
     console.error("[audit terrain] étape", error.message);
     return formError(UNEXPECTED_ERROR);
   }
-  revalidateAudit(auditId.data);
+  revalidateAudit(flow.audit_id);
   return formSuccess("Étape ajoutée");
 }
 
@@ -276,14 +307,14 @@ export async function moveAuditStep(_prev: FormState, formData: FormData): Promi
   const supabase = await createClient();
   const { data: step } = await supabase
     .from(table)
-    .select("id, audit_id, position")
+    .select("id, audit_id, flow_id, position")
     .eq("id", parsed.data.id)
     .maybeSingle();
   if (!step) return formError("Étape introuvable.");
   const { data: steps } = await supabase
     .from(table)
     .select("id, position")
-    .eq("audit_id", step.audit_id)
+    .eq("flow_id", step.flow_id)
     .order("position")
     .order("created_at");
   const list = steps ?? [];
@@ -306,6 +337,7 @@ export async function moveAuditStep(_prev: FormState, formData: FormData): Promi
 }
 
 const deletableTables = [
+  "field_audit_flows",
   "field_audit_steps",
   "field_audit_stages",
   "field_audit_samples",
@@ -510,37 +542,32 @@ export type CaptureResult = { ok: true; id: string } | { ok: false; message: str
  * la note rapide peut rester vide (photo ou note vocale ensuite).
  */
 export async function captureAuditStep(input: {
-  audit_id: string;
+  flow_id: string;
   quick_note: string;
-  stage_id?: string | null;
 }): Promise<CaptureResult> {
   await requireSuperAdmin();
-  const parsed = z
-    .object({
-      audit_id: uuidSchema,
-      quick_note: optionalText(1000),
-      stage_id: uuidSchema.nullable().optional(),
-    })
-    .safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, message: parsed.error.issues[0]?.message ?? "Demande invalide." };
+  const note = optionalText(1000).safeParse(input.quick_note);
+  const flow = await getFlow(input.flow_id);
+  if (!note.success || !flow || flow.kind !== "direct") {
+    return { ok: false, message: "Demande invalide." };
   }
   const supabase = await createClient();
   const { data: last } = await supabase
     .from("field_audit_steps")
     .select("position")
-    .eq("audit_id", parsed.data.audit_id)
+    .eq("flow_id", flow.id)
     .order("position", { ascending: false })
     .limit(1)
     .maybeSingle();
   const { data, error } = await supabase
     .from("field_audit_steps")
     .insert({
-      audit_id: parsed.data.audit_id,
+      audit_id: flow.audit_id,
+      flow_id: flow.id,
+      stage_id: flow.stage_id,
       position: (last?.position ?? 0) + 1,
       captured_at: new Date().toISOString(),
-      quick_note: parsed.data.quick_note,
-      stage_id: parsed.data.stage_id ?? null,
+      quick_note: note.data,
     })
     .select("id")
     .single();
@@ -548,7 +575,7 @@ export async function captureAuditStep(input: {
     console.error("[audit terrain] capture", error?.message);
     return { ok: false, message: "Pas enregistré. Vérifiez la connexion et réessayez." };
   }
-  revalidateAudit(parsed.data.audit_id);
+  revalidateAudit(flow.audit_id);
   return { ok: true, id: data.id };
 }
 
@@ -621,8 +648,9 @@ export async function transcribeAuditVoice(fileId: string): Promise<SaveResult> 
  */
 export async function prefillFieldAudit(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireSuperAdmin();
-  const auditId = uuidSchema.safeParse(formData.get("audit_id"));
-  if (!auditId.success) return formError("Demande invalide.");
+  const flow = await getFlow(formData.get("flow_id"));
+  if (!flow || flow.kind !== "direct") return formError("Demande invalide.");
+  const auditId = { data: flow.audit_id };
   if (!prefillAvailable()) return formError("Le pré-remplissage n'est pas encore activé.");
   const supabase = await createClient();
   const [{ data: auditRow }, { data: steps }, { data: files }] = await Promise.all([
@@ -634,7 +662,7 @@ export async function prefillFieldAudit(_prev: FormState, formData: FormData): P
     supabase
       .from("field_audit_steps")
       .select("*")
-      .eq("audit_id", auditId.data)
+      .eq("flow_id", flow.id)
       .order("position")
       .order("created_at"),
     supabase
@@ -658,7 +686,7 @@ export async function prefillFieldAudit(_prev: FormState, formData: FormData): P
   const result = await prefillAuditSteps({
     clientName: auditRow.client_name,
     sector: auditRow.sector,
-    flowStudied: auditRow.flow_studied,
+    flowStudied: flow.name,
     contextNotes: auditRow.context_notes,
     steps: pending.map(({ step, minutes }) => ({
       id: step.id,
@@ -721,23 +749,30 @@ export async function setAuditStepValidated(
 /** Ajoute une étape au parcours (vue sur la durée). */
 export async function addAuditStage(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireSuperAdmin();
-  const parsed = z
-    .object({ audit_id: uuidSchema, name: EDITABLE.field_audit_stages.name })
-    .safeParse({ audit_id: formData.get("audit_id"), name: formData.get("name") ?? "" });
-  if (!parsed.success) return formError("Vérifiez les champs indiqués.", fieldErrors(parsed.error));
+  const flow = await getFlow(formData.get("flow_id"));
+  if (!flow || flow.kind !== "parcours") return formError("Demande invalide.");
+  const name = EDITABLE.field_audit_stages.name.safeParse(formData.get("name") ?? "");
+  if (!name.success) {
+    return formError("Vérifiez les champs indiqués.", {
+      name: name.error.issues[0]?.message ?? "Nommez l'étape",
+    });
+  }
   const supabase = await createClient();
   const { data: last } = await supabase
     .from("field_audit_stages")
     .select("position")
-    .eq("audit_id", parsed.data.audit_id)
+    .eq("flow_id", flow.id)
     .order("position", { ascending: false })
     .limit(1)
     .maybeSingle();
-  const { error } = await supabase
-    .from("field_audit_stages")
-    .insert({ ...parsed.data, position: (last?.position ?? 0) + 1 });
+  const { error } = await supabase.from("field_audit_stages").insert({
+    audit_id: flow.audit_id,
+    flow_id: flow.id,
+    name: String(name.data),
+    position: (last?.position ?? 0) + 1,
+  });
   if (error) return formError(UNEXPECTED_ERROR);
-  revalidateAudit(parsed.data.audit_id);
+  revalidateAudit(flow.audit_id);
   return formSuccess("Étape du parcours ajoutée");
 }
 
@@ -751,14 +786,14 @@ export async function setStageBottleneck(_prev: FormState, formData: FormData): 
   const supabase = await createClient();
   const { data: stage } = await supabase
     .from("field_audit_stages")
-    .select("audit_id")
+    .select("audit_id, flow_id")
     .eq("id", parsed.data.id)
     .maybeSingle();
   if (!stage) return formError("Étape introuvable.");
   await supabase
     .from("field_audit_stages")
     .update({ is_bottleneck: false })
-    .eq("audit_id", stage.audit_id)
+    .eq("flow_id", stage.flow_id)
     .eq("is_bottleneck", true);
   if (parsed.data.on === "1") {
     const { error } = await supabase
@@ -773,28 +808,24 @@ export async function setStageBottleneck(_prev: FormState, formData: FormData): 
 
 /** Relevé de journée : ce que fait la personne observée, maintenant. */
 export async function recordAuditSample(input: {
-  audit_id: string;
+  flow_id: string;
   activity: string;
   note: string;
 }): Promise<CaptureResult> {
   await requireSuperAdmin();
-  const parsed = z
-    .object({
-      audit_id: uuidSchema,
-      activity: z.string().refine(isSampleActivity, "Activité inconnue"),
-      note: optionalText(300),
-    })
-    .safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, message: parsed.error.issues[0]?.message ?? "Demande invalide." };
+  const note = optionalText(300).safeParse(input.note);
+  const flow = await getFlow(input.flow_id);
+  if (!note.success || !flow || flow.kind !== "journee" || !isSampleActivity(input.activity)) {
+    return { ok: false, message: "Demande invalide." };
   }
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("field_audit_samples")
     .insert({
-      audit_id: parsed.data.audit_id,
-      activity: parsed.data.activity as SampleActivity,
-      note: parsed.data.note,
+      audit_id: flow.audit_id,
+      flow_id: flow.id,
+      activity: input.activity as SampleActivity,
+      note: note.data,
     })
     .select("id")
     .single();
@@ -802,11 +833,138 @@ export async function recordAuditSample(input: {
     console.error("[audit terrain] relevé", error?.message);
     return { ok: false, message: "Pas enregistré. Vérifiez la connexion et réessayez." };
   }
-  revalidateAudit(parsed.data.audit_id);
+  revalidateAudit(flow.audit_id);
   return { ok: true, id: data.id };
 }
 
 /** Monter ou descendre une étape (bouton simple dans une page serveur). */
 export async function moveAuditOrder(formData: FormData): Promise<void> {
   await moveAuditStep({ status: "idle" }, formData);
+}
+
+/** Nouveau flux : on choisit la méthode et un nom, puis on arrive sur le bon écran. */
+export async function createAuditFlow(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const parsed = z
+    .object({
+      audit_id: uuidSchema,
+      kind: z.string().refine(isFlowKind, "Choisissez une méthode"),
+      name: EDITABLE.field_audit_flows.name,
+    })
+    .safeParse({
+      audit_id: formData.get("audit_id"),
+      kind: formData.get("kind") ?? "",
+      name: formData.get("name") ?? "",
+    });
+  if (!parsed.success) return formError("Vérifiez les champs indiqués.", fieldErrors(parsed.error));
+  const supabase = await createClient();
+  const { data: last } = await supabase
+    .from("field_audit_flows")
+    .select("position")
+    .eq("audit_id", parsed.data.audit_id)
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { data, error } = await supabase
+    .from("field_audit_flows")
+    .insert({
+      audit_id: parsed.data.audit_id,
+      kind: parsed.data.kind as FlowKind,
+      name: String(parsed.data.name),
+      position: (last?.position ?? 0) + 1,
+    })
+    .select("id, kind")
+    .single();
+  if (error || !data) {
+    console.error("[audit terrain] flux", error?.message);
+    return formError(UNEXPECTED_ERROR);
+  }
+  revalidateAudit(parsed.data.audit_id);
+  redirect(flowHref(parsed.data.audit_id, data.id, data.kind));
+}
+
+/** « Zoom terrain » sur une étape de parcours : ouvre (ou crée) l'observation en direct liée. */
+export async function openStageZoom(formData: FormData): Promise<void> {
+  await requireSuperAdmin();
+  const stageId = uuidSchema.safeParse(formData.get("stage_id"));
+  if (!stageId.success) return;
+  const supabase = await createClient();
+  const { data: stage } = await supabase
+    .from("field_audit_stages")
+    .select("id, audit_id, name")
+    .eq("id", stageId.data)
+    .maybeSingle();
+  if (!stage) return;
+  const { data: existing } = await supabase
+    .from("field_audit_flows")
+    .select("id")
+    .eq("stage_id", stage.id)
+    .maybeSingle();
+  let flowId = existing?.id;
+  if (!flowId) {
+    const { data: created } = await supabase
+      .from("field_audit_flows")
+      .insert({
+        audit_id: stage.audit_id,
+        kind: "direct",
+        name: stage.name.slice(0, 120),
+        stage_id: stage.id,
+        position: 1000,
+      })
+      .select("id")
+      .single();
+    flowId = created?.id;
+  }
+  if (!flowId) return;
+  revalidateAudit(stage.audit_id);
+  redirect(flowHref(stage.audit_id, flowId, "direct"));
+}
+
+/**
+ * Synthèse : ajoute aux irritants (ou aux idées) ce qu'un flux a fait remonter, ou l'écarte.
+ * La référence d'origine empêche de le reproposer.
+ */
+export async function handleSuggestion(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const parsed = z
+    .object({
+      audit_id: uuidSchema,
+      ref: z.string().trim().min(1).max(200),
+      type: z.enum(["pain", "idea"]),
+      text: z.string().trim().min(1).max(1000),
+      lever: z.enum(["", "temps", "volume", "transformation"]),
+      decision: z.enum(["add", "dismiss"]),
+    })
+    .safeParse({
+      audit_id: formData.get("audit_id"),
+      ref: formData.get("ref"),
+      type: formData.get("type"),
+      text: formData.get("text"),
+      lever: formData.get("lever") ?? "",
+      decision: formData.get("decision"),
+    });
+  if (!parsed.success) return formError("Demande invalide.");
+  const { audit_id, ref, type, text, lever, decision } = parsed.data;
+  const dismissed = decision === "dismiss";
+  const supabase = await createClient();
+  const { error } =
+    type === "pain"
+      ? await supabase.from("field_audit_pain_points").insert({
+          audit_id,
+          description: text,
+          lever: lever === "" ? null : lever,
+          origin_ref: ref,
+          dismissed,
+        })
+      : await supabase
+          .from("field_audit_ideas")
+          .insert({ audit_id, content: text, origin_ref: ref, dismissed });
+  // Déjà traité (double toucher) : rien à refaire.
+  if (error && error.code !== "23505") {
+    console.error("[audit terrain] synthèse", error.message);
+    return formError(UNEXPECTED_ERROR);
+  }
+  revalidateAudit(audit_id);
+  if (dismissed) return formSuccess("Écarté");
+  return formSuccess(type === "pain" ? "Ajouté aux irritants" : "Ajouté aux idées");
 }

@@ -139,13 +139,13 @@ export function AddIdeaForm({ auditId }: { auditId: string }) {
   );
 }
 
-export function AddStageForm({ auditId }: { auditId: string }) {
+export function AddStageForm({ flowId }: { flowId: string }) {
   const [state, action] = useActionState(addAuditStage, initialFormState);
   const ref = useResetOnSuccess(state);
   const errors = state.fieldErrors ?? {};
   return (
     <form ref={ref} action={action} className="flex flex-col gap-3">
-      <input type="hidden" name="audit_id" value={auditId} />
+      <input type="hidden" name="flow_id" value={flowId} />
       <Field label="Nouvelle étape du parcours" htmlFor="stage-name" error={errors.name}>
         <Input
           id="stage-name"

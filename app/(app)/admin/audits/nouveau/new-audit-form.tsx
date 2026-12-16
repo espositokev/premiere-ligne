@@ -16,7 +16,7 @@ export function NewAuditForm({ today }: { today: string }) {
         <Input id="audit-client" name="client_name" required placeholder="Garage du Chay" />
       </Field>
       <Field
-        label="Flux étudié"
+        label="Sujet de l'audit"
         htmlFor="audit-flow"
         error={errors.flow_studied}
         hint="Le fil que vous allez suivre, par exemple « du lead à la vente »."

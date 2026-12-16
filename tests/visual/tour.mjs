@@ -99,6 +99,12 @@ const fieldAudit = await one(
   db.from("field_audits").select("id").like("client_name", "%(démo)%").limit(1).single(),
   "audit terrain",
 );
+const auditFlows = await one(
+  db.from("field_audit_flows").select("id, kind").eq("audit_id", fieldAudit.id),
+  "flux d'audit",
+);
+const flowUrl = (kind, suffix = "") =>
+  `/admin/audits/${fieldAudit.id}/flux/${auditFlows.find((f) => f.kind === kind).id}${suffix}`;
 const e = "/e/concession-demo";
 
 const personas = [
@@ -131,34 +137,40 @@ const personas = [
         "La liste de tes journées d'audit chez les clients.",
       ],
       [
+        "admin-audit-flux",
+        `/admin/audits/${fieldAudit.id}`,
+        "Un audit : ses flux",
+        "Un audit = un client. Chaque flux a sa méthode : parcours, direct ou journée.",
+      ],
+      [
         "admin-audit-parcours",
-        `/admin/audits/${fieldAudit.id}?onglet=parcours`,
-        "Un audit : le parcours sur la durée",
+        flowUrl("parcours"),
+        "Un flux sur plusieurs jours",
         "Volumes, pertes et délais entre les grandes étapes, et l'étape qui bloque.",
       ],
       [
-        "admin-audit-releves",
-        `/admin/audits/${fieldAudit.id}/releves`,
-        "Un audit : les relevés de journée",
-        "Un toucher toutes les 15 minutes : la répartition de la journée.",
-      ],
-      [
         "admin-audit-terrain",
-        `/admin/audits/${fieldAudit.id}/terrain`,
-        "Un audit : le mode terrain",
+        flowUrl("direct", "/terrain"),
+        "Une observation en direct : le mode terrain",
         "La frise des étapes : trois mots, une étiquette, une photo ou une note vocale.",
       ],
       [
         "admin-audit-observations",
-        `/admin/audits/${fieldAudit.id}?onglet=observations`,
-        "Un audit : les observations",
+        flowUrl("direct"),
+        "Une observation en direct : la mise au propre",
         "Le soir : pré-remplissage des 8 points, puis validation étape par étape.",
       ],
       [
-        "admin-audit-irritants",
-        `/admin/audits/${fieldAudit.id}?onglet=irritants`,
-        "Un audit : les irritants classés",
-        "Temps perdu × fréquence × facilité : les premiers deviennent tes pistes.",
+        "admin-audit-releves",
+        flowUrl("journee", "/releves"),
+        "Une journée entière : les relevés",
+        "Un toucher à intervalle régulier : la répartition de la journée.",
+      ],
+      [
+        "admin-audit-synthese",
+        `/admin/audits/${fieldAudit.id}?onglet=synthese`,
+        "Un audit : la synthèse",
+        "Ce que les flux font remonter, à trier, puis les irritants et les idées.",
       ],
       [
         "admin-audit-dossier",

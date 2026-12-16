@@ -880,10 +880,23 @@ const auditRow = await must(
     .single(),
   "audit terrain",
 );
+const auditFlows = await must(
+  db
+    .from("field_audit_flows")
+    .insert([
+      { audit_id: auditRow.id, kind: "parcours", name: "Du lead à la signature", position: 1 },
+      { audit_id: auditRow.id, kind: "direct", name: "Traitement des leads du matin", position: 2 },
+      { audit_id: auditRow.id, kind: "journee", name: "Journée de prospection", position: 3 },
+    ])
+    .select("id, kind"),
+  "flux d'audit",
+);
+const flowOf = (kind) => auditFlows.find((f) => f.kind === kind).id;
 await must(
   db.from("field_audit_steps").insert([
     {
       audit_id: auditRow.id,
+      flow_id: flowOf("direct"),
       position: 1,
       captured_at: auditClock(9, 2),
       quick_note: "Recopie les leads du week-end",
@@ -901,6 +914,7 @@ await must(
     },
     {
       audit_id: auditRow.id,
+      flow_id: flowOf("direct"),
       position: 2,
       captured_at: auditClock(9, 14),
       quick_note: "Rappel du prospect, devis sous Word",
@@ -915,6 +929,7 @@ await must(
     },
     {
       audit_id: auditRow.id,
+      flow_id: flowOf("direct"),
       position: 3,
       captured_at: auditClock(9, 31),
       quick_note: "Cherche les devis sans réponse",
@@ -990,6 +1005,7 @@ await must(
       { name: "Vente signée", volume: 31, delay_days: null, source: "donnees" },
     ].map((stage, i) => ({
       audit_id: auditRow.id,
+      flow_id: flowOf("parcours"),
       position: i + 1,
       is_bottleneck: false,
       notes: null,
@@ -1015,6 +1031,7 @@ await must(
       "pause",
     ].map((activity, i) => ({
       audit_id: auditRow.id,
+      flow_id: flowOf("journee"),
       activity,
       sampled_at: auditClock(9 + Math.floor((i * 15) / 60), (i * 15) % 60),
     })),
