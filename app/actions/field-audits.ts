@@ -4,10 +4,20 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { prefillAuditSteps, prefillAvailable } from "@/lib/ai/audit-prefill";
+import { transcribeAudio } from "@/lib/ai/transcription";
 import { audit } from "@/lib/audit";
 import { requireSuperAdmin } from "@/lib/auth/current-user";
 import { AUDITS_BUCKET, ensureAuditsBucket } from "@/lib/data/field-audits";
-import { AUDIT_FILE_MAX_BYTES, AUDIT_FILE_TYPES } from "@/lib/domain/field-audit";
+import {
+  AUDIT_FILE_MAX_BYTES,
+  AUDIT_FILE_TYPES,
+  isStepTag,
+  mergeProposal,
+  STEP_FIELDS,
+  stepDurations,
+  toggleTag,
+} from "@/lib/domain/field-audit";
 import { formError, formSuccess, UNEXPECTED_ERROR, type FormState } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -51,6 +61,7 @@ const EDITABLE = {
     audit_date: dateOrNull,
   },
   field_audit_steps: {
+    quick_note: optionalText(1000),
     actor: optionalText(120),
     gesture: optionalText(2000),
     tool: optionalText(200),
@@ -452,4 +463,214 @@ export async function deleteAuditFile(_prev: FormState, formData: FormData): Pro
   if (removeError) console.error("[audit terrain] suppression fichier", removeError.message);
   revalidateAudit(data.audit_id);
   return formSuccess("Pièce supprimée");
+}
+
+/** Résultat de la prise de note sur le terrain. */
+export type CaptureResult = { ok: true; id: string } | { ok: false; message: string };
+
+/**
+ * Sur le terrain : une nouvelle étape commence maintenant. L'heure est prise par le serveur,
+ * la note rapide peut rester vide (photo ou note vocale ensuite).
+ */
+export async function captureAuditStep(input: {
+  audit_id: string;
+  quick_note: string;
+}): Promise<CaptureResult> {
+  await requireSuperAdmin();
+  const parsed = z
+    .object({ audit_id: uuidSchema, quick_note: optionalText(1000) })
+    .safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "Demande invalide." };
+  }
+  const supabase = await createClient();
+  const { data: last } = await supabase
+    .from("field_audit_steps")
+    .select("position")
+    .eq("audit_id", parsed.data.audit_id)
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { data, error } = await supabase
+    .from("field_audit_steps")
+    .insert({
+      audit_id: parsed.data.audit_id,
+      position: (last?.position ?? 0) + 1,
+      captured_at: new Date().toISOString(),
+      quick_note: parsed.data.quick_note,
+    })
+    .select("id")
+    .single();
+  if (error || !data) {
+    console.error("[audit terrain] capture", error?.message);
+    return { ok: false, message: "Pas enregistré. Vérifiez la connexion et réessayez." };
+  }
+  revalidateAudit(parsed.data.audit_id);
+  return { ok: true, id: data.id };
+}
+
+/** Pose ou retire une étiquette (Attente, Ressaisie, Irritant, Idée) sur une étape. */
+export async function toggleAuditStepTag(input: { id: string; tag: string }): Promise<SaveResult> {
+  await requireSuperAdmin();
+  const id = uuidSchema.safeParse(input.id);
+  if (!id.success || !isStepTag(input.tag)) return { ok: false, message: "Demande invalide." };
+  const supabase = await createClient();
+  const { data: step } = await supabase
+    .from("field_audit_steps")
+    .select("tags, audit_id")
+    .eq("id", id.data)
+    .maybeSingle();
+  if (!step) return { ok: false, message: "Étape introuvable." };
+  const { error } = await supabase
+    .from("field_audit_steps")
+    .update({ tags: toggleTag(step.tags, input.tag) })
+    .eq("id", id.data);
+  if (error) return { ok: false, message: "Pas enregistré. Vérifiez la connexion et réessayez." };
+  revalidateAudit(step.audit_id);
+  return { ok: true };
+}
+
+/**
+ * Transcrit une note vocale envoyée dans l'espace privé de l'audit et l'ajoute à son étape.
+ * L'enregistrement reste disponible même si la transcription échoue.
+ */
+export async function transcribeAuditVoice(fileId: string): Promise<SaveResult> {
+  await requireSuperAdmin();
+  const id = uuidSchema.safeParse(fileId);
+  if (!id.success) return { ok: false, message: "Demande invalide." };
+  const supabase = await createClient();
+  const { data: file } = await supabase
+    .from("field_audit_files")
+    .select("audit_id, step_id, storage_path, mime_type, uploaded")
+    .eq("id", id.data)
+    .maybeSingle();
+  if (!file || !file.uploaded || !file.step_id || !file.mime_type.startsWith("audio/")) {
+    return { ok: false, message: "Note vocale introuvable." };
+  }
+  // Lien de lecture de courte durée, créé avec la clé serveur après le contrôle des droits.
+  const { data: signed } = await createServiceClient()
+    .storage.from(AUDITS_BUCKET)
+    .createSignedUrl(file.storage_path, 600);
+  if (!signed?.signedUrl) return { ok: false, message: UNEXPECTED_ERROR };
+  const result = await transcribeAudio(signed.signedUrl);
+  if (!result.ok) return { ok: false, message: result.error };
+  const text = result.transcript.replace(/^Intervenant \d+ : /gm, "").trim();
+
+  const { data: step } = await supabase
+    .from("field_audit_steps")
+    .select("voice_transcript")
+    .eq("id", file.step_id)
+    .maybeSingle();
+  if (!step) return { ok: false, message: "Étape introuvable." };
+  const merged = [step.voice_transcript?.trim(), text].filter(Boolean).join("\n\n").slice(0, 20000);
+  const { error } = await supabase
+    .from("field_audit_steps")
+    .update({ voice_transcript: merged })
+    .eq("id", file.step_id);
+  if (error) return { ok: false, message: UNEXPECTED_ERROR };
+  revalidateAudit(file.audit_id);
+  return { ok: true };
+}
+
+/**
+ * Le soir : propose les 8 points de chaque étape pas encore validée, à partir des notes de
+ * terrain. Seuls les points vides sont remplis ; rien de ce qui est écrit n'est remplacé.
+ */
+export async function prefillFieldAudit(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const auditId = uuidSchema.safeParse(formData.get("audit_id"));
+  if (!auditId.success) return formError("Demande invalide.");
+  if (!prefillAvailable()) return formError("Le pré-remplissage n'est pas encore activé.");
+  const supabase = await createClient();
+  const [{ data: auditRow }, { data: steps }, { data: files }] = await Promise.all([
+    supabase
+      .from("field_audits")
+      .select("client_name, sector, flow_studied, context_notes")
+      .eq("id", auditId.data)
+      .maybeSingle(),
+    supabase
+      .from("field_audit_steps")
+      .select("*")
+      .eq("audit_id", auditId.data)
+      .order("position")
+      .order("created_at"),
+    supabase
+      .from("field_audit_files")
+      .select("step_id, caption")
+      .eq("audit_id", auditId.data)
+      .eq("uploaded", true),
+  ]);
+  if (!auditRow || !steps) return formError("Audit introuvable.");
+
+  const durations = stepDurations(steps.map((s) => s.captured_at));
+  const pending = steps
+    .map((step, index) => ({ step, minutes: durations[index] ?? null }))
+    .filter(
+      ({ step }) =>
+        !step.validated_at &&
+        (step.quick_note?.trim() || step.voice_transcript?.trim() || step.tags.length > 0),
+    );
+  if (pending.length === 0) return formSuccess("Aucune étape à pré-remplir");
+
+  const result = await prefillAuditSteps({
+    clientName: auditRow.client_name,
+    sector: auditRow.sector,
+    flowStudied: auditRow.flow_studied,
+    contextNotes: auditRow.context_notes,
+    steps: pending.map(({ step, minutes }) => ({
+      id: step.id,
+      time: step.captured_at
+        ? new Date(step.captured_at).toLocaleTimeString("fr-FR", {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "Europe/Paris",
+          })
+        : null,
+      measuredMinutes: minutes,
+      quickNote: step.quick_note,
+      tags: step.tags,
+      voiceTranscript: step.voice_transcript,
+      photoCaptions: (files ?? [])
+        .filter((f) => f.step_id === step.id && f.caption)
+        .map((f) => f.caption ?? ""),
+      filled: Object.fromEntries(STEP_FIELDS.map((f) => [f.key, step[f.key]])),
+    })),
+  });
+  if (!result.ok) return formError(result.error);
+
+  let updated = 0;
+  for (const { step, minutes } of pending) {
+    const patch = mergeProposal(step, result.proposals.get(step.id) ?? {}, minutes);
+    const { error } = await supabase
+      .from("field_audit_steps")
+      .update({ ...patch, prefilled_at: new Date().toISOString() })
+      .eq("id", step.id);
+    if (!error) updated += 1;
+  }
+  revalidateAudit(auditId.data);
+  return formSuccess(
+    updated > 1 ? `${updated} étapes pré-remplies, à vérifier` : "Étape pré-remplie, à vérifier",
+  );
+}
+
+/** Valide une étape mise au propre, ou la rouvre. */
+export async function setAuditStepValidated(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  await requireSuperAdmin();
+  const parsed = z
+    .object({ id: uuidSchema, validated: z.enum(["1", "0"]) })
+    .safeParse({ id: formData.get("id"), validated: formData.get("validated") });
+  if (!parsed.success) return formError("Demande invalide.");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("field_audit_steps")
+    .update({ validated_at: parsed.data.validated === "1" ? new Date().toISOString() : null })
+    .eq("id", parsed.data.id)
+    .select("audit_id")
+    .maybeSingle();
+  if (error || !data) return formError(UNEXPECTED_ERROR);
+  revalidateAudit(data.audit_id);
+  return formSuccess(parsed.data.validated === "1" ? "Étape validée" : "Étape rouverte");
 }

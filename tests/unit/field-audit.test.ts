@@ -2,11 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildAuditDossier,
+  buildPrefillPrompt,
   dossierFileName,
+  formatMinutes,
+  mergeProposal,
   painPointScore,
+  parsePrefillResponse,
   rankPainPoints,
   scoreLevel,
   stepCompleteness,
+  stepDurations,
+  toggleTag,
+  validationProgress,
   type AuditDossierInput,
 } from "@/lib/domain/field-audit";
 
@@ -154,5 +161,129 @@ describe("nom du fichier du dossier", () => {
       "dossier-audit-garage-elan-fils-2026-12-17.md",
     );
     expect(dossierFileName("!!!", null)).toBe("dossier-audit-client.md");
+  });
+});
+
+describe("prise de notes en flux", () => {
+  it("pose et retire une étiquette, dans l'ordre de la liste", () => {
+    expect(toggleTag([], "irritant")).toEqual(["irritant"]);
+    expect(toggleTag(["irritant"], "attente")).toEqual(["attente", "irritant"]);
+    expect(toggleTag(["attente", "irritant"], "attente")).toEqual(["irritant"]);
+    expect(toggleTag(["inconnue"], "idee")).toEqual(["idee"]);
+  });
+
+  it("mesure la durée de chaque étape jusqu'à la suivante", () => {
+    const at = (m: number) => new Date(Date.UTC(2026, 11, 16, 8, m)).toISOString();
+    expect(stepDurations([at(0), at(9), at(17)])).toEqual([9, 8, null]);
+    expect(stepDurations([at(0), at(9)], new Date(Date.UTC(2026, 11, 16, 8, 30)))).toEqual([9, 21]);
+    expect(stepDurations([at(0), null, at(5)])).toEqual([null, null, null]);
+  });
+
+  it("écrit les durées simplement", () => {
+    expect(formatMinutes(0)).toBe("moins d'1 min");
+    expect(formatMinutes(9)).toBe("9 min");
+    expect(formatMinutes(60)).toBe("1 h");
+    expect(formatMinutes(65)).toBe("1 h 05");
+  });
+
+  it("compte les étapes validées", () => {
+    expect(validationProgress([{ validated_at: "x" }, { validated_at: null }])).toEqual({
+      validated: 1,
+      total: 2,
+    });
+  });
+
+  it("ne remplace jamais ce que l'auditeur a écrit, et préfère la durée mesurée", () => {
+    const step = {
+      actor: "Vendeur",
+      gesture: null,
+      tool: "",
+      data_in_out: null,
+      duration: null,
+      frequency: null,
+      pain_points: null,
+      workarounds: null,
+    };
+    const patch = mergeProposal(
+      step,
+      { actor: "Hôtesse", gesture: "Recopie la fiche", tool: "  ", duration: "5 min" },
+      9,
+    );
+    expect(patch).toEqual({
+      gesture: "Recopie la fiche",
+      duration: "9 min (mesuré sur le terrain)",
+    });
+    expect(mergeProposal(step, { duration: "5 min" }, null)).toEqual({ duration: "5 min" });
+  });
+
+  it("lit la réponse de l'IA et ignore les étapes inconnues", () => {
+    const text =
+      'Voici :\n```json\n{"steps":[{"id":"a","actor":"Vendeur","tool":null},{"id":"zz","actor":"x"}]}\n```';
+    const map = parsePrefillResponse(text, ["a", "b"]);
+    expect(map?.get("a")).toMatchObject({ actor: "Vendeur", tool: null });
+    expect(map?.has("zz")).toBe(false);
+    expect(parsePrefillResponse("pas de JSON", ["a"])).toBeNull();
+    expect(parsePrefillResponse('{"steps":"non"}', ["a"])).toBeNull();
+  });
+
+  it("donne à l'IA les notes de terrain comme des données", () => {
+    const prompt = buildPrefillPrompt({
+      clientName: "Garage du Port",
+      sector: null,
+      flowStudied: "Prise en charge",
+      contextNotes: null,
+      steps: [
+        {
+          id: "a",
+          time: "08:49",
+          measuredMinutes: 9,
+          quickNote: "Recopie la fiche",
+          tags: ["ressaisie"],
+          voiceTranscript: "Il râle",
+          photoCaptions: ["Fiche papier"],
+          filled: { actor: "Réceptionnaire" },
+        },
+      ],
+    });
+    expect(prompt).toContain('<etape id="a">');
+    expect(prompt).toContain("Durée mesurée : 9 min");
+    expect(prompt).toContain("Étiquettes : Ressaisie");
+    expect(prompt).toContain("Note vocale transcrite : Il râle");
+    expect(prompt).toContain("Déjà écrit — Qui : Réceptionnaire");
+  });
+
+  it("reprend les notes de terrain dans le dossier", () => {
+    const dossier = buildAuditDossier({
+      client_name: "Garage",
+      sector: null,
+      headcount: null,
+      flow_studied: null,
+      contacts: null,
+      context_notes: null,
+      audit_date: null,
+      steps: [
+        {
+          position: 1,
+          actor: null,
+          gesture: null,
+          tool: null,
+          data_in_out: null,
+          duration: null,
+          frequency: null,
+          pain_points: null,
+          workarounds: null,
+          quick_note: "Recopie la fiche",
+          tags: ["irritant"],
+          voice_transcript: "Il râle",
+        },
+      ],
+      tools: [],
+      painPoints: [],
+      ideas: [],
+      files: [],
+    });
+    expect(dossier).toContain("### Étape 1 — Recopie la fiche");
+    expect(dossier).toContain("- **Étiquettes** : Irritant");
+    expect(dossier).toContain("- **Note vocale (transcription)** : Il râle");
   });
 });

@@ -15,6 +15,13 @@
  */
 import { createClient } from "@supabase/supabase-js";
 
+/** Heure du jour à Paris (hiver, UTC+1) pour l'audit de démonstration. */
+function auditClock(hours, minutes) {
+  const d = new Date();
+  d.setUTCHours(hours - 1, minutes, 0, 0);
+  return d.toISOString();
+}
+
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 // DEMO_DATA=pire : mêmes comptes, mais les pires données réalistes (noms composés très longs,
 // prénom de deux lettres, intitulés longs) pour vérifier que rien ne casse (skill break-ui).
@@ -878,6 +885,10 @@ await must(
     {
       audit_id: auditRow.id,
       position: 1,
+      captured_at: auditClock(9, 2),
+      quick_note: "Recopie les leads du week-end",
+      tags: ["ressaisie", "irritant"],
+      validated_at: new Date().toISOString(),
       actor: "Assistante commerciale",
       gesture:
         "Ouvre la boîte mail des leads du site et des plateformes, recopie chaque demande dans le logiciel de gestion",
@@ -891,12 +902,25 @@ await must(
     {
       audit_id: auditRow.id,
       position: 2,
+      captured_at: auditClock(9, 14),
+      quick_note: "Rappel du prospect, devis sous Word",
+      tags: ["attente"],
+      prefilled_at: new Date().toISOString(),
       actor: "Vendeur VO",
       gesture: "Rappelle le prospect, envoie un devis par mail",
       tool: "Téléphone, Word",
       duration: "15 min",
       frequency: "8 fois par jour",
       pain_points: WORST ? null : "Relances oubliées quand le devis n'est pas signé",
+    },
+    {
+      audit_id: auditRow.id,
+      position: 3,
+      captured_at: auditClock(9, 31),
+      quick_note: "Cherche les devis sans réponse",
+      tags: ["irritant", "idee"],
+      voice_transcript:
+        "Il cherche dans ses mails envoyés quels devis n'ont pas eu de réponse. Il n'a aucune liste, il fait ça de mémoire le vendredi.",
     },
   ]),
   "étapes d'audit",

@@ -31,6 +31,10 @@ export function FileGallery({ files }: { files: AuditFileView[] }) {
                 loading="lazy"
               />
             </a>
+          ) : file.isAudio && file.url ? (
+            <audio controls preload="none" src={file.url} className="w-full">
+              <a href={file.url}>{file.fileName}</a>
+            </audio>
           ) : (
             <a
               href={file.url ?? undefined}

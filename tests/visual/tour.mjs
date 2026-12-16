@@ -131,10 +131,16 @@ const personas = [
         "La liste de tes journées d'audit chez les clients.",
       ],
       [
+        "admin-audit-terrain",
+        `/admin/audits/${fieldAudit.id}/terrain`,
+        "Un audit : le mode terrain",
+        "La frise des étapes : trois mots, une étiquette, une photo ou une note vocale.",
+      ],
+      [
         "admin-audit-observations",
         `/admin/audits/${fieldAudit.id}?onglet=observations`,
         "Un audit : les observations",
-        "Chaque étape du flux en 8 points, avec photos, enregistrée toute seule.",
+        "Le soir : pré-remplissage des 8 points, puis validation étape par étape.",
       ],
       [
         "admin-audit-irritants",

@@ -456,6 +456,12 @@ type FieldAuditStepRow = {
   frequency: string | null;
   pain_points: string | null;
   workarounds: string | null;
+  captured_at: string | null;
+  quick_note: string | null;
+  tags: string[];
+  voice_transcript: string | null;
+  prefilled_at: string | null;
+  validated_at: string | null;
   created_at: string;
 };
 
@@ -1057,6 +1063,12 @@ export type Database = {
           | "frequency"
           | "pain_points"
           | "workarounds"
+          | "captured_at"
+          | "quick_note"
+          | "tags"
+          | "voice_transcript"
+          | "prefilled_at"
+          | "validated_at"
         >;
         Update: Partial<FieldAuditStepRow>;
         Relationships: [Rel<"field_audit_steps_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];

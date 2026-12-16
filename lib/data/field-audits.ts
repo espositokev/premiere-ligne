@@ -70,6 +70,7 @@ export type AuditFileView = {
   caption: string | null;
   url: string | null;
   isImage: boolean;
+  isAudio: boolean;
 };
 
 export type FieldAuditDetail = {
@@ -94,6 +95,12 @@ export type FieldAuditDetail = {
     frequency: string | null;
     pain_points: string | null;
     workarounds: string | null;
+    captured_at: string | null;
+    quick_note: string | null;
+    tags: string[];
+    voice_transcript: string | null;
+    prefilled_at: string | null;
+    validated_at: string | null;
   }[];
   tools: {
     id: string;
@@ -132,7 +139,7 @@ export async function getFieldAudit(id: string): Promise<FieldAuditDetail | null
     supabase
       .from("field_audit_steps")
       .select(
-        "id, position, actor, gesture, tool, data_in_out, duration, frequency, pain_points, workarounds",
+        "id, position, actor, gesture, tool, data_in_out, duration, frequency, pain_points, workarounds, captured_at, quick_note, tags, voice_transcript, prefilled_at, validated_at",
       )
       .eq("audit_id", id)
       .order("position")
@@ -184,6 +191,7 @@ export async function getFieldAudit(id: string): Promise<FieldAuditDetail | null
       caption: f.caption,
       url: urls.get(f.storage_path) ?? null,
       isImage: f.mime_type.startsWith("image/"),
+      isAudio: f.mime_type.startsWith("audio/"),
     })),
   };
 }

@@ -208,3 +208,10 @@
 - ✅ Fondu d'entrée des pages, retour visuel au toucher des liens
 - ✅ Barre d'onglets flottante arrondie avec pastille qui glisse
 - ✅ Application plein écran depuis l'écran d'accueil (manifeste, icônes)
+
+## Étape 12 — Audits terrain : prise de notes en flux
+
+- ✅ Mode terrain plein écran : frise horodatée, étiquettes, photo, note vocale transcrite
+- ✅ Pré-remplissage des 8 points par l'IA, sans jamais écraser ce qui est écrit
+- ✅ Validation étape par étape, avec avancement
+- ⏳ Restitution au dirigeant (temps 2)

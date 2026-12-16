@@ -5,19 +5,9 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { confirmAuditUpload, requestAuditUpload } from "@/app/actions/field-audits";
+import { uploadAuditFile } from "@/components/audits/upload-file";
 import { Button } from "@/components/ui/button";
-import { AUDIT_FILE_MAX_BYTES, AUDIT_FILE_TYPES } from "@/lib/domain/field-audit";
-import { createClient } from "@/lib/supabase/browser";
-
-/** Type d'un fichier : le navigateur ne le donne pas toujours (photos HEIC sur iPhone). */
-function mimeOf(file: File): string {
-  if (file.type) return file.type;
-  const ext = file.name.split(".").pop()?.toLowerCase();
-  if (ext === "heic") return "image/heic";
-  if (ext === "heif") return "image/heif";
-  return "application/octet-stream";
-}
+import { AUDIT_FILE_TYPES } from "@/lib/domain/field-audit";
 
 /**
  * Prendre une photo ou joindre des fichiers. Chaque fichier part directement dans l'espace privé
@@ -41,35 +31,12 @@ export function FileUploader({
     let sent = 0;
     for (const [index, file] of list.entries()) {
       setBusy(list.length > 1 ? `Envoi ${index + 1}/${list.length}…` : "Envoi…");
-      const mime = mimeOf(file);
-      if (!AUDIT_FILE_TYPES.includes(mime)) {
-        toast.error(`${file.name} : ce type de fichier n'est pas accepté.`);
+      const outcome = await uploadAuditFile(file, file.name || "photo.jpg", auditId, stepId);
+      if (!outcome.ok) {
+        toast.error(`${file.name} : ${outcome.message}`);
         continue;
       }
-      if (file.size > AUDIT_FILE_MAX_BYTES) {
-        toast.error(`${file.name} : 25 Mo maximum par fichier.`);
-        continue;
-      }
-      const ticket = await requestAuditUpload({
-        audit_id: auditId,
-        step_id: stepId,
-        file_name: file.name || "photo.jpg",
-        mime_type: mime,
-        size_bytes: file.size,
-      });
-      if (!ticket.ok) {
-        toast.error(`${file.name} : ${ticket.message}`);
-        continue;
-      }
-      const { error } = await createClient()
-        .storage.from("audits")
-        .uploadToSignedUrl(ticket.path, ticket.token, file, { contentType: mime });
-      if (error) {
-        toast.error(`${file.name} : l'envoi a échoué. Vérifiez la connexion et réessayez.`);
-        continue;
-      }
-      const confirmed = await confirmAuditUpload(ticket.fileId);
-      if (confirmed.ok) sent += 1;
+      sent += 1;
     }
     setBusy(null);
     if (camera.current) camera.current.value = "";

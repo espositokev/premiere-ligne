@@ -1,4 +1,14 @@
-import { ArrowDown, ArrowUp, ClipboardList, Download, Lightbulb, Wrench } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ClipboardList,
+  Download,
+  Lightbulb,
+  Radio,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,6 +17,8 @@ import {
   addAuditStep,
   deleteAuditItem,
   moveAuditStep,
+  prefillFieldAudit,
+  setAuditStepValidated,
   setFieldAuditStatus,
 } from "@/app/actions/field-audits";
 import { AddIdeaForm, AddPainPointForm, AddToolForm } from "@/components/audits/add-forms";
@@ -26,10 +38,14 @@ import {
   AUDIT_STATUS_LABELS,
   buildAuditDossier,
   FEASIBILITY_LABELS,
+  formatMinutes,
   rankPainPoints,
   scoreLevel,
   STEP_FIELDS,
   stepCompleteness,
+  stepDurations,
+  tagLabel,
+  validationProgress,
 } from "@/lib/domain/field-audit";
 import { uuidSchema } from "@/lib/validation/schemas";
 
@@ -67,6 +83,13 @@ export default async function FieldAuditPage({
   const generalFiles = detail.files.filter((f) => !f.stepId);
   const ranked = rankPainPoints(detail.painPoints);
   const dossier = current === "dossier" ? buildAuditDossier(toDossierInput(detail)) : "";
+  const durations = stepDurations(detail.steps.map((s) => s.captured_at));
+  const progress = validationProgress(detail.steps);
+  const firstOpen = detail.steps.findIndex((s) => !s.validated_at);
+  const canPrefill = detail.steps.some(
+    (s) =>
+      !s.validated_at && (s.quick_note?.trim() || s.voice_transcript?.trim() || s.tags.length > 0),
+  );
   const nextStatus =
     detail.status === "en_cours"
       ? { status: "termine", label: "Marquer comme terminé" }
@@ -191,45 +214,146 @@ export default async function FieldAuditPage({
 
       {current === "observations" ? (
         <div className="flex flex-col gap-4">
-          <Card className="bg-bone">
-            <p className="text-sm">
-              <strong>Suivez une vraie affaire de bout en bout.</strong> Une étape = un geste. Le
-              matin, observez sans interrompre ; l&apos;après-midi, demandez « montre-moi comment tu
-              fais ». Pour dicter au lieu de taper, utilisez le micro du clavier de votre téléphone.
-            </p>
+          <Card className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <CardTitle>Sur le terrain, captez ; le soir, structurez</CardTitle>
+                <p className="text-sm text-muted">
+                  Le mode terrain note chaque étape en trois mots, avec l&apos;heure, des
+                  étiquettes, des photos et des notes vocales. Ensuite, pré-remplissez les 8 points
+                  et validez étape par étape.
+                </p>
+              </div>
+              <Button asChild>
+                <Link href={`/admin/audits/${detail.id}/terrain`}>
+                  <Radio aria-hidden="true" />
+                  Mode terrain
+                </Link>
+              </Button>
+            </div>
+            {progress.total > 0 ? (
+              <div className="flex items-center gap-3">
+                <div
+                  className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"
+                  role="progressbar"
+                  aria-label="Étapes validées"
+                  aria-valuemin={0}
+                  aria-valuemax={progress.total}
+                  aria-valuenow={progress.validated}
+                >
+                  <div
+                    className="h-full rounded-full bg-forest transition-[width] duration-300"
+                    style={{ width: `${(progress.validated / progress.total) * 100}%` }}
+                  />
+                </div>
+                <span className="text-sm font-semibold tabular-nums">
+                  {progress.validated} / {progress.total} validées
+                </span>
+              </div>
+            ) : null}
+            {canPrefill ? (
+              <div className="flex flex-col gap-2 border-t border-line pt-3">
+                <ToggleForm
+                  action={prefillFieldAudit}
+                  fields={{ audit_id: detail.id }}
+                  label="Pré-remplir les étapes avec l'IA"
+                  variant="secondary"
+                />
+                <p className="text-xs text-muted">
+                  Seuls les points vides sont remplis, à partir de vos notes et notes vocales. Rien
+                  de ce que vous avez écrit n&apos;est remplacé.
+                </p>
+              </div>
+            ) : null}
           </Card>
           {detail.steps.length === 0 ? (
             <EmptyState
               icon={ClipboardList}
               title="Aucune étape notée"
-              text="Ajoutez la première étape du flux que vous suivez."
+              text="Ouvrez le mode terrain au début de l'observation, ou ajoutez une étape à la main."
             />
           ) : (
             detail.steps.map((step, index) => {
               const filled = stepCompleteness(step);
               const files = detail.files.filter((f) => f.stepId === step.id);
-              const isLast = index === detail.steps.length - 1;
+              const minutes = durations[index];
+              const title =
+                step.gesture?.split("\n")[0] || step.quick_note?.trim() || "Geste à décrire";
+              const meta = [
+                step.captured_at
+                  ? new Date(step.captured_at).toLocaleTimeString("fr-FR", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      timeZone: "Europe/Paris",
+                    })
+                  : null,
+                minutes !== null && minutes !== undefined ? formatMinutes(minutes) : null,
+                `${filled}/8 points`,
+                files.length > 0 ? `${files.length} pièce${files.length > 1 ? "s" : ""}` : null,
+              ].filter(Boolean);
+              const hasFieldNotes =
+                Boolean(step.quick_note?.trim()) ||
+                step.tags.length > 0 ||
+                Boolean(step.voice_transcript?.trim());
               return (
                 <details
                   key={step.id}
-                  open={isLast}
-                  className="group rounded-(--radius-card) border border-line bg-surface"
+                  open={index === firstOpen}
+                  className={`group rounded-(--radius-card) bg-surface ${index === firstOpen ? "border-2 border-forest" : "border border-line"}`}
                 >
-                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-                    <span className="flex min-w-0 flex-col">
-                      <span className="font-display font-semibold">Étape {index + 1}</span>
-                      <span className="truncate text-sm text-muted">
-                        {step.gesture?.split("\n")[0] || "Geste à décrire"}
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                    {step.validated_at ? (
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-success text-white">
+                        <Check aria-hidden="true" className="size-4" strokeWidth={3} />
+                        <span className="sr-only">Validée</span>
                       </span>
-                    </span>
-                    <span className="shrink-0 text-xs text-muted tabular-nums">
-                      {filled}/8 points
-                      {files.length > 0
-                        ? ` · ${files.length} pièce${files.length > 1 ? "s" : ""}`
-                        : ""}
+                    ) : (
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-forest text-xs font-bold">
+                        {index + 1}
+                      </span>
+                    )}
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate font-semibold">{title}</span>
+                      <span className="truncate text-xs text-muted tabular-nums">
+                        Étape {index + 1} · {meta.join(" · ")}
+                      </span>
                     </span>
                   </summary>
                   <div className="flex flex-col gap-4 border-t border-line px-4 py-4">
+                    {hasFieldNotes ? (
+                      <div className="flex flex-col gap-3 rounded-(--radius-control) bg-bone p-3">
+                        <AutosaveField
+                          table="field_audit_steps"
+                          id={step.id}
+                          field="quick_note"
+                          label="Note prise sur le terrain"
+                          defaultValue={step.quick_note}
+                        />
+                        {step.tags.length > 0 ? (
+                          <p className="flex flex-wrap gap-1.5">
+                            {step.tags.map((tag) => (
+                              <Badge key={tag} tone="neutral">
+                                {tagLabel(tag)}
+                              </Badge>
+                            ))}
+                          </p>
+                        ) : null}
+                        {step.voice_transcript ? (
+                          <div className="flex flex-col gap-1">
+                            <p className="text-sm font-semibold">Note vocale (transcription)</p>
+                            <p className="text-sm whitespace-pre-line text-muted">
+                              {step.voice_transcript}
+                            </p>
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {step.prefilled_at && !step.validated_at ? (
+                      <p className="flex items-start gap-2 rounded-(--radius-control) bg-fluo/30 px-3 py-2 text-sm font-medium text-forest-deep">
+                        <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                        Pré-rempli d&apos;après vos notes. Vérifiez et corrigez avant de valider.
+                      </p>
+                    ) : null}
                     <div className="grid gap-4 sm:grid-cols-2">
                       {STEP_FIELDS.map((f) => (
                         <AutosaveField
@@ -245,13 +369,21 @@ export default async function FieldAuditPage({
                       ))}
                     </div>
                     <div className="flex flex-col gap-3">
-                      <p className="text-sm font-semibold">Photos et fichiers de l&apos;étape</p>
+                      <p className="text-sm font-semibold">Photos, notes vocales et fichiers</p>
                       <FileUploader auditId={detail.id} stepId={step.id} />
                       <FileGallery files={files} />
                     </div>
                     <div className="flex flex-wrap items-start gap-2 border-t border-line pt-3">
+                      <ToggleForm
+                        action={setAuditStepValidated}
+                        fields={{ id: step.id, validated: step.validated_at ? "0" : "1" }}
+                        label={step.validated_at ? "Rouvrir l'étape" : "Valider l'étape"}
+                        variant={step.validated_at ? "ghost" : "primary"}
+                      />
                       {index > 0 ? <MoveButton id={step.id} direction="up" /> : null}
-                      {!isLast ? <MoveButton id={step.id} direction="down" /> : null}
+                      {index < detail.steps.length - 1 ? (
+                        <MoveButton id={step.id} direction="down" />
+                      ) : null}
                       <div className="ml-auto">
                         <ToggleForm
                           action={deleteAuditItem}
@@ -271,7 +403,7 @@ export default async function FieldAuditPage({
             <ToggleForm
               action={addAuditStep}
               fields={{ audit_id: detail.id }}
-              label="+ Ajouter une étape"
+              label="+ Ajouter une étape à la main"
               variant="secondary"
             />
           </div>

@@ -216,3 +216,10 @@ Fichiers : `components/brand/logo.tsx` (appli et site), `app/icon.svg` et `app/a
 - Les changements de page entrent en fondu court (`template.tsx`, 220 ms), coupé si « réduire les animations » est activé.
 - La barre d'onglets mobile devient une pilule flottante en verre dépoli ; la pastille fluo glisse vers l'onglet touché dès le toucher, avant la réponse du serveur.
 - Manifeste PWA + `appleWebApp` : ajoutée à l'écran d'accueil, l'appli s'ouvre en plein écran sur `/espaces`.
+
+## Audits terrain : prise de notes en flux (16 décembre 2026)
+
+- Sur le terrain, l'audit se note en **frise** (mode terrain plein écran) : une étape = l'heure (prise par le serveur), trois mots, des étiquettes (Attente, Ressaisie, Irritant, Idée), des photos et des notes vocales. Tout s'applique à l'étape en cours ; « Étape suivante » en ouvre une nouvelle. La durée d'une étape = l'écart avec la suivante.
+- Les notes vocales sont enregistrées dans l'espace privé de l'audit puis transcrites (Mistral, comme les appels). L'enregistrement reste si la transcription échoue.
+- Le soir, les 8 points sont **pré-remplis par l'IA** (Anthropic) à partir des notes : seuls les points vides sont remplis, la durée mesurée passe avant celle de l'IA, les notes sont traitées comme des données (jamais comme des instructions). Chaque étape est ensuite **validée** à la main ; les étapes antérieures à cette version sont considérées comme validées.
+- La restitution au dirigeant (frise, temps perdu, pistes) viendra dans un second temps, à part de l'outil de prise de notes.

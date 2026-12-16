@@ -11,7 +11,7 @@ type ToggleFormProps = {
   label: string;
   /** Si présent, le bouton demande une confirmation (action destructive). */
   confirmLabel?: string;
-  variant?: "outline" | "danger" | "ghost" | "secondary";
+  variant?: "outline" | "danger" | "ghost" | "secondary" | "primary";
 };
 
 /** Petit formulaire à un bouton : désactiver, réactiver, suspendre… */
@@ -32,7 +32,7 @@ export function ToggleForm({
         <ConfirmSubmitButton
           label={label}
           confirmLabel={confirmLabel}
-          variant={variant === "secondary" ? "outline" : variant}
+          variant={variant === "secondary" || variant === "primary" ? "outline" : variant}
         />
       ) : (
         <SubmitButton variant={variant} size="sm">

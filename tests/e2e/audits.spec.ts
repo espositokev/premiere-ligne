@@ -20,8 +20,8 @@ test.describe("Audits terrain (super admin)", () => {
 
     // Observations : une étape, remplie champ par champ (enregistrement automatique).
     await expect(page.getByRole("heading", { name: `Concession ${id}` })).toBeVisible();
-    await page.getByRole("button", { name: "+ Ajouter une étape" }).click();
-    await expect(page.getByText("Étape 1", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "+ Ajouter une étape à la main" }).click();
+    await expect(page.getByText(/^Étape 1 ·/)).toBeVisible();
     await page.getByLabel("Qui").fill("Hôtesse");
     await page.getByLabel("Le geste").fill("Recopie le lead du site dans le logiciel");
     await page.getByLabel("L'outil").click();
@@ -44,6 +44,51 @@ test.describe("Audits terrain (super admin)", () => {
     await expect(dossier).toContainText("Recopie le lead du site dans le logiciel");
     await expect(dossier).toContainText("| 1 | Ressaisie des leads | 5/5 | 3/5 | 3/5 | 45 |");
     await expect(page.getByRole("link", { name: "Télécharger (.md)" })).toBeVisible();
+  });
+
+  test("mode terrain : notes en flux, pré-remplissage puis validation", async ({ page }) => {
+    const id = uniqueSuffix();
+    const email = `super.terrain.${id}@test.local`;
+    await createUser({ email, firstName: "Kevin", lastName: "Fondateur", superAdmin: true });
+    await loginWithCode(page, email);
+
+    await page.goto("/admin/audits/nouveau");
+    await page.getByLabel("Client").fill(`Garage ${id}`);
+    await page.getByLabel("Flux étudié").fill("Prise en charge atelier");
+    await page.getByRole("button", { name: "Créer l'audit" }).click();
+    await expect(page.getByRole("heading", { name: `Garage ${id}` })).toBeVisible();
+
+    // Sur le terrain : deux étapes notées en trois mots, avec une étiquette.
+    await page.getByRole("link", { name: "Mode terrain" }).click();
+    await page.getByRole("button", { name: "Première étape" }).click();
+    const note = page.getByLabel("Note de l'étape en cours");
+    await expect(note).toBeEnabled();
+    await note.fill("Recopie la fiche");
+    await page.getByRole("button", { name: "Ressaisie" }).click();
+    await expect(page.getByRole("button", { name: "Ressaisie" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await page.getByRole("button", { name: "+ Étape suivante" }).click();
+    await expect(note).toBeEnabled();
+    await expect(note).toHaveValue("");
+    await note.fill("Appelle le magasin");
+    await note.blur();
+    await expect(page.getByText("Recopie la fiche")).toBeVisible();
+    await page.waitForTimeout(500);
+    await page.getByRole("link", { name: "Quitter le mode terrain" }).click();
+
+    // Le soir : pré-remplissage, vérification, validation.
+    await expect(page.getByText("0 / 2 validées")).toBeVisible();
+    await page.getByRole("button", { name: "Pré-remplir les étapes avec l'IA" }).click();
+    await expect(page.getByText("2 étapes pré-remplies, à vérifier").first()).toBeVisible();
+    await expect(page.getByText(/Pré-rempli d'après vos notes/).first()).toBeVisible();
+    await expect(page.getByLabel("Qui").first()).toHaveValue("Réceptionnaire");
+    await page.getByRole("button", { name: "Valider l'étape" }).first().click();
+    await expect(page.getByText("1 / 2 validées")).toBeVisible();
+
+    await page.getByRole("link", { name: "Dossier" }).click();
+    await expect(page.locator("pre")).toContainText("**Étiquettes** : Ressaisie");
   });
 
   test("un utilisateur qui n'est pas super admin n'accède pas aux audits", async ({ page }) => {
