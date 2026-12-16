@@ -258,3 +258,16 @@ Fichiers : `components/brand/logo.tsx` (appli et site), `app/icon.svg` et `app/a
 - États vides illustrés (trois joueurs, badge fluo).
 - Recherche rapide Ctrl/⌘ K : pages, personnes suivies, compte.
 - Mode sombre limité à l'appli connectée (les pages publiques restent claires). Choix dans « Mon profil » : Clair (par défaut), Sombre, Comme mon appareil ; gardé dans un cookie `pl-theme` sur l'appareil. Nouveaux jetons `ink`, `brand`, `link`, `on-forest` ; les fonds vert forêt et le fluo ne changent pas.
+
+## Étape 18 — Micro-animations (16 déc. 2026)
+
+Toutes courtes (≤ 650 ms), coupées si l'appareil demande moins d'animations (`lib/hooks/motion.ts`).
+
+- Hero : le chiffre défile de 0 à sa valeur, les segments de la jauge se remplissent un par un.
+- Notes 0 à 4 : le bouton s'enfonce au toucher, la couleur glisse, petite vibration sur téléphone. Passer d'une note < 3 à 3 ou 4 par rapport à l'évaluation précédente : pulsation verte et « Niveau 3 atteint » (`crossesMastery`).
+- Radar : la forme part du centre et s'étire vers les notes.
+- Plan de progrès : « C'est fait » dessine une coche, la carte s'efface avant de rejoindre « Faites ».
+- Onglets : le soulignement glisse d'un onglet à l'autre.
+- Listes (À faire, coachings, demandes, Dojos, appels, plan) : apparition en cascade, 30 ms d'écart.
+- « À faire » du manager sur téléphone : glisser une ligne vers la gauche lance l'action (Rédiger, Planifier, Répondre), avec résistance et retour élastique. Ces lignes n'ont pas d'état « traité » en base : le geste ouvre l'action.
+- « Ma progression » : « +X pts depuis ta dernière visite » si la maîtrise a monté depuis la dernière visite sur cet appareil (mémorisé localement).
