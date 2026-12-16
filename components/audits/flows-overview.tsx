@@ -2,7 +2,7 @@ import { ChevronRight, Layers } from "lucide-react";
 import Link from "next/link";
 
 import { FlowIcon } from "@/components/audits/flow-icons";
-import { NewFlowDialog } from "@/components/audits/new-flow-dialog";
+import { NewFlowButton, NewFlowDialog } from "@/components/audits/new-flow-dialog";
 import { Card, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/page";
 import { toSuggestionFlows, type FieldAuditDetail } from "@/lib/data/field-audits";
@@ -16,7 +16,7 @@ export function FlowsOverview({ detail }: { detail: FieldAuditDetail }) {
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-lg font-bold">Les flux analysés</h2>
         <div className="hidden lg:block">
-          <NewFlowDialog auditId={detail.id} />
+          <NewFlowButton />
         </div>
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_18rem]">
@@ -82,9 +82,10 @@ export function FlowsOverview({ detail }: { detail: FieldAuditDetail }) {
           </p>
         </Card>
       </div>
-      <div className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] z-10 lg:hidden [&>button]:w-full">
-        <NewFlowDialog auditId={detail.id} floating />
+      <div className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] z-10 lg:hidden">
+        <NewFlowButton floating />
       </div>
+      <NewFlowDialog auditId={detail.id} />
     </div>
   );
 }

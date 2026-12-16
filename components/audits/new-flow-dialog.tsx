@@ -35,14 +35,8 @@ export function NewFlowDialog({
 
   return (
     <>
-      <Button
-        type="button"
-        onClick={() => dialog.current?.showModal()}
-        className={cn(floating && "shadow-[0_8px_24px_rgb(7_40_32/0.18)]")}
-      >
-        + Nouveau flux
-      </Button>
       <dialog
+        id={DIALOG_ID}
         ref={dialog}
         aria-labelledby="new-flow-title"
         className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-bone p-0 text-forest-deep backdrop:bg-forest-deep/45 sm:m-auto sm:max-w-3xl sm:rounded-3xl"
