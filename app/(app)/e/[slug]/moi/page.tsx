@@ -117,8 +117,8 @@ export default async function MyProgressPage({ params, searchParams }: PageProps
   return (
     <>
       <PageHeader
-        title="Ma progression"
-        description={`${context.user.firstName} ${context.user.lastName} · ${context.organization.name}`}
+        title={`Ta progression, ${context.user.firstName}`}
+        description={context.organization.name}
         action={
           progress.hasFramework && settings.allowSelfEvaluation ? (
             <form action={startEvaluation}>

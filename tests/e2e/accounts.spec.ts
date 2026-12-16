@@ -119,7 +119,7 @@ test.describe("Comptes, entreprises et invitations", () => {
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Rejoindre l'espace" }).click();
     await expect(page).toHaveURL(new RegExp(`/e/agence-${id}/moi$`));
-    await expect(page.getByRole("heading", { name: "Ma progression" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Ta progression/ })).toBeVisible();
 
     // Un commercial n'accède pas aux pages de gestion.
     await page.goto(`/e/agence-${id}/parametres/utilisateurs`);

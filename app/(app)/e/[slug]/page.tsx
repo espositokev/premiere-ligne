@@ -19,6 +19,7 @@ import { loadDashboard } from "@/lib/data/dashboard";
 import { daysSinceEnd, formatShortDay, todayInZone } from "@/lib/domain/coaching";
 import { listInvitations, listMembers, listTeams } from "@/lib/data/organization";
 import { masteryChange } from "@/lib/domain/evaluation";
+import { greeting } from "@/lib/domain/greeting";
 import { canAdministerOrg } from "@/lib/domain/roles";
 import { cn } from "@/lib/utils";
 
@@ -120,10 +121,8 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
   return (
     <>
       <PageHeader
-        title={admin ? context.organization.name : "Aujourd'hui"}
-        description={
-          admin ? "Pilotage de l'entreprise" : `${context.organization.name} · ${todayLabel}`
-        }
+        title={greeting(context.user.firstName, data.now)}
+        description={`${context.organization.name} · ${todayLabel}`}
         action={
           admin && data.rows.length ? (
             <Button asChild variant="outline" size="sm">

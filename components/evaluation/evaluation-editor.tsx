@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { useCelebration } from "@/components/ui/celebration";
+
 import { saveEvaluationDraft, validateEvaluation } from "@/app/actions/evaluations";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -58,6 +60,7 @@ function formatTime(iso: string) {
  */
 export function EvaluationEditor(props: Props) {
   const router = useRouter();
+  const { node: celebration, celebrate } = useCelebration();
   const [entries, setEntries] = useState<Record<string, Entry>>(props.initialScores);
   const [generalComment, setGeneralComment] = useState(props.initialGeneralComment ?? "");
   const [openComments, setOpenComments] = useState<Set<string>>(
@@ -187,6 +190,7 @@ export function EvaluationEditor(props: Props) {
         setArmed(false);
         return;
       }
+      await celebrate(props.self ? "Auto-évaluation validée" : "Évaluation validée");
       toast.success(props.self ? "Auto-évaluation validée" : "Évaluation validée");
       router.push(result.redirectTo);
     });
@@ -197,6 +201,7 @@ export function EvaluationEditor(props: Props) {
 
   return (
     <div className="flex flex-col gap-6 pb-20 lg:pb-28">
+      {celebration}
       <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-line bg-bone/95 px-4 py-2.5 backdrop-blur sm:mx-0 sm:rounded-(--radius-control) sm:border lg:top-0">
         <div className="min-w-0">
           <p className="text-sm font-semibold tabular-nums">

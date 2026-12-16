@@ -17,10 +17,17 @@ import {
   Users,
   UsersRound,
   type LucideIcon,
+  Search,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+
+import {
+  CommandPalette,
+  openCommandPalette,
+  type Command,
+} from "@/components/layout/command-palette";
 
 import { signOut } from "@/app/actions/auth";
 import { Logo } from "@/components/brand/logo";
@@ -56,6 +63,8 @@ type AppShellProps = {
   userName: string;
   /** Lien « Changer d'espace » quand l'utilisateur a plusieurs espaces. */
   showSpacesLink: boolean;
+  /** Personnes à retrouver avec Ctrl K (commerciaux suivis). */
+  people?: { label: string; href: string; hint?: string }[];
   banner?: ReactNode;
   children: ReactNode;
 };
@@ -69,10 +78,17 @@ export function AppShell({
   contextLabel,
   userName,
   showSpacesLink,
+  people = [],
   banner,
   children,
 }: AppShellProps) {
   const pathname = usePathname();
+  const commands: Command[] = [
+    ...nav.map((item) => ({ label: item.label, href: item.href, group: "Pages" })),
+    ...people.map((p) => ({ ...p, group: "Personnes" })),
+    { label: "Mon profil", href: "/profil", group: "Compte" },
+    ...(showSpacesLink ? [{ label: "Changer d'espace", href: "/espaces", group: "Compte" }] : []),
+  ];
   const mobileNav = nav.slice(0, 4);
   const currentHref = activeNavHref(nav, pathname);
 
@@ -96,6 +112,17 @@ export function AppShell({
               <span className="truncate text-xs font-semibold text-fluo">{contextLabel}</span>
             </span>
           </Link>
+        </div>
+        <div className="mt-2 px-2">
+          <button type="button" onClick={openCommandPalette} className={railItemClass(false)}>
+            <Search aria-hidden="true" className="size-5 shrink-0" />
+            <span className={cn(railLabelClass, "flex flex-1 items-center justify-between gap-2")}>
+              Rechercher
+              <kbd className="rounded-md border border-bone/25 px-1.5 text-[11px] text-bone/70">
+                Ctrl K
+              </kbd>
+            </span>
+          </button>
         </div>
         <nav
           aria-label="Navigation principale"
@@ -146,6 +173,7 @@ export function AppShell({
         </div>
       </aside>
 
+      <CommandPalette commands={commands} />
       <div className="flex min-w-0 flex-1 flex-col lg:pl-24">
         {/* En-tête (mobile) */}
         <header className="sticky top-0 z-20 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center justify-between border-b border-line/60 bg-surface/80 px-4 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl backdrop-saturate-150 lg:hidden [@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none">
