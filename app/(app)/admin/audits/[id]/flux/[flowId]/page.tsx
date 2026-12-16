@@ -28,7 +28,7 @@ export default async function FlowPage({ params }: PageProps<"/admin/audits/[id]
           href={
             parent ? `/admin/audits/${detail.id}/flux/${parent.id}` : `/admin/audits/${detail.id}`
           }
-          className="font-semibold text-forest-light hover:underline"
+          className="font-semibold text-link hover:underline"
         >
           ← {parent ? parent.name : detail.client_name}
         </Link>

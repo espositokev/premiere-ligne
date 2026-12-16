@@ -227,7 +227,7 @@ export function ReportEditor(props: {
                   onChange={(value) => setObservation(skill.id, { score: value })}
                 />
                 {score !== null ? (
-                  <p className="mt-2 text-sm text-forest-light">
+                  <p className="mt-2 text-sm text-link">
                     <span className="font-semibold">
                       {score} · {fr.levels[score as 0 | 1 | 2 | 3 | 4]}
                     </span>
@@ -355,7 +355,7 @@ export function ReportEditor(props: {
           <Link
             href={props.backHref}
             onClick={leave}
-            className="shrink-0 text-sm font-semibold whitespace-nowrap text-forest-light hover:text-forest-deep"
+            className="shrink-0 text-sm font-semibold whitespace-nowrap text-link hover:text-ink"
           >
             Finir plus tard
           </Link>

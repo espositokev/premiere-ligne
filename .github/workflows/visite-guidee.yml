@@ -5,6 +5,10 @@ name: Visite guidée
 on:
   workflow_dispatch:
     inputs:
+      theme:
+        description: "Apparence (light, dark ou vide)"
+        required: false
+        default: ""
       donnees:
         description: "Jeu de données : demo (normal) ou pire (noms longs, cas limites)"
         default: demo
@@ -59,6 +63,8 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://localhost:3100 > /dev/null && break; sleep 2; done
       - name: Photographier les écrans
         run: node tests/visual/tour.mjs
+        env:
+          TOUR_THEME: ${{ inputs.theme }}
       - name: Journal de l'application (en cas de souci)
         if: failure()
         run: tail -100 /tmp/app.log

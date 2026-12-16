@@ -38,9 +38,9 @@ export function Suggestions({ detail }: { detail: FieldAuditDetail }) {
   ];
 
   return (
-    <Card className="flex flex-col gap-3 border-2 border-forest">
+    <Card className="flex flex-col gap-3 border-2 border-brand">
       <div className="flex items-center gap-2">
-        <Inbox aria-hidden="true" className="size-5 text-forest" />
+        <Inbox aria-hidden="true" className="size-5 text-brand" />
         <CardTitle>À trier ({total})</CardTitle>
       </div>
       <p className="text-sm text-muted">
@@ -49,7 +49,7 @@ export function Suggestions({ detail }: { detail: FieldAuditDetail }) {
       <ul className="flex flex-col divide-y divide-line">
         {items.map((item) => (
           <li key={item.ref} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
-            <p className="text-xs font-semibold text-forest-light">
+            <p className="text-xs font-semibold text-link">
               {item.label} <span className="font-normal text-muted">· {item.flowName}</span>
             </p>
             <p className="font-medium">{item.text}</p>

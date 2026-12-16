@@ -34,7 +34,7 @@ export function HeroStat({
         ? ArrowDownRight
         : ArrowRight;
   return (
-    <section className="flex flex-col gap-4 rounded-3xl bg-forest p-5 text-bone sm:p-6">
+    <section className="flex flex-col gap-4 rounded-3xl bg-forest p-5 text-on-forest sm:p-6">
       <p className="text-sm font-semibold text-fluo">{label}</p>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <p className="font-display text-5xl leading-none font-bold tracking-[-0.03em] tabular-nums sm:text-6xl">
@@ -44,7 +44,7 @@ export function HeroStat({
           <p className="flex items-center gap-1 text-sm font-semibold text-fluo">
             <Arrow aria-hidden="true" className="size-4" />
             {change.label}
-            <span className="font-normal text-bone/75">{change.since}</span>
+            <span className="font-normal text-on-forest/75">{change.since}</span>
           </p>
         ) : null}
       </div>
@@ -53,12 +53,14 @@ export function HeroStat({
           {Array.from({ length: SEGMENTS }, (_, i) => (
             <span
               key={i}
-              className={cn("flex-1 rounded-full", i < filled ? "bg-fluo" : "bg-bone/15")}
+              className={cn("flex-1 rounded-full", i < filled ? "bg-fluo" : "bg-on-forest/15")}
             />
           ))}
         </div>
       ) : null}
-      {children ? <div className="text-sm leading-relaxed text-bone/80">{children}</div> : null}
+      {children ? (
+        <div className="text-sm leading-relaxed text-on-forest/80">{children}</div>
+      ) : null}
     </section>
   );
 }

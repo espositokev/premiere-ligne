@@ -42,13 +42,13 @@ export function SessionForm({
         <ul className="grid gap-1 sm:grid-cols-2">
           {reps.map((rep) => (
             <li key={rep.id}>
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-(--radius-control) border border-line bg-surface px-3 has-checked:border-forest has-checked:bg-fluo/30">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-(--radius-control) border border-line bg-surface px-3 has-checked:border-brand has-checked:bg-fluo/30">
                 <input
                   type="checkbox"
                   name="member_ids"
                   value={rep.id}
                   defaultChecked={rep.id === defaultMemberId}
-                  className="size-5 accent-(--color-forest)"
+                  className="size-5 accent-brand"
                 />
                 {rep.name}
               </label>
@@ -67,14 +67,9 @@ export function SessionForm({
             {scenarios.map((title, i) => (
               <label
                 key={i}
-                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-(--radius-control) border border-line bg-surface px-3 has-checked:border-forest has-checked:bg-fluo/30"
+                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-(--radius-control) border border-line bg-surface px-3 has-checked:border-brand has-checked:bg-fluo/30"
               >
-                <input
-                  type="radio"
-                  name="scenario"
-                  value={i + 1}
-                  className="size-4 accent-(--color-forest)"
-                />
+                <input type="radio" name="scenario" value={i + 1} className="size-4 accent-brand" />
                 <span>
                   <span className="font-semibold">Scénario {i + 1}</span> · {title}
                 </span>

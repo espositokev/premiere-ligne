@@ -257,7 +257,7 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
                               : `Pas de coaching depuis ${r.daysSinceCoaching} jours`}
                           </span>
                         </span>
-                        <span className="text-sm font-semibold text-forest-light">Planifier</span>
+                        <span className="text-sm font-semibold text-link">Planifier</span>
                       </Link>
                     </li>
                   ))}
@@ -342,7 +342,7 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
               <a
                 href={`${base}/export/equipes`}
                 download
-                className="text-sm font-semibold text-forest-light hover:underline"
+                className="text-sm font-semibold text-link hover:underline"
               >
                 Exporter (CSV)
               </a>
@@ -413,7 +413,7 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
                 <a
                   href={`${base}/export/commerciaux`}
                   download
-                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest-light hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-link hover:underline"
                 >
                   <Download aria-hidden="true" className="size-4" /> Exporter
                 </a>

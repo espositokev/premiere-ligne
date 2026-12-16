@@ -100,7 +100,7 @@ function ScoreFields() {
     <div className="grid gap-4 sm:grid-cols-3">
       {SCORES.map((s) => (
         <div key={s.name} role="radiogroup" aria-label={s.label} className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold text-forest-deep">{s.label}</span>
+          <span className="text-sm font-semibold text-ink">{s.label}</span>
           <input type="hidden" name={s.name} value={scores[s.name]} />
           <ScoreButtons
             value={scores[s.name]}

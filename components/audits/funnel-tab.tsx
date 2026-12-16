@@ -111,7 +111,7 @@ export function FunnelTab({
                 <details
                   className={cn(
                     "group rounded-(--radius-card) bg-surface",
-                    isLast ? "border-2 border-forest" : "border border-line",
+                    isLast ? "border-2 border-brand" : "border border-line",
                   )}
                 >
                   <summary className="flex cursor-pointer list-none flex-col gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
@@ -235,14 +235,14 @@ export function FunnelTab({
                 {!isLast ? (
                   isBottleneck ? (
                     <div className="my-2 flex flex-col gap-2 rounded-(--radius-card) border border-danger/30 bg-danger/8 px-4 py-3">
-                      <p className="flex items-center justify-between gap-3 text-sm font-semibold text-forest-deep">
+                      <p className="flex items-center justify-between gap-3 text-sm font-semibold text-ink">
                         <span className="flex items-center gap-1.5">
                           <AlertTriangle aria-hidden="true" className="size-4 text-danger" />
                           Ça bloque ici
                         </span>
                         <Gap lost={st.lostToNext} rate={st.lossRate} delay={st.delay_days} />
                       </p>
-                      {st.notes ? <p className="text-sm text-forest-deep">{st.notes}</p> : null}
+                      {st.notes ? <p className="text-sm text-ink">{st.notes}</p> : null}
                       <ZoomLink stageId={st.id} count={zooms} />
                     </div>
                   ) : (
@@ -314,8 +314,8 @@ function ZoomLink({
       <button
         type="submit"
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full font-semibold text-forest-deep",
-          compact ? "min-h-9 px-2 text-xs hover:bg-forest/5" : "min-h-10 bg-surface px-3 text-sm",
+          "inline-flex items-center gap-1.5 rounded-full font-semibold text-ink",
+          compact ? "min-h-9 px-2 text-xs hover:bg-brand/5" : "min-h-10 bg-surface px-3 text-sm",
         )}
       >
         <Radio aria-hidden="true" className="size-3.5" />

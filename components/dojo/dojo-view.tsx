@@ -28,15 +28,13 @@ function FreeSection({ section }: { section: Section }) {
   return (
     <section className="mt-8 first:mt-0">
       <h3 className="mb-3 text-lg font-semibold">{section.title}</h3>
-      {section.intro ? <p className="mb-3 text-forest-deep/90">{section.intro}</p> : null}
+      {section.intro ? <p className="mb-3 text-ink/90">{section.intro}</p> : null}
       {section.items?.length ? (
         <div className="flex flex-col gap-3">
           {section.items.map((item, index) => (
             <Card key={index} className="p-4">
               <p className="font-semibold">{item.title}</p>
-              {item.description ? (
-                <p className="mt-1 text-forest-deep/90">{item.description}</p>
-              ) : null}
+              {item.description ? <p className="mt-1 text-ink/90">{item.description}</p> : null}
               {item.example ? <p className="mt-2 text-sm text-muted">{item.example}</p> : null}
             </Card>
           ))}
@@ -46,7 +44,7 @@ function FreeSection({ section }: { section: Section }) {
         <Card className="p-4">
           <ul className="flex flex-col gap-2">
             {section.lines.map((line, index) => (
-              <li key={index} className="leading-relaxed text-forest-deep/90">
+              <li key={index} className="leading-relaxed text-ink/90">
                 {line}
               </li>
             ))}
@@ -63,18 +61,16 @@ function Theory({ content }: { content: DojoContent }) {
     <div>
       {theory.standardTitle || theory.standard.length ? (
         <>
-          <Heading icon={<Target aria-hidden="true" className="size-5 text-forest-light" />}>
+          <Heading icon={<Target aria-hidden="true" className="size-5 text-link" />}>
             {theory.standardTitle ?? "Le standard"}
           </Heading>
-          {theory.intro ? (
-            <p className="mb-4 leading-relaxed text-forest-deep/90">{theory.intro}</p>
-          ) : null}
+          {theory.intro ? <p className="mb-4 leading-relaxed text-ink/90">{theory.intro}</p> : null}
           <ol className="flex flex-col gap-3">
             {theory.standard.map((step, index) => (
               <li key={index}>
                 <Card className="p-4">
                   <div className="flex items-start gap-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-forest font-display text-sm font-semibold text-bone">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-forest font-display text-sm font-semibold text-on-forest">
                       {index + 1}
                     </span>
                     <div className="min-w-0">
@@ -85,9 +81,7 @@ function Theory({ content }: { content: DojoContent }) {
                       ) : null}
                       <p className="font-semibold">{step.title}</p>
                       {step.description ? (
-                        <p className="mt-1 leading-relaxed text-forest-deep/90">
-                          {step.description}
-                        </p>
+                        <p className="mt-1 leading-relaxed text-ink/90">{step.description}</p>
                       ) : null}
                       {step.why ? (
                         <p className="mt-2 flex gap-2 text-sm text-muted">
@@ -121,7 +115,7 @@ function Theory({ content }: { content: DojoContent }) {
               >
                 <p className="font-semibold">{criterion.title}</p>
                 {criterion.description ? (
-                  <p className="mt-1 text-forest-deep/90">{criterion.description}</p>
+                  <p className="mt-1 text-ink/90">{criterion.description}</p>
                 ) : null}
               </li>
             ))}
@@ -142,7 +136,7 @@ function Theory({ content }: { content: DojoContent }) {
               >
                 <p className="font-semibold">{mistake.title}</p>
                 {mistake.description ? (
-                  <p className="mt-1 text-forest-deep/90">{mistake.description}</p>
+                  <p className="mt-1 text-ink/90">{mistake.description}</p>
                 ) : null}
               </li>
             ))}
@@ -194,7 +188,7 @@ function Scenario({ scenario }: { scenario: DojoScenario }) {
             <p className="text-xs font-semibold text-muted">Contexte</p>
             <p className="mt-0.5 leading-relaxed">{scenario.context}</p>
             {scenario.stakes ? (
-              <p className="mt-2 leading-relaxed text-forest-deep/90">{scenario.stakes}</p>
+              <p className="mt-2 leading-relaxed text-ink/90">{scenario.stakes}</p>
             ) : null}
           </div>
         ) : null}
@@ -237,7 +231,7 @@ function Offline({ content }: { content: DojoContent }) {
                 </span>
                 <div>
                   <p className="font-semibold">{step.title}</p>
-                  <p className="mt-0.5 leading-relaxed text-forest-deep/90">{step.description}</p>
+                  <p className="mt-0.5 leading-relaxed text-ink/90">{step.description}</p>
                 </div>
               </li>
             ))}
@@ -264,7 +258,7 @@ function Online({ content }: { content: DojoContent }) {
     <div>
       {online.focus || online.attentionPoints.length ? (
         <>
-          <Heading icon={<Eye aria-hidden="true" className="size-5 text-forest-light" />}>
+          <Heading icon={<Eye aria-hidden="true" className="size-5 text-link" />}>
             Fiche d&apos;aide à l&apos;écoute
           </Heading>
           {online.focus ? (
@@ -317,7 +311,7 @@ function Online({ content }: { content: DojoContent }) {
       ) : null}
       {online.debrief.length ? (
         <>
-          <Heading icon={<MessageCircle aria-hidden="true" className="size-5 text-forest-light" />}>
+          <Heading icon={<MessageCircle aria-hidden="true" className="size-5 text-link" />}>
             Débriefing après l&apos;écoute
           </Heading>
           <ol className="flex flex-col gap-3">
@@ -328,7 +322,7 @@ function Online({ content }: { content: DojoContent }) {
                     {index + 1}. {step.title}
                   </p>
                   {step.prompt ? (
-                    <p className="mt-1 leading-relaxed text-forest-deep/90">{step.prompt}</p>
+                    <p className="mt-1 leading-relaxed text-ink/90">{step.prompt}</p>
                   ) : null}
                 </Card>
               </li>
@@ -356,11 +350,11 @@ export function DojoView({
   return (
     <div>
       {content.objective ? (
-        <Card className="mb-6 border-forest bg-forest text-bone">
+        <Card className="mb-6 border-brand bg-forest text-on-forest">
           <p className="text-xs font-semibold text-fluo">Objectif pédagogique</p>
           <p className="mt-1 text-lg leading-snug">{content.objective}</p>
           {content.duration ? (
-            <p className="mt-2 text-sm text-bone/75">Durée : {content.duration}</p>
+            <p className="mt-2 text-sm text-on-forest/75">Durée : {content.duration}</p>
           ) : null}
         </Card>
       ) : null}
@@ -381,8 +375,8 @@ export function DojoView({
                   className={cn(
                     "flex min-h-14 flex-col items-center justify-center rounded-(--radius-control) border px-2 text-center",
                     active
-                      ? "border-forest bg-forest text-bone"
-                      : "border-line bg-surface text-forest-deep",
+                      ? "border-brand bg-forest text-on-forest"
+                      : "border-line bg-surface text-ink",
                   )}
                 >
                   <span
@@ -408,7 +402,7 @@ export function DojoView({
       {content.takeaways && phase === "online" ? (
         <Card className="mt-8 border-dashed">
           <p className="font-display font-semibold">Ce qu&apos;on retient</p>
-          <ul className="mt-2 flex flex-col gap-1.5 text-sm text-forest-deep/90">
+          <ul className="mt-2 flex flex-col gap-1.5 text-sm text-ink/90">
             {content.takeaways.theory ? <li>1 · {content.takeaways.theory}</li> : null}
             {content.takeaways.offline ? <li>2 · {content.takeaways.offline}</li> : null}
             {content.takeaways.online ? <li>3 · {content.takeaways.online}</li> : null}

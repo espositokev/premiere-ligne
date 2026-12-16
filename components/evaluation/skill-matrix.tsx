@@ -49,7 +49,7 @@ function LevelLadder({
             className={cn(
               "flex gap-2 rounded-(--radius-control) px-2 py-1.5 text-sm",
               level === current && "bg-fluo/50 font-semibold",
-              level === next && "border border-dashed border-forest",
+              level === next && "border border-dashed border-brand",
             )}
           >
             <span className="w-4 shrink-0 font-display font-semibold tabular-nums">{level}</span>
@@ -153,7 +153,7 @@ export function SkillMatrix({
                               "rounded-full px-2.5 py-1 font-display text-sm font-semibold tabular-nums",
                               average.value === null
                                 ? "bg-level-none/25 text-muted"
-                                : "bg-forest/8 text-forest-deep",
+                                : "bg-brand/8 text-ink",
                             )}
                             aria-label={`Moyenne ${formatAverage(average.value)} sur 4`}
                           >

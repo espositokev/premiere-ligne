@@ -48,7 +48,7 @@ export function NewFlowDialog({ auditId }: { auditId: string }) {
         id={DIALOG_ID}
         ref={dialog}
         aria-labelledby="new-flow-title"
-        className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-bone p-0 text-forest-deep backdrop:bg-forest-deep/45 sm:m-auto sm:max-w-3xl sm:rounded-3xl"
+        className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-bone p-0 text-ink backdrop:bg-forest-deep/45 sm:m-auto sm:max-w-3xl sm:rounded-3xl"
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current?.close();
         }}
@@ -82,7 +82,7 @@ export function NewFlowDialog({ auditId }: { auditId: string }) {
                 key={k.key}
                 className={cn(
                   "flex cursor-pointer gap-3 rounded-(--radius-card) bg-surface p-3.5 sm:flex-col",
-                  kind === k.key ? "border-2 border-forest" : "border border-line",
+                  kind === k.key ? "border-2 border-brand" : "border border-line",
                 )}
               >
                 <input
@@ -99,7 +99,7 @@ export function NewFlowDialog({ auditId }: { auditId: string }) {
                     aria-hidden="true"
                     className={cn(
                       "order-last mt-1 hidden size-5 items-center justify-center rounded-full border-2 sm:flex",
-                      kind === k.key ? "border-forest" : "border-line",
+                      kind === k.key ? "border-brand" : "border-line",
                     )}
                   >
                     {kind === k.key ? <span className="size-2.5 rounded-full bg-forest" /> : null}
@@ -114,7 +114,7 @@ export function NewFlowDialog({ auditId }: { auditId: string }) {
                   aria-hidden="true"
                   className={cn(
                     "mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border-2 sm:hidden",
-                    kind === k.key ? "border-forest" : "border-line",
+                    kind === k.key ? "border-brand" : "border-line",
                   )}
                 >
                   {kind === k.key ? <span className="size-2.5 rounded-full bg-forest" /> : null}

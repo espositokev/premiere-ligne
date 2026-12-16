@@ -41,7 +41,7 @@ export default async function EditDojoPage({ params }: PageProps<"/e/[slug]/dojo
     <>
       <Link
         href={`/e/${slug}/dojos/${id}`}
-        className="text-sm font-semibold text-forest-light hover:underline"
+        className="text-sm font-semibold text-link hover:underline"
       >
         ← Voir le Dojo
       </Link>

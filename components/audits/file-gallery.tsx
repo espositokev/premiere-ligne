@@ -42,7 +42,7 @@ export function FileGallery({ files }: { files: AuditFileView[] }) {
               rel="noopener noreferrer"
               className="flex min-h-16 items-center gap-2 rounded-(--radius-control) bg-surface px-3 text-sm font-semibold hover:underline"
             >
-              <FileText aria-hidden="true" className="size-5 shrink-0 text-forest" />
+              <FileText aria-hidden="true" className="size-5 shrink-0 text-brand" />
               <span className="truncate">{file.fileName}</span>
             </a>
           )}

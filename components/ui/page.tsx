@@ -54,7 +54,7 @@ export function EmptyState({
             width="14"
             height="30"
             rx="7"
-            fill="var(--color-forest)"
+            fill="var(--color-brand)"
             opacity="0.12"
           />
           <rect
@@ -63,7 +63,7 @@ export function EmptyState({
             width="14"
             height="42"
             rx="7"
-            fill="var(--color-forest)"
+            fill="var(--color-brand)"
             opacity="0.2"
           />
           <rect
@@ -72,7 +72,7 @@ export function EmptyState({
             width="14"
             height="56"
             rx="7"
-            fill="var(--color-forest)"
+            fill="var(--color-brand)"
             opacity="0.32"
           />
           <line
@@ -85,7 +85,7 @@ export function EmptyState({
             strokeLinecap="round"
           />
         </svg>
-        <span className="pl-float absolute right-3 bottom-1.5 inline-flex size-12 items-center justify-center rounded-full border-2 border-forest bg-fluo text-forest-deep">
+        <span className="pl-float absolute right-3 bottom-1.5 inline-flex size-12 items-center justify-center rounded-full border-2 border-brand bg-fluo text-forest-deep">
           <Icon className="size-5" />
         </span>
       </div>

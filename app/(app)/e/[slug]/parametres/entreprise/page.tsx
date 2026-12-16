@@ -24,7 +24,7 @@ export default async function OrgSettingsPage({
     <>
       <Link
         href={`/e/${slug}/parametres`}
-        className="text-sm font-semibold text-forest-light hover:underline"
+        className="text-sm font-semibold text-link hover:underline"
       >
         ← Paramètres
       </Link>

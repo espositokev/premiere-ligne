@@ -54,10 +54,7 @@ export default async function DojoPage({
 
   return (
     <>
-      <Link
-        href={`/e/${slug}/dojos`}
-        className="text-sm font-semibold text-forest-light hover:underline"
-      >
+      <Link href={`/e/${slug}/dojos`} className="text-sm font-semibold text-link hover:underline">
         ← Dojos
       </Link>
       <header className="mt-3 mb-6">

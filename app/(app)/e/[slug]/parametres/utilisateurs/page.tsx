@@ -78,8 +78,8 @@ export default async function UsersPage({
                   className={cn(
                     "flex min-h-9 shrink-0 items-center rounded-full border px-3 text-sm font-semibold",
                     filter === f.key
-                      ? "border-forest bg-forest text-bone"
-                      : "border-line bg-surface text-forest-deep",
+                      ? "border-brand bg-forest text-on-forest"
+                      : "border-line bg-surface text-ink",
                   )}
                 >
                   {f.label}

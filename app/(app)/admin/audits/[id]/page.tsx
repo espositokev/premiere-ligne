@@ -80,7 +80,7 @@ export default async function FieldAuditPage({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href="/admin/audits" className="font-semibold text-forest-light hover:underline">
+        <Link href="/admin/audits" className="font-semibold text-link hover:underline">
           ← Tous les audits
         </Link>
       </p>

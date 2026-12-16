@@ -8,11 +8,11 @@ const badgeVariants = cva(
   {
     variants: {
       tone: {
-        neutral: "bg-forest/8 text-forest-deep",
-        brand: "bg-forest text-bone",
+        neutral: "bg-brand/8 text-ink",
+        brand: "bg-forest text-on-forest",
         accent: "bg-fluo text-forest-deep",
-        success: "bg-success/15 text-forest-deep",
-        warning: "bg-warning/20 text-forest-deep",
+        success: "bg-success/15 text-ink",
+        warning: "bg-warning/20 text-ink",
         danger: "bg-danger/12 text-danger",
         muted: "bg-line text-muted",
       },

@@ -38,7 +38,7 @@ export function AiUsageSummary({ overview }: { overview: AiOverview }) {
                   </span>
                 </div>
                 <div
-                  className="mt-1.5 h-2 overflow-hidden rounded-full bg-forest/10"
+                  className="mt-1.5 h-2 overflow-hidden rounded-full bg-brand/10"
                   role="progressbar"
                   aria-valuemin={0}
                   aria-valuemax={limit}

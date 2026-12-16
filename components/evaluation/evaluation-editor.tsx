@@ -270,7 +270,7 @@ export function EvaluationEditor(props: Props) {
                             onChange={(value) => update(skill.id, { score: value })}
                           />
                           {score !== null ? (
-                            <p className="mt-2 text-sm text-forest-light">
+                            <p className="mt-2 text-sm text-link">
                               <span className="font-semibold">
                                 {score} · {fr.levels[score as 0 | 1 | 2 | 3 | 4]}
                               </span>
@@ -295,7 +295,7 @@ export function EvaluationEditor(props: Props) {
                           ) : (
                             <button
                               type="button"
-                              className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-forest-light hover:text-forest-deep"
+                              className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-link hover:text-ink"
                               onClick={() => setOpenComments((s) => new Set(s).add(skill.id))}
                             >
                               <MessageSquarePlus aria-hidden="true" className="size-4" />
@@ -335,7 +335,7 @@ export function EvaluationEditor(props: Props) {
           <Link
             href={props.backHref}
             onClick={leave}
-            className="shrink-0 text-sm font-semibold whitespace-nowrap text-forest-light hover:text-forest-deep"
+            className="shrink-0 text-sm font-semibold whitespace-nowrap text-link hover:text-ink"
           >
             {props.mode === "correction" ? "Terminer" : "Finir plus tard"}
           </Link>

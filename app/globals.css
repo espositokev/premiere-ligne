@@ -32,13 +32,62 @@
   --pl-success: #2f7a47;
   --pl-warning: #d9a53a;
 
+  /* Rôles du texte (le mode sombre les redéfinit, la marque garde ses fonds verts) */
+  --pl-ink: #072820; /* texte fort */
+  --pl-brand: #0b3d2e; /* texte, bordures et traits à la couleur de la marque */
+  --pl-link: #1a5c42; /* liens */
+  --pl-on-forest: #f4f2ee; /* texte sur fond vert forêt : toujours clair */
+
   --pl-shadow: 0 1px 2px rgb(7 40 32 / 0.05), 0 2px 8px rgb(7 40 32 / 0.05);
+}
+
+/*
+ * Mode sombre de l'appli connectée : choisi dans « Mon profil » (Automatique suit le téléphone).
+ * Les fonds vert forêt et le fluo ne changent pas ; texte, surfaces et traits s'inversent.
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --pl-bone: #0f1714;
+  --pl-surface: #17221e;
+  --pl-line: #2a3833;
+  --pl-muted: #a3ada8;
+  --pl-subtle: #7f8984;
+  --pl-ink: #e9efeb;
+  --pl-brand: #93d3af;
+  --pl-link: #a9dec0;
+  --pl-danger: #ee6b60;
+  --pl-success: #63c089;
+  --pl-level-expert: #1f6b4d;
+  --pl-level-none: #5a6560;
+  --pl-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.25);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] {
+    color-scheme: dark;
+    --pl-bone: #0f1714;
+    --pl-surface: #17221e;
+    --pl-line: #2a3833;
+    --pl-muted: #a3ada8;
+    --pl-subtle: #7f8984;
+    --pl-ink: #e9efeb;
+    --pl-brand: #93d3af;
+    --pl-link: #a9dec0;
+    --pl-danger: #ee6b60;
+    --pl-success: #63c089;
+    --pl-level-expert: #1f6b4d;
+    --pl-level-none: #5a6560;
+    --pl-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.25);
+  }
 }
 
 @theme inline {
   --color-forest: var(--pl-forest);
   --color-forest-deep: var(--pl-forest-deep);
   --color-forest-light: var(--pl-forest-light);
+  --color-ink: var(--pl-ink);
+  --color-brand: var(--pl-brand);
+  --color-link: var(--pl-link);
+  --color-on-forest: var(--pl-on-forest);
   --color-fluo: var(--pl-fluo);
   --color-fluo-hover: var(--pl-fluo-hover);
   --color-bone: var(--pl-bone);
@@ -95,7 +144,7 @@
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
     background: var(--pl-bone);
-    color: var(--pl-forest-deep);
+    color: var(--pl-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -240,4 +289,11 @@
   .pl-float {
     animation: none;
   }
+}
+
+/* Infobulles des graphiques : suivent le thème */
+.recharts-default-tooltip {
+  background: var(--pl-surface) !important;
+  border-color: var(--pl-line) !important;
+  border-radius: var(--radius-control);
 }

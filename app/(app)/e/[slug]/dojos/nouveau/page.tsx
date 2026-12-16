@@ -46,10 +46,7 @@ export default async function NewDojoPage({
 
   return (
     <>
-      <Link
-        href={`/e/${slug}/dojos`}
-        className="text-sm font-semibold text-forest-light hover:underline"
-      >
+      <Link href={`/e/${slug}/dojos`} className="text-sm font-semibold text-link hover:underline">
         ← Dojos
       </Link>
       <PageHeader

@@ -21,7 +21,7 @@ export function EvaluationSheet({
       {generalComment ? (
         <Card>
           <h2 className="mb-1 font-display font-semibold">Commentaire général</h2>
-          <p className="whitespace-pre-line text-forest-deep">{generalComment}</p>
+          <p className="whitespace-pre-line text-ink">{generalComment}</p>
         </Card>
       ) : null}
       {blocks.map((block) => (
@@ -47,9 +47,7 @@ export function EvaluationSheet({
                               : fr.levels[score as 0 | 1 | 2 | 3 | 4]}
                           </p>
                           {comment ? (
-                            <p className="mt-1 text-sm whitespace-pre-line text-forest-light">
-                              {comment}
-                            </p>
+                            <p className="mt-1 text-sm whitespace-pre-line text-link">{comment}</p>
                           ) : null}
                         </div>
                         <ScoreBadge score={score} />

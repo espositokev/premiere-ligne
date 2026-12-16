@@ -16,14 +16,14 @@ export function TermsForm() {
         <Checkbox name="accept_terms" required className="mt-0.5" />
         <span>
           J&apos;accepte les{" "}
-          <Link href="/cgu" target="_blank" className="font-semibold text-forest-light underline">
+          <Link href="/cgu" target="_blank" className="font-semibold text-link underline">
             conditions d&apos;utilisation
           </Link>{" "}
           et la{" "}
           <Link
             href="/confidentialite"
             target="_blank"
-            className="font-semibold text-forest-light underline"
+            className="font-semibold text-link underline"
           >
             politique de confidentialité
           </Link>

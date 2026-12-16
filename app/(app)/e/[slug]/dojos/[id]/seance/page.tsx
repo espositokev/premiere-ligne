@@ -33,7 +33,7 @@ export default async function DojoSessionPage({
     <>
       <Link
         href={`/e/${slug}/dojos/${dojo.id}`}
-        className="text-sm font-semibold text-forest-light hover:underline"
+        className="text-sm font-semibold text-link hover:underline"
       >
         ← {dojo.title}
       </Link>

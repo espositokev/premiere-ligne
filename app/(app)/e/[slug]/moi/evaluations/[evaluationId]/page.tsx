@@ -45,7 +45,7 @@ export default async function MyEvaluationPage({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href={backHref} className="font-semibold text-forest-light hover:text-forest-deep">
+        <Link href={backHref} className="font-semibold text-link hover:text-ink">
           ← Ma progression
         </Link>
       </p>

@@ -15,8 +15,8 @@ type LogoProps = {
  * en Sora plutôt que dans le SVG, pour ne pas dépendre des polices de l'appareil.
  */
 export function Logo({ variant = "light", kind = "full", className }: LogoProps) {
-  const ink = variant === "light" ? "var(--pl-forest)" : "var(--pl-bone)";
-  const text = variant === "light" ? "text-forest-deep" : "text-bone";
+  const ink = variant === "light" ? "var(--pl-brand)" : "var(--pl-on-forest)";
+  const text = variant === "light" ? "text-ink" : "text-on-forest";
   const dark = variant === "dark";
 
   const mark = (

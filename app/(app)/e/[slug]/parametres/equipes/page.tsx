@@ -54,10 +54,10 @@ export default async function TeamsPage({ params }: PageProps<"/e/[slug]/paramet
                       {team.managerNames.length ? team.managerNames.join(", ") : "aucun manager"}
                     </span>
                   </span>
-                  <span className="text-sm font-semibold text-forest-light group-open:hidden">
+                  <span className="text-sm font-semibold text-link group-open:hidden">
                     Modifier
                   </span>
-                  <span className="hidden text-sm font-semibold text-forest-light group-open:inline">
+                  <span className="hidden text-sm font-semibold text-link group-open:inline">
                     Fermer
                   </span>
                 </summary>

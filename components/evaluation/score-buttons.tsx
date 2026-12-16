@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const selectedTone: Record<LevelTone, string> = {
   low: "border-level-low bg-level-low text-white",
-  mid: "border-level-mid bg-level-mid text-forest-deep",
+  mid: "border-level-mid bg-level-mid text-ink",
   good: "border-level-good bg-level-good text-white",
   expert: "border-level-expert bg-level-expert text-white",
   none: "",
@@ -45,10 +45,10 @@ export function ScoreButtons({
             title={fr.levels[score]}
             onClick={() => onChange(selected ? null : score)}
             className={cn(
-              "min-h-12 rounded-(--radius-control) border-2 font-display text-lg font-semibold tabular-nums transition-colors focus-visible:ring-3 focus-visible:ring-forest/25 focus-visible:outline-none",
+              "min-h-12 rounded-(--radius-control) border-2 font-display text-lg font-semibold tabular-nums transition-colors focus-visible:ring-3 focus-visible:ring-brand/25 focus-visible:outline-none",
               selected
                 ? selectedTone[levelTone(score)]
-                : "border-line bg-surface text-forest-deep hover:border-forest",
+                : "border-line bg-surface text-ink hover:border-brand",
             )}
           >
             {score}

@@ -265,7 +265,7 @@ function AddNode({
       ref={details}
       className="group rounded-(--radius-control) border border-dashed border-line"
     >
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-sm font-semibold text-forest-light [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-sm font-semibold text-link [&::-webkit-details-marker]:hidden">
         <Plus aria-hidden="true" className="size-4" />
         {NODE_LABELS[kind].add}
       </summary>
@@ -330,7 +330,7 @@ function CompetencyItem({
   return (
     <details className="group rounded-(--radius-card) border border-line bg-bone/50">
       <summary className="flex min-h-14 cursor-pointer list-none items-start gap-3 p-3 [&::-webkit-details-marker]:hidden">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-forest font-display text-xs font-semibold text-bone">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-forest font-display text-xs font-semibold text-on-forest">
           {index + 1}
         </span>
         <span className="min-w-0 flex-1">

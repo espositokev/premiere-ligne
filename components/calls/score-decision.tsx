@@ -56,7 +56,7 @@ export function ScoreDecision({
         <div className="flex items-start gap-2 text-sm">
           <ScoreBadge score={score.proposedScore} size="sm" className="shrink-0" />
           <p className="text-muted">
-            <span className="block font-semibold text-forest-deep">IA</span>
+            <span className="block font-semibold text-ink">IA</span>
             {score.justification ?? "Sans commentaire"}
           </p>
         </div>
@@ -69,7 +69,7 @@ export function ScoreDecision({
             </span>
           )}
           <p className="text-muted">
-            <span className="block font-semibold text-forest-deep">{repFirstName}</span>
+            <span className="block font-semibold text-ink">{repFirstName}</span>
             {score.repComment ??
               (score.repScore === null ? "Pas encore de regard" : "Sans commentaire")}
           </p>
@@ -127,7 +127,7 @@ export function ScoreDecision({
                 </span>
               )}
               <p className="text-muted">
-                <span className="block font-semibold text-forest-deep">Décision</span>
+                <span className="block font-semibold text-ink">Décision</span>
                 {score.decision === "acceptee"
                   ? "Retenue"
                   : score.decision === "ecartee"

@@ -38,7 +38,7 @@ export function FlowsOverview({ detail }: { detail: FieldAuditDetail }) {
                   >
                     <FlowIcon kind={flow.kind} />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="text-xs font-semibold text-forest-light">
+                      <span className="text-xs font-semibold text-link">
                         {flowKindLabel(flow.kind)}
                       </span>
                       <span className="font-semibold">{flow.name}</span>

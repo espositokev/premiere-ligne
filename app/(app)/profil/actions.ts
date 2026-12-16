@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 
 import { audit } from "@/lib/audit";
 import { requireUser } from "@/lib/auth/current-user";
 import { formError, formSuccess, UNEXPECTED_ERROR, type FormState } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
+import { THEME_COOKIE, THEMES, type Theme } from "@/lib/theme";
 import { fieldErrors, profileSchema } from "@/lib/validation/schemas";
 
 export async function updateProfile(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -31,4 +33,18 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
   });
   revalidatePath("/", "layout");
   return formSuccess("Profil enregistré");
+}
+
+/** Apparence de l'appli (clair, sombre, ou comme le téléphone), gardée un an sur cet appareil. */
+export async function setTheme(formData: FormData): Promise<void> {
+  await requireUser();
+  const value = String(formData.get("theme") ?? "");
+  if (!THEMES.includes(value as Theme)) return;
+  (await cookies()).set(THEME_COOKIE, value, {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+  revalidatePath("/", "layout");
 }

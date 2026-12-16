@@ -19,12 +19,12 @@ export function SettingsForm({
 }) {
   const [state, action] = useActionState(updateOrgSettings, initialFormState);
   const toggle = (name: keyof OrgSettings, label: string, hint: string, checked: boolean) => (
-    <label className="flex cursor-pointer items-start gap-3 rounded-(--radius-control) border border-line bg-surface p-4 has-checked:border-forest">
+    <label className="flex cursor-pointer items-start gap-3 rounded-(--radius-control) border border-line bg-surface p-4 has-checked:border-brand">
       <input
         type="checkbox"
         name={name}
         defaultChecked={checked}
-        className="mt-1 size-5 accent-(--color-forest)"
+        className="mt-1 size-5 accent-brand"
       />
       <span>
         <span className="block font-semibold">{label}</span>

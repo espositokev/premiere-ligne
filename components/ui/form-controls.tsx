@@ -51,7 +51,7 @@ export function Field({
 }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={htmlFor} className="text-sm font-semibold text-forest-deep">
+      <label htmlFor={htmlFor} className="text-sm font-semibold text-ink">
         {label}
       </label>
       {children}
@@ -66,8 +66,8 @@ export function Select({ className, children, ...props }: ComponentProps<"select
   return (
     <select
       className={cn(
-        "min-h-11 w-full rounded-(--radius-control) border border-line bg-surface px-3 text-base text-forest-deep",
-        "focus-visible:border-forest focus-visible:ring-3 focus-visible:ring-forest/15 focus-visible:outline-none",
+        "min-h-11 w-full rounded-(--radius-control) border border-line bg-surface px-3 text-base text-ink",
+        "focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15 focus-visible:outline-none",
         "disabled:opacity-60 aria-invalid:border-danger",
         className,
       )}
@@ -82,7 +82,7 @@ export function Checkbox({ className, ...props }: ComponentProps<"input">) {
   return (
     <input
       type="checkbox"
-      className={cn("size-5 shrink-0 rounded border-line accent-forest", className)}
+      className={cn("size-5 shrink-0 rounded border-line accent-brand", className)}
       {...props}
     />
   );
@@ -113,7 +113,7 @@ export function FormFeedback({
   return (
     <p
       role="alert"
-      className="rounded-(--radius-control) border border-danger/30 bg-danger/10 px-3 py-2.5 text-sm font-medium text-forest-deep"
+      className="rounded-(--radius-control) border border-danger/30 bg-danger/10 px-3 py-2.5 text-sm font-medium text-ink"
     >
       {state.message}
     </p>

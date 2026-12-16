@@ -19,7 +19,7 @@ function CardTitle({ className, ...props }: ComponentProps<"h3">) {
   return (
     <h3
       data-slot="card-title"
-      className={cn("font-display text-lg font-semibold text-forest-deep", className)}
+      className={cn("font-display text-lg font-semibold text-ink", className)}
       {...props}
     />
   );

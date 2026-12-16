@@ -86,7 +86,7 @@ export function SkillPicker({
                   <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-(--radius-control) px-2 font-medium hover:bg-bone">
                     {competency.name}
                     {count > 0 ? (
-                      <span className="rounded-full bg-forest px-2 text-xs font-semibold text-bone">
+                      <span className="rounded-full bg-forest px-2 text-xs font-semibold text-on-forest">
                         {count}
                       </span>
                     ) : null}
@@ -105,7 +105,7 @@ export function SkillPicker({
                           >
                             <input
                               type="checkbox"
-                              className="size-5 accent-(--color-forest)"
+                              className="size-5 accent-brand"
                               checked={checked}
                               disabled={disabled}
                               onChange={() => toggle(skill.id)}

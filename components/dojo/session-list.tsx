@@ -29,7 +29,7 @@ export function SessionList({
           <Card className="flex flex-col gap-2">
             <div>
               {showDojo && dojoHref ? (
-                <Link href={dojoHref(s)} className="font-semibold text-forest-deep hover:underline">
+                <Link href={dojoHref(s)} className="font-semibold text-ink hover:underline">
                   {s.dojoTitle}
                 </Link>
               ) : null}

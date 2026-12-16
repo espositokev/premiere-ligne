@@ -46,7 +46,7 @@ export function TodayList({ items, empty }: { items: TodayItem[]; empty: ReactNo
               <span
                 className={cn(
                   "inline-flex size-10 shrink-0 items-center justify-center rounded-full",
-                  item.urgent ? "bg-danger/10 text-danger" : "bg-forest/[0.06] text-forest",
+                  item.urgent ? "bg-danger/10 text-danger" : "bg-forest/[0.06] text-brand",
                 )}
               >
                 <Icon aria-hidden="true" className="size-5" />
@@ -60,7 +60,7 @@ export function TodayList({ items, empty }: { items: TodayItem[]; empty: ReactNo
               <span
                 className={cn(
                   "shrink-0 text-sm font-semibold tabular-nums",
-                  item.urgent ? "text-danger" : "text-forest-light",
+                  item.urgent ? "text-danger" : "text-link",
                 )}
               >
                 {item.aside}

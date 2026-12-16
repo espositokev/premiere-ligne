@@ -35,7 +35,7 @@ export function useCelebration() {
             width="16"
             height="38"
             rx="8"
-            fill="var(--color-forest)"
+            fill="var(--color-brand)"
             opacity="0.35"
           />
           <rect
@@ -45,7 +45,7 @@ export function useCelebration() {
             width="16"
             height="54"
             rx="8"
-            fill="var(--color-forest)"
+            fill="var(--color-brand)"
             opacity="0.6"
           />
           <rect
@@ -55,14 +55,14 @@ export function useCelebration() {
             width="16"
             height="72"
             rx="8"
-            fill="var(--color-forest)"
+            fill="var(--color-brand)"
           />
           <line
             x1="8"
             y1="104"
             x2="112"
             y2="104"
-            stroke="var(--color-forest)"
+            stroke="var(--color-brand)"
             strokeWidth="3"
             strokeLinecap="round"
             opacity="0.25"
@@ -74,11 +74,11 @@ export function useCelebration() {
             rx="10"
             ry="8"
             fill="var(--color-fluo)"
-            stroke="var(--color-forest)"
+            stroke="var(--color-brand)"
             strokeWidth="3"
           />
         </svg>
-        <p className="font-display text-xl font-bold text-forest-deep">{message}</p>
+        <p className="font-display text-xl font-bold text-ink">{message}</p>
       </div>
     </div>
   ) : null;

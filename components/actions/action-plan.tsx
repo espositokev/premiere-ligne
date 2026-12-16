@@ -53,7 +53,7 @@ export function ActionPlan({
         className="group rounded-(--radius-card) border border-line bg-surface"
         open={actions.length === 0}
       >
-        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-semibold text-forest-deep [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
           <Plus aria-hidden="true" className="size-5" /> Ajouter une action
         </summary>
         <div className="border-t border-line p-4">

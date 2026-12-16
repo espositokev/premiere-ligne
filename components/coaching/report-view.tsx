@@ -37,9 +37,7 @@ export function ReportView({
                       : "Pas de note"}
                   </p>
                   {o?.comment ? (
-                    <p className="mt-1 text-sm whitespace-pre-line text-forest-light">
-                      {o.comment}
-                    </p>
+                    <p className="mt-1 text-sm whitespace-pre-line text-link">{o.comment}</p>
                   ) : null}
                 </div>
                 <ScoreBadge score={o?.score ?? null} />

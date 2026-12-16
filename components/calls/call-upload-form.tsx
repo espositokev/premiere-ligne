@@ -148,7 +148,7 @@ export function CallUploadForm({
             name="consent"
             required
             disabled={busy}
-            className="mt-0.5 size-5 accent-forest"
+            className="mt-0.5 size-5 accent-brand"
           />
           <span>
             <span className="font-semibold">Le client a été informé de l&apos;enregistrement.</span>{" "}

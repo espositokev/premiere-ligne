@@ -89,7 +89,7 @@ export function ActionCard({
 
   if (editing) {
     return (
-      <div className="rounded-(--radius-card) border border-forest bg-surface p-4">
+      <div className="rounded-(--radius-card) border border-brand bg-surface p-4">
         <ActionForm
           slug={slug}
           organizationId={organizationId}
@@ -112,14 +112,11 @@ export function ActionCard({
         <div className="min-w-0 flex-1">
           {showSubject ? (
             memberHref ? (
-              <Link
-                href={memberHref}
-                className="text-sm font-semibold text-forest-light hover:underline"
-              >
+              <Link href={memberHref} className="text-sm font-semibold text-link hover:underline">
                 {action.subjectName}
               </Link>
             ) : (
-              <p className="text-sm font-semibold text-forest-light">{action.subjectName}</p>
+              <p className="text-sm font-semibold text-link">{action.subjectName}</p>
             )
           ) : null}
           <h3 className={cn("font-semibold", closed && "text-muted line-through decoration-1")}>
@@ -145,7 +142,7 @@ export function ActionCard({
             {action.source === "coaching" && action.coachingId ? (
               <Link
                 href={`/e/${slug}/coachings/${action.coachingId}`}
-                className="text-forest-light hover:underline"
+                className="text-link hover:underline"
               >
                 Issue d&apos;un coaching
               </Link>

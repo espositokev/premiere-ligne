@@ -10,7 +10,7 @@ export function Toaster() {
       toastOptions={{
         classNames: {
           toast:
-            "!rounded-(--radius-card) !border-line !bg-surface !text-forest-deep !font-sans !shadow-(--shadow-card)",
+            "!rounded-(--radius-card) !border-line !bg-surface !text-ink !font-sans !shadow-(--shadow-card)",
           description: "!text-muted",
         },
       }}

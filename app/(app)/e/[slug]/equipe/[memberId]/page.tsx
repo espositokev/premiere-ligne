@@ -123,10 +123,7 @@ export default async function MemberPage({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link
-          href={`/e/${slug}/equipe`}
-          className="font-semibold text-forest-light hover:text-forest-deep"
-        >
+        <Link href={`/e/${slug}/equipe`} className="font-semibold text-link hover:text-ink">
           ← {admin ? "Commerciaux" : "Mon équipe"}
         </Link>
       </p>

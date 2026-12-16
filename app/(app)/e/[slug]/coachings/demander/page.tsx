@@ -30,10 +30,7 @@ export default async function RequestCoachingPage({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link
-          href={`/e/${slug}/coachings`}
-          className="font-semibold text-forest-light hover:text-forest-deep"
-        >
+        <Link href={`/e/${slug}/coachings`} className="font-semibold text-link hover:text-ink">
           ← Mes coachings
         </Link>
       </p>

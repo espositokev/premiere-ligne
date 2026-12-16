@@ -81,11 +81,11 @@ export function NewDojoForm({
               className={cn(
                 "flex flex-col items-start gap-2 rounded-(--radius-card) border p-4 text-left transition-colors",
                 kind === option.value
-                  ? "border-forest bg-forest/5 ring-2 ring-forest"
+                  ? "border-brand bg-brand/5 ring-2 ring-brand"
                   : "border-line bg-surface",
               )}
             >
-              <option.icon aria-hidden="true" className="size-5 text-forest-light" />
+              <option.icon aria-hidden="true" className="size-5 text-link" />
               <span className="font-semibold">{option.title}</span>
               <span className="text-sm text-muted">{option.text}</span>
             </button>
@@ -148,11 +148,11 @@ export function NewDojoForm({
               className={cn(
                 "flex flex-col items-start gap-2 rounded-(--radius-card) border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                 mode === option.value
-                  ? "border-forest bg-forest/5 ring-2 ring-forest"
+                  ? "border-brand bg-brand/5 ring-2 ring-brand"
                   : "border-line bg-surface",
               )}
             >
-              <option.icon aria-hidden="true" className="size-5 text-forest-light" />
+              <option.icon aria-hidden="true" className="size-5 text-link" />
               <span className="font-semibold">{option.title}</span>
               <span className="text-sm text-muted">{option.text}</span>
             </button>

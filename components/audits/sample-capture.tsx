@@ -140,16 +140,16 @@ export function SampleCapture({
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-bone">
-      <header className="bg-forest px-4 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-4 text-bone">
+      <header className="bg-forest px-4 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-4 text-on-forest">
         <div className="mx-auto flex max-w-2xl items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <p className="truncate text-sm text-bone/75">{subtitle}</p>
+            <p className="truncate text-sm text-on-forest/75">{subtitle}</p>
             <h1 className="truncate font-display text-xl font-bold">{title}</h1>
           </div>
           <Link
             href={closeHref}
             aria-label="Quitter les relevés"
-            className="-mr-1 flex size-11 shrink-0 items-center justify-center rounded-full text-bone/80 hover:bg-white/10"
+            className="-mr-1 flex size-11 shrink-0 items-center justify-center rounded-full text-on-forest/80 hover:bg-white/10"
           >
             <X aria-hidden="true" className="size-6" />
           </Link>
@@ -161,7 +161,7 @@ export function SampleCapture({
           <div
             className={cn(
               "flex flex-col gap-4 rounded-(--radius-card) bg-surface p-4",
-              due && lastAt ? "border-2 border-forest ring-4 ring-fluo" : "border-2 border-forest",
+              due && lastAt ? "border-2 border-brand ring-4 ring-fluo" : "border-2 border-brand",
             )}
           >
             <div className="flex items-baseline justify-between gap-3">
@@ -176,7 +176,7 @@ export function SampleCapture({
                   key={a.key}
                   type="button"
                   onClick={() => record(a.key)}
-                  className="min-h-14 rounded-(--radius-control) border border-line bg-bone px-3 text-[15px] font-semibold text-forest-deep transition-transform duration-100 active:scale-[0.97] active:bg-forest active:text-bone"
+                  className="min-h-14 rounded-(--radius-control) border border-line bg-bone px-3 text-[15px] font-semibold text-ink transition-transform duration-100 active:scale-[0.97] active:bg-forest active:text-on-forest"
                 >
                   {a.label}
                 </button>
@@ -191,7 +191,7 @@ export function SampleCapture({
                 maxLength={300}
                 autoComplete="off"
                 placeholder="Ex. recopie le salon dans le CRM"
-                className="min-h-12 rounded-(--radius-control) border border-line bg-bone px-4 text-base text-forest-deep outline-none focus:border-forest"
+                className="min-h-12 rounded-(--radius-control) border border-line bg-bone px-4 text-base text-ink outline-none focus:border-brand"
               />
             </label>
           </div>
@@ -199,11 +199,11 @@ export function SampleCapture({
           <p role="status" className="text-center text-sm text-muted">
             {lastAt ? (
               due ? (
-                <strong className="text-forest-deep">C&apos;est l&apos;heure du relevé</strong>
+                <strong className="text-ink">C&apos;est l&apos;heure du relevé</strong>
               ) : (
                 <>
                   Prochain relevé dans{" "}
-                  <strong className="text-forest-deep tabular-nums">
+                  <strong className="text-ink tabular-nums">
                     {mm}:{ss}
                   </strong>
                 </>
@@ -227,8 +227,8 @@ export function SampleCapture({
                 className={cn(
                   "min-h-10 rounded-full border px-3.5 text-sm font-semibold",
                   interval === m
-                    ? "border-forest bg-forest text-bone"
-                    : "border-line bg-surface text-forest-deep",
+                    ? "border-brand bg-forest text-on-forest"
+                    : "border-line bg-surface text-ink",
                 )}
               >
                 {m} min

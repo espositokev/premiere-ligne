@@ -25,7 +25,7 @@ export function MemberList({
               aria-hidden="true"
               className={cn(
                 "flex size-10 shrink-0 items-center justify-center rounded-full font-display text-sm font-semibold",
-                member.active ? "bg-forest text-bone" : "bg-line text-muted",
+                member.active ? "bg-forest text-on-forest" : "bg-line text-muted",
               )}
             >
               {member.firstName[0]}

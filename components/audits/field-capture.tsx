@@ -241,10 +241,10 @@ export function FieldCapture({
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-bone">
-      <header className="bg-forest px-4 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-4 text-bone">
+      <header className="bg-forest px-4 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-4 text-on-forest">
         <div className="mx-auto flex max-w-2xl items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <p className="flex items-center gap-2 text-sm text-bone/75">
+            <p className="flex items-center gap-2 text-sm text-on-forest/75">
               <span className="truncate">{subtitle}</span>
               {elapsed !== null ? (
                 <span className="flex shrink-0 items-center gap-1.5 font-semibold text-fluo">
@@ -259,7 +259,7 @@ export function FieldCapture({
             href={closeHref}
             onClick={() => void flushNote()}
             aria-label="Quitter le mode terrain"
-            className="-mr-1 flex size-11 shrink-0 items-center justify-center rounded-full text-bone/80 hover:bg-white/10"
+            className="-mr-1 flex size-11 shrink-0 items-center justify-center rounded-full text-on-forest/80 hover:bg-white/10"
           >
             <X aria-hidden="true" className="size-6" />
           </Link>
@@ -269,10 +269,10 @@ export function FieldCapture({
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5">
         <ol className="mx-auto flex max-w-2xl flex-col">
           {list.length === 0 ? (
-            <li className="rounded-(--radius-card) border border-dashed border-forest/40 bg-surface p-5 text-sm text-muted">
-              Touchez <strong className="text-forest-deep">Première étape</strong> quand le
-              processus commence. Ensuite, une étape = un geste : notez trois mots, une étiquette,
-              une photo ou une note vocale, puis passez à la suivante.
+            <li className="rounded-(--radius-card) border border-dashed border-brand/40 bg-surface p-5 text-sm text-muted">
+              Touchez <strong className="text-ink">Première étape</strong> quand le processus
+              commence. Ensuite, une étape = un geste : notez trois mots, une étiquette, une photo
+              ou une note vocale, puis passez à la suivante.
             </li>
           ) : null}
           {list.map((step, index) => {
@@ -284,7 +284,7 @@ export function FieldCapture({
                   <span
                     className={cn(
                       "text-xs tabular-nums",
-                      isCurrent ? "font-semibold text-forest-deep" : "text-muted",
+                      isCurrent ? "font-semibold text-ink" : "text-muted",
                     )}
                   >
                     {step.capturedAt ? format(new Date(step.capturedAt), "HH:mm") : "—"}
@@ -296,7 +296,7 @@ export function FieldCapture({
                 <div
                   className={cn(
                     "mb-3 flex min-w-0 flex-1 flex-col gap-1.5 rounded-(--radius-card) bg-surface px-4 py-3",
-                    isCurrent ? "border-2 border-forest" : "border border-line",
+                    isCurrent ? "border-2 border-brand" : "border border-line",
                   )}
                 >
                   <div className="flex items-baseline justify-between gap-2">
@@ -315,7 +315,7 @@ export function FieldCapture({
                       {step.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="flex items-center gap-1.5 rounded-full bg-bone px-2.5 py-0.5 text-xs font-semibold text-forest-deep"
+                          className="flex items-center gap-1.5 rounded-full bg-bone px-2.5 py-0.5 text-xs font-semibold text-ink"
                         >
                           <span
                             aria-hidden="true"
@@ -370,7 +370,7 @@ export function FieldCapture({
                 enterKeyHint="done"
                 autoComplete="off"
                 placeholder="Ce qui se passe, en trois mots"
-                className="min-h-12 w-full rounded-(--radius-control) border border-line bg-bone px-4 text-base outline-none focus:border-forest"
+                className="min-h-12 w-full rounded-(--radius-control) border border-line bg-bone px-4 text-base outline-none focus:border-brand"
               />
               <div
                 className="flex flex-wrap gap-2"
@@ -389,8 +389,8 @@ export function FieldCapture({
                       className={cn(
                         "flex min-h-10 items-center gap-1 rounded-full border px-3 text-sm font-semibold transition-[background-color,transform] duration-100 active:scale-95 disabled:opacity-50",
                         on
-                          ? "border-forest bg-forest text-bone"
-                          : "border-line bg-bone text-forest-deep",
+                          ? "border-brand bg-forest text-on-forest"
+                          : "border-line bg-bone text-ink",
                       )}
                     >
                       {on ? <Check aria-hidden="true" className="size-3.5" /> : null}
@@ -402,7 +402,7 @@ export function FieldCapture({
             </>
           ) : null}
           {busy ? (
-            <p role="status" className="text-sm font-semibold text-forest-light">
+            <p role="status" className="text-sm font-semibold text-link">
               {busy}
             </p>
           ) : null}
@@ -414,7 +414,7 @@ export function FieldCapture({
                   aria-label="Prendre une photo pour l'étape en cours"
                   disabled={!currentSaved || busy !== null || recording !== null}
                   onClick={() => camera.current?.click()}
-                  className="flex size-13 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-forest-deep active:scale-95 disabled:opacity-50"
+                  className="flex size-13 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink active:scale-95 disabled:opacity-50"
                 >
                   <Camera aria-hidden="true" className="size-5.5" />
                 </button>
@@ -428,7 +428,7 @@ export function FieldCapture({
                     "flex h-13 shrink-0 items-center justify-center gap-1.5 rounded-full border active:scale-95 disabled:opacity-50",
                     recording
                       ? "border-danger bg-danger px-4 text-white"
-                      : "w-13 border-line bg-surface text-forest-deep",
+                      : "w-13 border-line bg-surface text-ink",
                   )}
                 >
                   {recording ? (

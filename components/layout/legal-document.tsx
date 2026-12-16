@@ -30,7 +30,7 @@ export function LegalDocument({
 }) {
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <Link href="/" className="text-sm font-semibold text-forest-light hover:underline">
+      <Link href="/" className="text-sm font-semibold text-link hover:underline">
         ← {fr.legal.backHome}
       </Link>
       <h1 className="mt-4 text-3xl font-semibold">{title}</h1>
@@ -47,7 +47,7 @@ export function LegalDocument({
         <section key={section.title} className="mt-10">
           <h2 className="text-xl font-semibold">{section.title}</h2>
           {section.paragraphs.map((paragraph, index) => (
-            <p key={index} className="mt-3 leading-relaxed text-forest-deep/90">
+            <p key={index} className="mt-3 leading-relaxed text-ink/90">
               {highlightPlaceholders(paragraph)}
             </p>
           ))}

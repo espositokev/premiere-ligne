@@ -47,8 +47,8 @@ export function TabsNav({
                 className={cn(
                   "-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold transition-colors duration-100",
                   active
-                    ? "border-forest text-forest-deep"
-                    : "border-transparent text-muted hover:text-forest-deep active:text-forest-deep",
+                    ? "border-brand text-ink"
+                    : "border-transparent text-muted hover:text-ink active:text-ink",
                 )}
               >
                 {tab.label}

@@ -43,7 +43,7 @@ export default async function SpacesPage() {
             <li key={space.membershipId}>
               <Link
                 href={space.role === "sales_rep" ? `/e/${space.slug}/moi` : `/e/${space.slug}`}
-                className="flex min-h-16 items-center justify-between gap-4 rounded-(--radius-card) border border-line bg-surface px-5 py-4 shadow-(--shadow-card) hover:border-forest"
+                className="flex min-h-16 items-center justify-between gap-4 rounded-(--radius-card) border border-line bg-surface px-5 py-4 shadow-(--shadow-card) hover:border-brand"
               >
                 <span className="font-display font-semibold">{space.name}</span>
                 <span className="flex items-center gap-3">

@@ -97,7 +97,7 @@ export function AppShell({
       {/* Barre latérale flottante (ordinateur) : une pilule d'icônes qui s'ouvre au survol. */}
       <aside
         aria-label="Barre latérale"
-        className="group/rail fixed top-4 bottom-4 left-4 z-30 hidden w-16 flex-col overflow-hidden rounded-[2rem] bg-forest py-3 text-bone shadow-[0_12px_40px_rgb(7_40_32/0.22)] transition-[width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:w-64 has-[:focus-visible]:w-64 motion-reduce:transition-none lg:flex"
+        className="group/rail fixed top-4 bottom-4 left-4 z-30 hidden w-16 flex-col overflow-hidden rounded-[2rem] bg-forest py-3 text-on-forest shadow-[0_12px_40px_rgb(7_40_32/0.22)] transition-[width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:w-64 has-[:focus-visible]:w-64 motion-reduce:transition-none lg:flex"
       >
         <div className="px-3">
           <Link
@@ -118,7 +118,7 @@ export function AppShell({
             <Search aria-hidden="true" className="size-5 shrink-0" />
             <span className={cn(railLabelClass, "flex flex-1 items-center justify-between gap-2")}>
               Rechercher
-              <kbd className="rounded-md border border-bone/25 px-1.5 text-[11px] text-bone/70">
+              <kbd className="rounded-md border border-on-forest/25 px-1.5 text-[11px] text-on-forest/70">
                 Ctrl K
               </kbd>
             </span>
@@ -142,11 +142,11 @@ export function AppShell({
             })}
           </ul>
         </nav>
-        <div className="mt-2 flex flex-col gap-0.5 border-t border-bone/15 px-2 pt-2">
+        <div className="mt-2 flex flex-col gap-0.5 border-t border-on-forest/15 px-2 pt-2">
           <p className="flex h-11 items-center gap-3 px-1.5">
             <span
               aria-hidden="true"
-              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-bone/15 font-display text-xs font-semibold"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-on-forest/15 font-display text-xs font-semibold"
             >
               {initials(userName)}
             </span>
@@ -183,7 +183,7 @@ export function AppShell({
           </div>
           <details className="relative">
             <summary
-              className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-forest font-display text-sm font-semibold text-bone [&::-webkit-details-marker]:hidden"
+              className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-forest font-display text-sm font-semibold text-on-forest [&::-webkit-details-marker]:hidden"
               aria-label="Menu du compte"
             >
               {initials(userName)}
@@ -250,7 +250,7 @@ function FloatingTabBar({
       aria-label="Navigation principale"
       className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-20 mx-auto max-w-md lg:hidden"
     >
-      <div className="relative rounded-full border border-white/60 bg-surface/75 p-1.5 shadow-[0_8px_32px_rgb(7_40_32/0.16),0_1px_2px_rgb(7_40_32/0.08)] backdrop-blur-xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none">
+      <div className="relative rounded-full border border-line/60 bg-surface/75 p-1.5 shadow-[0_8px_32px_rgb(7_40_32/0.16),0_1px_2px_rgb(7_40_32/0.08)] backdrop-blur-xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none">
         {activeIndex >= 0 ? (
           <span
             aria-hidden="true"
@@ -275,7 +275,7 @@ function FloatingTabBar({
                   }}
                   className={cn(
                     "flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-[color,transform] duration-150 ease-out active:scale-90 motion-reduce:active:scale-100",
-                    active ? "text-forest-deep" : "text-muted",
+                    active ? "text-ink" : "text-muted",
                   )}
                 >
                   <Icon aria-hidden="true" className="size-5" strokeWidth={active ? 2.4 : 2} />
@@ -312,7 +312,9 @@ const railLabelClass =
 function railItemClass(active: boolean) {
   return cn(
     "flex min-h-11 w-full shrink-0 items-center gap-3 overflow-hidden rounded-full px-3 text-left font-medium transition-colors duration-150",
-    active ? "bg-fluo text-forest-deep" : "text-bone/80 hover:bg-bone/10 hover:text-bone",
+    active
+      ? "bg-fluo text-forest-deep"
+      : "text-on-forest/80 hover:bg-on-forest/10 hover:text-on-forest",
   );
 }
 
@@ -352,14 +354,16 @@ function UserMenu({
 }) {
   const itemClass = cn(
     "flex min-h-11 w-full items-center gap-3 rounded-(--radius-control) px-3 text-left text-sm font-medium",
-    dark ? "text-bone/85 hover:bg-bone/10 hover:text-bone" : "text-forest-deep hover:bg-bone",
+    dark
+      ? "text-on-forest/85 hover:bg-on-forest/10 hover:text-on-forest"
+      : "text-ink hover:bg-bone",
   );
   return (
     <div className="flex flex-col gap-1">
       <p
         className={cn(
           "truncate px-3 py-2 text-sm font-semibold",
-          dark ? "text-bone" : "text-forest-deep",
+          dark ? "text-on-forest" : "text-ink",
         )}
       >
         {userName}

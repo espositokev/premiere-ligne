@@ -33,8 +33,8 @@ export function CallAnalysisList({
       {analyses.map((a) => (
         <li key={a.id}>
           <Link href={hrefFor(a)} className="flex items-center gap-3 p-4 hover:bg-bone/60">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-forest/8">
-              <Mic aria-hidden="true" className="size-4 text-forest-light" />
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand/8">
+              <Mic aria-hidden="true" className="size-4 text-link" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{a.title ?? "Appel"}</span>

@@ -135,7 +135,7 @@ export function ObservationFlow({
             <details
               key={step.id}
               open={index === firstOpen}
-              className={`group rounded-(--radius-card) bg-surface ${index === firstOpen ? "border-2 border-forest" : "border border-line"}`}
+              className={`group rounded-(--radius-card) bg-surface ${index === firstOpen ? "border-2 border-brand" : "border border-line"}`}
             >
               <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
                 {step.validated_at ? (
@@ -144,7 +144,7 @@ export function ObservationFlow({
                     <span className="sr-only">Validée</span>
                   </span>
                 ) : (
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-forest text-xs font-bold">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-brand text-xs font-bold">
                     {index + 1}
                   </span>
                 )}
@@ -185,7 +185,7 @@ export function ObservationFlow({
                   </div>
                 ) : null}
                 {step.prefilled_at && !step.validated_at ? (
-                  <p className="flex items-start gap-2 rounded-(--radius-control) bg-fluo/30 px-3 py-2 text-sm font-medium text-forest-deep">
+                  <p className="flex items-start gap-2 rounded-(--radius-control) bg-fluo/30 px-3 py-2 text-sm font-medium text-ink">
                     <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                     Pré-rempli d&apos;après vos notes. Vérifiez et corrigez avant de valider.
                   </p>

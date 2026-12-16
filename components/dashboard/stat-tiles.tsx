@@ -21,7 +21,7 @@ export function StatTiles({ tiles, className }: { tiles: StatTile[]; className?:
             className={cn(
               "h-full transition-[border-color,transform] duration-100 ease-out",
               tile.href &&
-                "group-hover:border-forest group-active:scale-[0.98] motion-reduce:group-active:scale-100",
+                "group-hover:border-brand group-active:scale-[0.98] motion-reduce:group-active:scale-100",
             )}
           >
             <p

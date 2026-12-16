@@ -436,7 +436,7 @@ export function DojoEditor({
           {checklist.map((item) => (
             <li
               key={item.label}
-              className={cn("flex items-center gap-2", item.ok ? "text-forest-deep" : "text-muted")}
+              className={cn("flex items-center gap-2", item.ok ? "text-ink" : "text-muted")}
             >
               {item.ok ? (
                 <CircleCheck aria-hidden="true" className="size-4 text-success" />

@@ -194,7 +194,7 @@ export function ScorePicker({
       className="flex flex-col gap-1.5"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <span id={groupId} className="text-sm font-semibold text-forest-deep">
+        <span id={groupId} className="text-sm font-semibold text-ink">
           {label}
         </span>
         <SaveIndicator state={state} message={message} id={statusId} />
@@ -231,8 +231,8 @@ export function ScoreButtons({
           className={cn(
             "min-h-11 rounded-(--radius-control) border text-base font-semibold tabular-nums transition-colors duration-100 active:scale-[0.97] motion-reduce:active:scale-100",
             value === n
-              ? "border-forest bg-forest text-bone"
-              : "border-line bg-surface text-forest-deep hover:border-forest",
+              ? "border-brand bg-forest text-on-forest"
+              : "border-line bg-surface text-ink hover:border-brand",
           )}
         >
           {n}

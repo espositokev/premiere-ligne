@@ -97,7 +97,7 @@ export default async function FieldAuditsPage({ searchParams }: PageProps<"/admi
         <p className="mt-4 text-sm">
           <Link
             href={showArchived ? "/admin/audits" : "/admin/audits?archives=1"}
-            className="font-semibold text-forest-light hover:underline"
+            className="font-semibold text-link hover:underline"
           >
             {showArchived ? "Retour aux audits" : `Voir les audits archivés (${archivedCount})`}
           </Link>

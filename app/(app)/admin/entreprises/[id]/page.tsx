@@ -62,10 +62,7 @@ export default async function OrganizationDetailPage({
 
   return (
     <>
-      <Link
-        href="/admin/entreprises"
-        className="text-sm font-semibold text-forest-light hover:underline"
-      >
+      <Link href="/admin/entreprises" className="text-sm font-semibold text-link hover:underline">
         ← Entreprises
       </Link>
       <PageHeader

@@ -30,7 +30,7 @@ export default async function EditCoachingPage({
       <p className="mb-2 text-sm">
         <Link
           href={`/e/${slug}/coachings/${id}`}
-          className="font-semibold text-forest-light hover:text-forest-deep"
+          className="font-semibold text-link hover:text-ink"
         >
           ← Retour au coaching
         </Link>

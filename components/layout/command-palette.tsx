@@ -72,7 +72,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
     <dialog
       ref={dialog}
       aria-label="Rechercher une page ou une personne"
-      className="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-line bg-surface p-0 text-forest-deep shadow-[0_24px_64px_rgb(7_40_32/0.28)] backdrop:bg-forest-deep/35"
+      className="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-[0_24px_64px_rgb(7_40_32/0.28)] backdrop:bg-forest-deep/35"
       onClick={(event) => {
         if (event.target === dialog.current) dialog.current?.close();
       }}

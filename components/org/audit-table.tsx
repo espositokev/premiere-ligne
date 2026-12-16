@@ -48,8 +48,8 @@ export function AuditTable({
                 aria-current={prefix === f.value ? "page" : undefined}
                 className={`inline-flex min-h-9 items-center rounded-full px-3 text-sm font-semibold ${
                   prefix === f.value
-                    ? "bg-forest text-bone"
-                    : "bg-surface text-forest-deep ring-1 ring-line"
+                    ? "bg-forest text-on-forest"
+                    : "bg-surface text-ink ring-1 ring-line"
                 }`}
               >
                 {f.label}

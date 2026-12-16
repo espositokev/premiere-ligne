@@ -33,7 +33,7 @@ export default async function NewCallAnalysisPage({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href={back} className="font-semibold text-forest-light hover:text-forest-deep">
+        <Link href={back} className="font-semibold text-link hover:text-ink">
           ← {member.firstName} {member.lastName}
         </Link>
       </p>

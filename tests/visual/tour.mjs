@@ -408,6 +408,9 @@ for (const persona of personas) {
     }),
   };
   for (const [device, context] of Object.entries(contexts)) {
+    if (process.env.TOUR_THEME) {
+      await context.addCookies([{ name: "pl-theme", value: process.env.TOUR_THEME, url: BASE }]);
+    }
     const page = await context.newPage();
     await page.goto(`${BASE}/connexion`);
     await page.getByLabel("Adresse email professionnelle").fill(persona.email);

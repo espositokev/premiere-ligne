@@ -74,7 +74,7 @@ export default async function CallAnalysisPage({ params }: PageProps<"/e/[slug]/
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href={back} className="font-semibold text-forest-light hover:text-forest-deep">
+        <Link href={back} className="font-semibold text-link hover:text-ink">
           ← {coach ? analysis.repName : "Ma progression"}
         </Link>
       </p>
@@ -95,7 +95,7 @@ export default async function CallAnalysisPage({ params }: PageProps<"/e/[slug]/
           <AnalysisRefresher />
           <Loader2
             aria-hidden="true"
-            className="mt-0.5 size-6 shrink-0 animate-spin text-forest-light motion-reduce:animate-none"
+            className="mt-0.5 size-6 shrink-0 animate-spin text-link motion-reduce:animate-none"
           />
           <div>
             <p className="font-semibold">Analyse en cours</p>
@@ -252,10 +252,7 @@ export default async function CallAnalysisPage({ params }: PageProps<"/e/[slug]/
               {analysis.status === "validee" && analysis.actionId ? (
                 <p className="mt-4 border-t border-line pt-4 text-sm">
                   Axe prioritaire ajouté au plan de progrès.{" "}
-                  <Link
-                    href={myPlan}
-                    className="font-semibold text-forest-light hover:text-forest-deep"
-                  >
+                  <Link href={myPlan} className="font-semibold text-link hover:text-ink">
                     Voir le plan
                   </Link>
                 </p>

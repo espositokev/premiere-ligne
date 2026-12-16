@@ -61,7 +61,7 @@ export default async function SettingsPage({ params }: PageProps<"/e/[slug]/para
           <li key={entry.href}>
             <Link
               href={entry.href}
-              className="flex min-h-18 items-center gap-4 rounded-(--radius-card) border border-line bg-surface p-4 shadow-(--shadow-card) hover:border-forest"
+              className="flex min-h-18 items-center gap-4 rounded-(--radius-card) border border-line bg-surface p-4 shadow-(--shadow-card) hover:border-brand"
             >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-(--radius-control) bg-fluo text-forest-deep">
                 <entry.icon aria-hidden="true" className="size-5" />

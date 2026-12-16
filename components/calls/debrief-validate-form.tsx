@@ -26,20 +26,20 @@ export function DebriefValidateForm({
       <input type="hidden" name="analysis_id" value={analysisId} />
       {axes.length ? (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-semibold text-forest-deep">
+          <legend className="mb-2 text-sm font-semibold text-ink">
             Axe prioritaire décidé ensemble
           </legend>
           {axes.map((axis, index) => (
             <label
               key={`${axis.title}-${index}`}
-              className="flex min-h-11 cursor-pointer items-start gap-3 rounded-(--radius-control) border border-line px-3 py-2.5 has-checked:border-forest has-checked:bg-forest/5"
+              className="flex min-h-11 cursor-pointer items-start gap-3 rounded-(--radius-control) border border-line px-3 py-2.5 has-checked:border-brand has-checked:bg-brand/5"
             >
               <input
                 type="radio"
                 name="priority"
                 value={index}
                 defaultChecked={index === 0}
-                className="mt-1 accent-forest"
+                className="mt-1 accent-brand"
               />
               <span>
                 <span className="block text-xs text-muted">{axis.skillName}</span>
@@ -47,8 +47,8 @@ export function DebriefValidateForm({
               </span>
             </label>
           ))}
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-(--radius-control) border border-line px-3 py-2.5 has-checked:border-forest has-checked:bg-forest/5">
-            <input type="radio" name="priority" value="" className="accent-forest" />
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-(--radius-control) border border-line px-3 py-2.5 has-checked:border-brand has-checked:bg-brand/5">
+            <input type="radio" name="priority" value="" className="accent-brand" />
             <span className="text-muted">Pas d&apos;action cette fois</span>
           </label>
         </fieldset>

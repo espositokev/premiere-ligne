@@ -107,14 +107,14 @@ export function CoachingForm({
           ).map(([value, label]) => (
             <label
               key={value}
-              className="flex min-h-12 cursor-pointer items-center gap-2 rounded-(--radius-control) border-2 border-line bg-surface px-3 font-medium has-checked:border-forest has-checked:bg-fluo/30"
+              className="flex min-h-12 cursor-pointer items-center gap-2 rounded-(--radius-control) border-2 border-line bg-surface px-3 font-medium has-checked:border-brand has-checked:bg-fluo/30"
             >
               <input
                 type="radio"
                 name="mode"
                 value={value}
                 defaultChecked={(defaults.mode ?? "terrain") === value}
-                className="size-4 accent-(--color-forest)"
+                className="size-4 accent-brand"
               />
               {label}
             </label>

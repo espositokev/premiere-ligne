@@ -28,10 +28,7 @@ export default async function TemplatePage({ params }: PageProps<"/admin/modeles
 
   return (
     <>
-      <Link
-        href="/admin/modeles"
-        className="text-sm font-semibold text-forest-light hover:underline"
-      >
+      <Link href="/admin/modeles" className="text-sm font-semibold text-link hover:underline">
         ← Modèles
       </Link>
       <PageHeader

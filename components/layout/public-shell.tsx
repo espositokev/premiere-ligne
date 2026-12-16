@@ -17,7 +17,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2 sm:gap-4">
             <Link
               href="/connexion"
-              className="px-2 py-2 text-sm font-medium text-forest-deep transition-colors hover:text-forest-light"
+              className="px-2 py-2 text-sm font-medium text-ink transition-colors hover:text-link"
             >
               {fr.home.login}
             </Link>
@@ -36,13 +36,13 @@ export function PublicShell({ children }: { children: ReactNode }) {
             © {new Date().getFullYear()} {fr.brand.name} · {fr.brand.tagline}
           </p>
           <nav aria-label="Liens légaux" className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/mentions-legales" className="hover:text-forest-deep hover:underline">
+            <Link href="/mentions-legales" className="hover:text-ink hover:underline">
               {fr.legal.notice}
             </Link>
-            <Link href="/confidentialite" className="hover:text-forest-deep hover:underline">
+            <Link href="/confidentialite" className="hover:text-ink hover:underline">
               {fr.legal.privacy}
             </Link>
-            <Link href="/cgu" className="hover:text-forest-deep hover:underline">
+            <Link href="/cgu" className="hover:text-ink hover:underline">
               {fr.legal.terms}
             </Link>
           </nav>

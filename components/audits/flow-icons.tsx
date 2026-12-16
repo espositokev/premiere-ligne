@@ -11,8 +11,8 @@ export function FlowIcon({ kind, className }: { kind: string; className?: string
       className={cn(
         "flex size-10 shrink-0 items-center justify-center rounded-(--radius-control)",
         kind === "parcours" && "bg-level-expert/12 text-level-expert",
-        kind === "direct" && "bg-forest/8 text-forest",
-        kind === "journee" && "bg-warning/15 text-forest-deep",
+        kind === "direct" && "bg-brand/8 text-brand",
+        kind === "journee" && "bg-warning/15 text-ink",
         className,
       )}
     >

@@ -3,9 +3,9 @@
 import { Bar, BarChart, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 const COLORS = [
-  "var(--color-forest)",
+  "var(--color-brand)",
   "var(--color-fluo)",
-  "var(--color-forest-light)",
+  "var(--color-link)",
   "var(--color-level-expert)",
   "var(--color-level-mid)",
   "var(--color-muted)",
@@ -40,9 +40,7 @@ export function CoachingsChart({
           <Tooltip cursor={{ fill: "var(--color-bone)" }} />
           <Legend
             wrapperStyle={{ fontSize: 12 }}
-            formatter={(value) => (
-              <span style={{ color: "var(--color-forest-deep)" }}>{value}</span>
-            )}
+            formatter={(value) => <span style={{ color: "var(--color-ink)" }}>{value}</span>}
           />
           {coaches.map((coach, i) => (
             <Bar

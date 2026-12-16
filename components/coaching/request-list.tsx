@@ -44,7 +44,7 @@ export function ManagerRequestList({
               <Badge tone={STATUS[r.status].tone}>{STATUS[r.status].label}</Badge>
             </div>
             {r.skills.length ? (
-              <p className="text-sm text-forest-light">{r.skills.map((s) => s.name).join(" · ")}</p>
+              <p className="text-sm text-link">{r.skills.map((s) => s.name).join(" · ")}</p>
             ) : null}
             {r.message ? (
               <p className="flex gap-2 rounded-(--radius-control) bg-bone px-3 py-2 text-sm whitespace-pre-line">
@@ -107,7 +107,7 @@ export function MyRequestList({
               <p className="font-medium">{r.skills.map((s) => s.name).join(" · ")}</p>
             ) : null}
             {r.message ? (
-              <p className="text-sm whitespace-pre-line text-forest-light">{r.message}</p>
+              <p className="text-sm whitespace-pre-line text-link">{r.message}</p>
             ) : null}
             {r.status === "refusee" && r.answer ? (
               <p className="rounded-(--radius-control) bg-bone px-3 py-2 text-sm">

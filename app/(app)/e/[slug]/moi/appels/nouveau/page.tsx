@@ -30,7 +30,7 @@ export default async function MyNewCallPage({ params }: PageProps<"/e/[slug]/moi
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href={back} className="font-semibold text-forest-light hover:text-forest-deep">
+        <Link href={back} className="font-semibold text-link hover:text-ink">
           ← Mes appels
         </Link>
       </p>

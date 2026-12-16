@@ -18,9 +18,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: "bg-fluo text-forest-deep hover:bg-fluo-hover",
-        secondary: "bg-forest text-bone hover:bg-forest-light",
-        outline: "border border-line bg-surface text-forest-deep hover:border-forest hover:bg-bone",
-        ghost: "text-forest-deep hover:bg-forest/5",
+        secondary: "bg-forest text-on-forest hover:bg-forest-light",
+        outline: "border border-line bg-surface text-ink hover:border-brand hover:bg-bone",
+        ghost: "text-ink hover:bg-brand/5",
         danger: "bg-danger text-white hover:bg-danger/90",
       },
       size: {

@@ -56,7 +56,7 @@ export default async function CoachingPage({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href={backHref} className="font-semibold text-forest-light hover:text-forest-deep">
+        <Link href={backHref} className="font-semibold text-link hover:text-ink">
           ← {coach ? "Coachings" : "Mes coachings"}
         </Link>
       </p>
@@ -110,7 +110,7 @@ export default async function CoachingPage({
         ) : null}
         <div className="mt-1 flex flex-wrap gap-2">
           {coaching.skills.map((s) => (
-            <span key={s.id} className="rounded-full bg-forest/8 px-3 py-1 text-sm font-medium">
+            <span key={s.id} className="rounded-full bg-brand/8 px-3 py-1 text-sm font-medium">
               {s.name}
             </span>
           ))}
@@ -182,7 +182,7 @@ export default async function CoachingPage({
               <h2 className="mb-1 font-display font-semibold">
                 Commentaire de {coaching.subjectName}
               </h2>
-              <p className="whitespace-pre-line text-forest-light">
+              <p className="whitespace-pre-line text-link">
                 {coaching.repComment ?? "Pas encore de commentaire."}
               </p>
             </Card>

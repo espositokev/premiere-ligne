@@ -61,7 +61,7 @@ export function CoachingList({
                   <span className="first-letter:uppercase">{formatWhen(c.scheduledAt)}</span>
                 </p>
                 {c.skills.length ? (
-                  <p className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-forest-light">
+                  <p className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-link">
                     <ModeIcon aria-hidden="true" className="size-3.5 shrink-0" />
                     <span className="truncate">{c.skills.map((s) => s.name).join(" · ")}</span>
                   </p>
@@ -105,10 +105,10 @@ export function WeekCalendar({
               items.length === 0
                 ? "flex items-center justify-between gap-3 px-3 py-2 md:block"
                 : "p-3"
-            } ${isToday ? "border-forest" : "border-line"}`}
+            } ${isToday ? "border-brand" : "border-line"}`}
           >
             <p
-              className={`text-sm font-semibold first-letter:uppercase md:mb-2 ${items.length ? "mb-2" : ""} ${isToday ? "text-forest-deep" : "text-muted"}`}
+              className={`text-sm font-semibold first-letter:uppercase md:mb-2 ${items.length ? "mb-2" : ""} ${isToday ? "text-ink" : "text-muted"}`}
             >
               {date.toLocaleDateString("fr-FR", {
                 weekday: "short",
@@ -128,7 +128,7 @@ export function WeekCalendar({
                       href={hrefFor(c)}
                       className={`flex min-h-11 items-center gap-1.5 rounded-(--radius-control) px-3 py-2 text-sm transition-[opacity,transform] duration-100 ease-out hover:opacity-90 active:scale-[0.98] motion-reduce:active:scale-100 md:block md:min-h-0 md:px-2 md:py-1.5 md:text-xs ${
                         c.status === "cloture"
-                          ? "bg-forest/8 text-forest-deep"
+                          ? "bg-brand/8 text-ink"
                           : "bg-fluo/60 text-forest-deep"
                       }`}
                     >

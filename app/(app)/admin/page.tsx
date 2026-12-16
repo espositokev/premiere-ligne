@@ -56,7 +56,7 @@ export default async function AdminDashboardPage() {
               <a
                 href="/admin/export"
                 download
-                className="text-sm font-semibold text-forest-light hover:underline"
+                className="text-sm font-semibold text-link hover:underline"
               >
                 Exporter (CSV)
               </a>

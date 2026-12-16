@@ -57,10 +57,7 @@ export default async function TeamActionsPage({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link
-          href={`/e/${slug}/equipe`}
-          className="font-semibold text-forest-light hover:text-forest-deep"
-        >
+        <Link href={`/e/${slug}/equipe`} className="font-semibold text-link hover:text-ink">
           ← Équipe
         </Link>
       </p>
@@ -103,7 +100,7 @@ export default async function TeamActionsPage({
               name="retard"
               value="1"
               defaultChecked={onlyOverdue}
-              className="size-4 accent-(--color-forest)"
+              className="size-4 accent-brand"
             />
             En retard seulement
           </label>
@@ -113,7 +110,7 @@ export default async function TeamActionsPage({
               name="terminees"
               value="1"
               defaultChecked={withClosed}
-              className="size-4 accent-(--color-forest)"
+              className="size-4 accent-brand"
             />
             Voir les terminées
           </label>

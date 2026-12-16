@@ -40,7 +40,7 @@ export function RepViewForm({
                 <p className="mt-2 flex items-start gap-2 text-sm text-muted">
                   <ScoreBadge score={score.proposedScore} size="sm" className="shrink-0" />
                   <span>
-                    <span className="font-semibold text-forest-deep">IA : </span>
+                    <span className="font-semibold text-ink">IA : </span>
                     {score.justification ?? "sans commentaire"}
                   </span>
                 </p>

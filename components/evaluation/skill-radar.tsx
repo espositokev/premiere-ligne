@@ -37,7 +37,7 @@ function AxisTick({ x, y, textAnchor, payload, weakest }: TickProps) {
       x={x}
       y={y}
       textAnchor={textAnchor}
-      fill={label === weakest ? "var(--color-forest-deep)" : "var(--color-muted)"}
+      fill={label === weakest ? "var(--color-ink)" : "var(--color-muted)"}
       fontWeight={label === weakest ? 600 : 500}
       className="text-[11px] sm:text-xs"
       dominantBaseline="central"
@@ -80,11 +80,11 @@ export function SkillRadar({
         cy={cy}
         r={7}
         fill="var(--color-fluo)"
-        stroke="var(--color-forest)"
+        stroke="var(--color-brand)"
         strokeWidth={2}
       />
     ) : (
-      <circle key={`dot-${index}`} cx={cx} cy={cy} r={3} fill="var(--color-forest)" />
+      <circle key={`dot-${index}`} cx={cx} cy={cy} r={3} fill="var(--color-brand)" />
     );
   const hasSelf = points.some((p) => p.self !== null);
 
@@ -103,16 +103,16 @@ export function SkillRadar({
             {hasPrevious ? (
               <Radar
                 dataKey="previous"
-                stroke="var(--color-forest-light)"
+                stroke="var(--color-link)"
                 strokeOpacity={0.35}
-                fill="var(--color-forest-light)"
+                fill="var(--color-link)"
                 fillOpacity={0.08}
                 isAnimationActive={false}
               />
             ) : null}
             <Radar
               dataKey="current"
-              stroke="var(--color-forest)"
+              stroke="var(--color-brand)"
               strokeWidth={2.5}
               strokeLinejoin="round"
               fill="var(--color-fluo)"
@@ -123,7 +123,7 @@ export function SkillRadar({
             {hasSelf ? (
               <Radar
                 dataKey="self"
-                stroke="var(--color-forest-deep)"
+                stroke="var(--color-ink)"
                 strokeDasharray="5 4"
                 strokeWidth={1.5}
                 fill="none"
@@ -135,12 +135,12 @@ export function SkillRadar({
       </div>
       <figcaption className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-3 rounded-sm border-2 border-forest bg-fluo/60" /> Dernière
+          <span className="size-3 rounded-sm border-2 border-brand bg-fluo/60" /> Dernière
           évaluation
         </span>
         {hasPrevious ? (
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-3 rounded-sm border-2 border-forest-light/40" /> Précédente
+            <span className="size-3 rounded-sm border-2 border-link/40" /> Précédente
           </span>
         ) : null}
         {hasSelf ? (
@@ -150,7 +150,7 @@ export function SkillRadar({
         ) : null}
         {weakestLabel ? (
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-3 rounded-full border-2 border-forest bg-fluo" /> Point le plus
+            <span className="size-3 rounded-full border-2 border-brand bg-fluo" /> Point le plus
             faible : {weakestLabel}
           </span>
         ) : null}

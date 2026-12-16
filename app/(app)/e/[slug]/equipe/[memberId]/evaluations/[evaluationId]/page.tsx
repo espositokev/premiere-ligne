@@ -66,7 +66,7 @@ export default async function EvaluationPage({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href={backHref} className="font-semibold text-forest-light hover:text-forest-deep">
+        <Link href={backHref} className="font-semibold text-link hover:text-ink">
           ← {name}
         </Link>
       </p>

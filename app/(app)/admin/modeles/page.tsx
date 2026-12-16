@@ -28,7 +28,7 @@ export default async function TemplatesPage() {
             <li key={template.id}>
               <Link
                 href={`/admin/modeles/${template.id}`}
-                className="flex items-center gap-4 rounded-(--radius-card) border border-line bg-surface p-4 shadow-(--shadow-card) hover:border-forest"
+                className="flex items-center gap-4 rounded-(--radius-card) border border-line bg-surface p-4 shadow-(--shadow-card) hover:border-brand"
               >
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
