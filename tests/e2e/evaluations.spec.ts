@@ -81,7 +81,8 @@ test.describe("Évaluations", () => {
     const seed = await seedTeam(uniqueSuffix());
     await loginWithCode(page, seed.repEmail);
     const response = await page.goto(`/e/${seed.slug}/equipe/${seed.repId}`);
-    expect(page.url()).not.toContain(`/equipe/${seed.repId}`);
+    // Avec l'écran de chargement, la redirection arrive juste après le squelette.
+    await expect(page).not.toHaveURL(new RegExp(`/equipe/${seed.repId}`));
     expect(response?.status()).toBeLessThan(500);
   });
 });

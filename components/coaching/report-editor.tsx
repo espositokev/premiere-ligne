@@ -184,7 +184,7 @@ export function ReportEditor(props: {
   }
 
   return (
-    <div className="flex flex-col gap-6 pb-28">
+    <div className="flex flex-col gap-6 pb-20 lg:pb-28">
       <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-line bg-bone/95 px-4 py-2.5 backdrop-blur sm:mx-0 sm:rounded-(--radius-control) sm:border lg:top-0">
         <p className="text-sm font-semibold">Compte rendu</p>
         <SaveIndicator state={saveState} />
@@ -345,7 +345,7 @@ export function ReportEditor(props: {
         </div>
       </section>
 
-      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:bottom-0 lg:left-64">
+      <div className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] z-20 mx-auto max-w-md rounded-(--radius-card) border border-line bg-surface/90 px-4 py-3 shadow-[0_8px_32px_rgb(7_40_32/0.12)] backdrop-blur-xl lg:inset-x-0 lg:bottom-0 lg:left-64 lg:mx-0 lg:max-w-none lg:rounded-none lg:border-x-0 lg:border-b-0 lg:shadow-none">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <Link
             href={props.backHref}
