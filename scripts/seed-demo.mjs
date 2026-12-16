@@ -975,35 +975,27 @@ await must(
   "irritants d'audit",
 );
 await must(
-  db.from("field_audit_stages").insert([
-    {
+  db.from("field_audit_stages").insert(
+    [
+      { name: "Lead reçu", volume: 120, delay_days: 1, source: "donnees" },
+      { name: "Prospect rappelé", volume: 96, delay_days: 2, source: "entretien" },
+      {
+        name: "Devis envoyé",
+        volume: 70,
+        delay_days: 6,
+        source: "observe",
+        is_bottleneck: true,
+        notes: "Pas de liste des devis en attente : les relances se font de mémoire le vendredi.",
+      },
+      { name: "Vente signée", volume: 31, delay_days: null, source: "donnees" },
+    ].map((stage, i) => ({
       audit_id: auditRow.id,
-      position: 1,
-      name: "Lead reçu",
-      volume: 120,
-      delay_days: 1,
-      source: "donnees",
-    },
-    {
-      audit_id: auditRow.id,
-      position: 2,
-      name: "Prospect rappelé",
-      volume: 96,
-      delay_days: 2,
-      source: "entretien",
-    },
-    {
-      audit_id: auditRow.id,
-      position: 3,
-      name: "Devis envoyé",
-      volume: 70,
-      delay_days: 6,
-      source: "observe",
-      is_bottleneck: true,
-      notes: "Pas de liste des devis en attente : les relances se font de mémoire le vendredi.",
-    },
-    { audit_id: auditRow.id, position: 4, name: "Vente signée", volume: 31, source: "donnees" },
-  ]),
+      position: i + 1,
+      is_bottleneck: false,
+      notes: null,
+      ...stage,
+    })),
+  ),
   "parcours d'audit",
 );
 await must(
