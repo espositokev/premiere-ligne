@@ -110,13 +110,13 @@ test.describe("Audits terrain (super admin)", () => {
       await expect(page.getByText(new RegExp(`· ${name}$`))).toBeVisible();
     }
     await page.getByText("1 · Demande de devis").click();
-    await page.getByLabel("Volume").first().fill("120");
+    await page.getByLabel("Volume", { exact: true }).first().fill("120");
     await page.getByLabel("Délai jusqu'à la suivante").first().fill("2,5");
-    await page.getByLabel("Volume").first().blur();
+    await page.getByLabel("Volume", { exact: true }).first().blur();
     await expect(page.getByText("Enregistré").first()).toBeVisible();
     await page.getByText("3 · Commande signée").click();
-    await page.getByLabel("Volume").last().fill("60");
-    await page.getByLabel("Volume").last().blur();
+    await page.getByLabel("Volume", { exact: true }).last().fill("60");
+    await page.getByLabel("Volume", { exact: true }).last().blur();
     await expect(page.getByText("50 %").first()).toBeVisible();
 
     // Relevés : deux touchers, la répartition apparaît.
