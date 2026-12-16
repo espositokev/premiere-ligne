@@ -1,14 +1,4 @@
-import {
-  ArrowDown,
-  ArrowUp,
-  Check,
-  ClipboardList,
-  Download,
-  Lightbulb,
-  Radio,
-  Sparkles,
-  Wrench,
-} from "lucide-react";
+import { Check, ClipboardList, Download, Lightbulb, Radio, Sparkles, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -16,7 +6,6 @@ import { notFound } from "next/navigation";
 import {
   addAuditStep,
   deleteAuditItem,
-  moveAuditStep,
   prefillFieldAudit,
   setAuditStepValidated,
   setFieldAuditStatus,
@@ -24,6 +13,9 @@ import {
 import { AddIdeaForm, AddPainPointForm, AddToolForm } from "@/components/audits/add-forms";
 import { AutosaveField, AutosaveSelect, ScorePicker } from "@/components/audits/autosave";
 import { CopyButton } from "@/components/audits/copy-button";
+import { FunnelTab } from "@/components/audits/funnel-tab";
+import { MoveButton } from "@/components/audits/move-button";
+import { SamplesTab } from "@/components/audits/samples-tab";
 import { FileGallery } from "@/components/audits/file-gallery";
 import { FileUploader } from "@/components/audits/file-uploader";
 import { ToggleForm } from "@/components/org/toggle-form";
@@ -39,6 +31,7 @@ import {
   buildAuditDossier,
   FEASIBILITY_LABELS,
   formatMinutes,
+  LEVERS,
   rankPainPoints,
   scoreLevel,
   STEP_FIELDS,
@@ -53,7 +46,9 @@ export const metadata: Metadata = { title: "Audit terrain" };
 
 const TABS = [
   { key: "contexte", label: "Contexte" },
+  { key: "parcours", label: "Parcours" },
   { key: "observations", label: "Observations" },
+  { key: "releves", label: "Relevés" },
   { key: "outils", label: "Outils et données" },
   { key: "irritants", label: "Irritants" },
   { key: "idees", label: "Idées" },
@@ -211,6 +206,9 @@ export default async function FieldAuditPage({
           </aside>
         </div>
       ) : null}
+
+      {current === "parcours" ? <FunnelTab detail={detail} /> : null}
+      {current === "releves" ? <SamplesTab detail={detail} /> : null}
 
       {current === "observations" ? (
         <div className="flex flex-col gap-4">
@@ -538,7 +536,20 @@ export default async function FieldAuditPage({
                     defaultValue={p.ease}
                   />
                 </div>
-                <div className="flex justify-end">
+                <div className="flex items-end justify-between gap-3">
+                  <div className="w-full max-w-64">
+                    <AutosaveSelect
+                      table="field_audit_pain_points"
+                      id={p.id}
+                      field="lever"
+                      label="Levier"
+                      defaultValue={p.lever ?? ""}
+                      options={[
+                        { value: "", label: "Non rangé" },
+                        ...LEVERS.map((l) => ({ value: l.key, label: `${l.label} · ${l.hint}` })),
+                      ]}
+                    />
+                  </div>
                   <ToggleForm
                     action={deleteAuditItem}
                     fields={{ id: p.id, table: "field_audit_pain_points" }}
@@ -633,23 +644,4 @@ export default async function FieldAuditPage({
       ) : null}
     </>
   );
-}
-
-function MoveButton({ id, direction }: { id: string; direction: "up" | "down" }) {
-  return (
-    <form action={moveAuditStepAction}>
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="direction" value={direction} />
-      <Button type="submit" variant="ghost" size="sm">
-        {direction === "up" ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true" />}
-        {direction === "up" ? "Monter" : "Descendre"}
-      </Button>
-    </form>
-  );
-}
-
-/** Variante sans état de formulaire, pour un simple bouton dans une page serveur. */
-async function moveAuditStepAction(formData: FormData) {
-  "use server";
-  await moveAuditStep({ status: "idle" }, formData);
 }

@@ -69,6 +69,161 @@ export type AuditStep = { position: number } & Record<StepFieldKey, string | nul
     tags?: readonly string[];
   };
 
+/** Les trois leviers de gain : moins de gestes inutiles, plus de clients, mieux les transformer. */
+export const LEVERS = [
+  { key: "temps", label: "Temps", hint: "réduire les gestes inutiles" },
+  { key: "volume", label: "Volume", hint: "avoir plus de clients" },
+  { key: "transformation", label: "Transformation", hint: "mieux transformer les clients" },
+] as const;
+
+export function leverLabel(lever: string): string {
+  return LEVERS.find((l) => l.key === lever)?.label ?? lever;
+}
+
+/** D'où vient un chiffre du parcours. */
+export const STAGE_SOURCES = [
+  { key: "observe", label: "Observé" },
+  { key: "entretien", label: "Dit en entretien" },
+  { key: "donnees", label: "Données" },
+] as const;
+
+export function sourceLabel(source: string): string {
+  return STAGE_SOURCES.find((x) => x.key === source)?.label ?? source;
+}
+
+export type VolumePeriod = "jour" | "semaine" | "mois";
+export const VOLUME_PERIOD_LABELS: Record<VolumePeriod, string> = {
+  jour: "par jour",
+  semaine: "par semaine",
+  mois: "par mois",
+};
+
+export type FunnelStageInput = {
+  id: string;
+  name: string;
+  volume: number | null;
+  lost: number | null;
+  delay_days: number | null;
+  source?: string | null;
+  notes?: string | null;
+  is_bottleneck: boolean;
+};
+
+export type FunnelStage = FunnelStageInput & {
+  /** Perdus entre cette étape et la suivante (saisis, sinon déduits des volumes). */
+  lostToNext: number | null;
+  /** Part des perdus sur le volume de l'étape, de 0 à 1. */
+  lossRate: number | null;
+  /** Largeur de la barre, de 0 à 100 (par rapport au plus gros volume). */
+  widthPct: number;
+};
+
+/**
+ * Le parcours en chiffres : pertes et délais entre étapes, transformation de bout en bout,
+ * étape qui bloque (désignée à la main, sinon celle qui perd le plus, puis la plus lente).
+ */
+export function funnelSummary(stages: FunnelStageInput[]): {
+  stages: FunnelStage[];
+  entry: number | null;
+  exit: number | null;
+  conversion: number | null;
+  totalDelay: number | null;
+  bottleneckId: string | null;
+} {
+  const max = Math.max(0, ...stages.map((st) => st.volume ?? 0));
+  const computed: FunnelStage[] = stages.map((st, i) => {
+    const next = stages[i + 1];
+    let lostToNext: number | null = null;
+    if (next) {
+      if (st.lost !== null) lostToNext = st.lost;
+      else if (st.volume !== null && next.volume !== null) {
+        lostToNext = Math.max(0, st.volume - next.volume);
+      }
+    }
+    const lossRate =
+      lostToNext !== null && st.volume !== null && st.volume > 0
+        ? Math.min(1, lostToNext / st.volume)
+        : null;
+    const widthPct = max > 0 && st.volume !== null ? (st.volume / max) * 100 : 0;
+    return { ...st, lostToNext, lossRate, widthPct };
+  });
+  const withVolume = computed.filter((st) => st.volume !== null);
+  const entry = withVolume[0]?.volume ?? null;
+  const exit = withVolume.length > 1 ? (withVolume.at(-1)?.volume ?? null) : null;
+  const conversion = entry !== null && exit !== null && entry > 0 ? exit / entry : null;
+  const delays = computed
+    .slice(0, -1)
+    .map((st) => st.delay_days)
+    .filter((d): d is number => d !== null);
+  const totalDelay = delays.length > 0 ? delays.reduce((a, b) => a + b, 0) : null;
+  let bottleneckId = computed.find((st) => st.is_bottleneck)?.id ?? null;
+  if (!bottleneckId) {
+    const candidates = computed.filter(
+      (st) => (st.lostToNext ?? 0) > 0 || (st.delay_days ?? 0) > 0,
+    );
+    candidates.sort(
+      (a, b) =>
+        (b.lostToNext ?? 0) - (a.lostToNext ?? 0) || (b.delay_days ?? 0) - (a.delay_days ?? 0),
+    );
+    bottleneckId = candidates[0]?.id ?? null;
+  }
+  return { stages: computed, entry, exit, conversion, totalDelay, bottleneckId };
+}
+
+/** Ce que peut faire la personne à chaque relevé de journée. */
+export const SAMPLE_ACTIVITIES = [
+  { key: "appel_utile", label: "Appel utile", useful: true },
+  { key: "ressaisie", label: "Ressaisie", useful: false },
+  { key: "recherche", label: "Recherche d'info", useful: false },
+  { key: "attente", label: "Attente", useful: false },
+  { key: "admin", label: "Mails et admin", useful: false },
+  { key: "pause", label: "Pause", useful: false },
+] as const;
+
+export type SampleActivity = (typeof SAMPLE_ACTIVITIES)[number]["key"];
+
+export function isSampleActivity(value: string): value is SampleActivity {
+  return SAMPLE_ACTIVITIES.some((a) => a.key === value);
+}
+
+/** Répartition d'une journée d'après les relevés, de la plus fréquente à la moins fréquente. */
+export function sampleBreakdown(samples: { activity: string }[]): {
+  total: number;
+  items: { key: SampleActivity; label: string; count: number; share: number }[];
+} {
+  const known = samples.filter((x) => isSampleActivity(x.activity));
+  const total = known.length;
+  const items = SAMPLE_ACTIVITIES.map((a) => {
+    const count = known.filter((x) => x.activity === a.key).length;
+    return { key: a.key, label: a.label, count, share: total > 0 ? count / total : 0 };
+  })
+    .filter((item) => item.count > 0)
+    .sort((a, b) => b.count - a.count);
+  return { total, items };
+}
+
+/** Secondes avant le prochain relevé (0 : c'est l'heure, ou aucun relevé encore). */
+export function secondsUntilNextSample(
+  lastAt: string | null,
+  intervalMinutes: number,
+  now: number,
+): number {
+  if (!lastAt) return 0;
+  const last = Date.parse(lastAt);
+  if (Number.isNaN(last)) return 0;
+  return Math.max(0, Math.round((last + intervalMinutes * 60_000 - now) / 1000));
+}
+
+/** Nombre à la française, une décimale au plus : « 1 250 », « 2,5 ». */
+export function formatNumber(n: number): string {
+  return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(n);
+}
+
+/** Part de 0 à 1 en pourcentage arrondi : « 57 % ». */
+export function formatPercent(share: number): string {
+  return `${Math.round(share * 100)} %`;
+}
+
 /** Longueur maximale de chaque point de la trame (mêmes limites que la base). */
 export const STEP_FIELD_MAX: Record<StepFieldKey, number> = {
   actor: 120,
@@ -287,6 +442,7 @@ export type PainPoint = {
   time_lost: number;
   frequency: number;
   ease: number;
+  lever?: string | null;
 };
 
 export type AuditFile = { file_name: string; caption: string | null; step_position: number | null };
@@ -304,6 +460,9 @@ export type AuditDossierInput = {
   painPoints: PainPoint[];
   ideas: string[];
   files: AuditFile[];
+  stages?: FunnelStageInput[];
+  volumePeriod?: VolumePeriod;
+  samples?: { activity: string; note: string | null }[];
 };
 
 /**
@@ -430,15 +589,16 @@ export function buildAuditDossier(input: AuditDossierInput): string {
   if (ranked.length === 0) {
     push("_Aucun irritant noté._", "");
   } else {
+    const withLever = ranked.some((p) => p.lever);
     push(
       "Priorité = temps perdu × fréquence × facilité à résoudre (chaque note de 1 à 5, priorité de 1 à 125).",
       "",
-      "| # | Irritant | Temps perdu | Fréquence | Facilité | Priorité |",
-      "| --- | --- | --- | --- | --- | --- |",
+      `| # | Irritant | Temps perdu | Fréquence | Facilité | Priorité |${withLever ? " Levier |" : ""}`,
+      `| --- | --- | --- | --- | --- | --- |${withLever ? " --- |" : ""}`,
     );
     ranked.forEach((p, i) => {
       push(
-        `| ${i + 1} | ${cell(p.description)} | ${p.time_lost}/5 | ${p.frequency}/5 | ${p.ease}/5 | ${p.score} |`,
+        `| ${i + 1} | ${cell(p.description)} | ${p.time_lost}/5 | ${p.frequency}/5 | ${p.ease}/5 | ${p.score} |${withLever ? ` ${p.lever ? leverLabel(p.lever) : "—"} |` : ""}`,
       );
     });
     push("");
@@ -449,6 +609,52 @@ export function buildAuditDossier(input: AuditDossierInput): string {
   if (ideas.length === 0) push("_Aucune idée notée._");
   else ideas.forEach((idea) => push(`- ${idea.replace(/\r?\n+/g, " ; ")}`));
   push("");
+
+  const funnel = funnelSummary(input.stages ?? []);
+  if (funnel.stages.length > 0) {
+    const period = VOLUME_PERIOD_LABELS[input.volumePeriod ?? "mois"];
+    push("## Parcours sur la durée", "");
+    push(`Volumes ${period}. Pertes et délais : entre une étape et la suivante.`, "");
+    push(
+      "| # | Étape | Volume | Perdus ensuite | Délai ensuite | Source |",
+      "| --- | --- | --- | --- | --- | --- |",
+    );
+    funnel.stages.forEach((st, i) => {
+      const lost =
+        st.lostToNext === null
+          ? "—"
+          : `${formatNumber(st.lostToNext)}${st.lossRate === null ? "" : ` (${formatPercent(st.lossRate)})`}`;
+      push(
+        `| ${i + 1} | ${cell(st.name)}${st.id === funnel.bottleneckId ? " **(blocage)**" : ""} | ${st.volume === null ? "—" : formatNumber(st.volume)} | ${lost} | ${st.delay_days === null ? "—" : `${formatNumber(st.delay_days)} j`} | ${st.source ? sourceLabel(st.source) : "—"} |`,
+      );
+    });
+    push("");
+    const facts = [
+      funnel.conversion === null
+        ? null
+        : `Transformation de bout en bout : ${formatPercent(funnel.conversion)}`,
+      funnel.totalDelay === null ? null : `Délai total : ${formatNumber(funnel.totalDelay)} jours`,
+    ].filter(Boolean);
+    if (facts.length > 0) push(facts.join(" · "), "");
+    for (const st of funnel.stages) {
+      if (clean(st.notes)) push(`- **${cell(st.name)}** : ${cell(st.notes)}`);
+    }
+    push("");
+  }
+
+  const breakdown = sampleBreakdown(input.samples ?? []);
+  if (breakdown.total > 0) {
+    push("## Relevés de journée", "");
+    push(
+      `${breakdown.total} relevés à intervalle régulier : ce que faisait la personne à chaque relevé.`,
+      "",
+    );
+    for (const item of breakdown.items)
+      push(`- ${item.label} : ${formatPercent(item.share)} (${item.count})`);
+    const notes = (input.samples ?? []).map((x) => clean(x.note)).filter(Boolean);
+    if (notes.length > 0) push("", `Mots notés : ${notes.slice(0, 40).join(" ; ")}`);
+    push("");
+  }
 
   if (input.files.length > 0) {
     push("## 6. Photos et fichiers", "");

@@ -2,7 +2,12 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 
-import { addAuditIdea, addAuditPainPoint, addAuditTool } from "@/app/actions/field-audits";
+import {
+  addAuditIdea,
+  addAuditPainPoint,
+  addAuditStage,
+  addAuditTool,
+} from "@/app/actions/field-audits";
 import { ScoreButtons } from "@/components/audits/autosave";
 import { Field, FormFeedback, SubmitButton } from "@/components/ui/form-controls";
 import { Input, Textarea } from "@/components/ui/input";
@@ -128,6 +133,32 @@ export function AddIdeaForm({ auditId }: { auditId: string }) {
       <div>
         <SubmitButton variant="secondary" pendingLabel="Ajout…">
           Noter l&apos;idée
+        </SubmitButton>
+      </div>
+    </form>
+  );
+}
+
+export function AddStageForm({ auditId }: { auditId: string }) {
+  const [state, action] = useActionState(addAuditStage, initialFormState);
+  const ref = useResetOnSuccess(state);
+  const errors = state.fieldErrors ?? {};
+  return (
+    <form ref={ref} action={action} className="flex flex-col gap-3">
+      <input type="hidden" name="audit_id" value={auditId} />
+      <Field label="Nouvelle étape du parcours" htmlFor="stage-name" error={errors.name}>
+        <Input
+          id="stage-name"
+          name="name"
+          required
+          maxLength={120}
+          placeholder="Ex. demande de devis, documents reçus, commande signée"
+        />
+      </Field>
+      <FormFeedback state={state} />
+      <div>
+        <SubmitButton variant="secondary" pendingLabel="Ajout…">
+          + Ajouter l&apos;étape
         </SubmitButton>
       </div>
     </form>

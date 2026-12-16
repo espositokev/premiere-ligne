@@ -91,6 +91,50 @@ test.describe("Audits terrain (super admin)", () => {
     await expect(page.locator("pre")).toContainText("**Étiquettes** : Ressaisie");
   });
 
+  test("parcours sur la durée et relevés de journée", async ({ page }) => {
+    const id = uniqueSuffix();
+    const email = `super.parcours.${id}@test.local`;
+    await createUser({ email, firstName: "Kevin", lastName: "Fondateur", superAdmin: true });
+    await loginWithCode(page, email);
+
+    await page.goto("/admin/audits/nouveau");
+    await page.getByLabel("Client").fill(`Menuiserie ${id}`);
+    await page.getByRole("button", { name: "Créer l'audit" }).click();
+    await expect(page.getByRole("heading", { name: `Menuiserie ${id}` })).toBeVisible();
+
+    // Parcours : trois étapes, deux volumes, la transformation se calcule.
+    await page.getByRole("link", { name: "Parcours", exact: true }).click();
+    for (const name of ["Demande de devis", "Devis envoyé", "Commande signée"]) {
+      await page.getByLabel("Nouvelle étape du parcours").fill(name);
+      await page.getByRole("button", { name: "+ Ajouter l'étape" }).click();
+      await expect(page.getByText(new RegExp(`· ${name}$`))).toBeVisible();
+    }
+    await page.getByText("1 · Demande de devis").click();
+    await page.getByLabel("Volume").first().fill("120");
+    await page.getByLabel("Délai jusqu'à la suivante").first().fill("2,5");
+    await page.getByLabel("Volume").first().blur();
+    await expect(page.getByText("Enregistré").first()).toBeVisible();
+    await page.getByText("3 · Commande signée").click();
+    await page.getByLabel("Volume").last().fill("60");
+    await page.getByLabel("Volume").last().blur();
+    await expect(page.getByText("50 %").first()).toBeVisible();
+
+    // Relevés : deux touchers, la répartition apparaît.
+    await page.getByRole("link", { name: "Relevés", exact: true }).click();
+    await page.getByRole("link", { name: "Lancer les relevés" }).click();
+    await page.getByRole("button", { name: "Ressaisie" }).click();
+    await expect(page.getByText("Sa journée, après 1 relevé")).toBeVisible();
+    await page.getByRole("button", { name: "Appel utile" }).click();
+    await expect(page.getByText("Sa journée, après 2 relevés")).toBeVisible();
+    await expect(page.getByText("Prochain relevé dans")).toBeVisible();
+    await page.getByRole("link", { name: "Quitter les relevés" }).click();
+    await expect(page.getByText("Sa journée, après 2 relevés")).toBeVisible();
+
+    await page.getByRole("link", { name: "Dossier" }).click();
+    await expect(page.locator("pre")).toContainText("## Parcours sur la durée");
+    await expect(page.locator("pre")).toContainText("## Relevés de journée");
+  });
+
   test("un utilisateur qui n'est pas super admin n'accède pas aux audits", async ({ page }) => {
     const id = uniqueSuffix();
     const email = `simple.${id}@test.local`;

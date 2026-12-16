@@ -1,8 +1,8 @@
--- Audits terrain, prise de notes en flux : étiquettes contrôlées, accès réservé au super admin.
+-- Audits terrain, parcours et relevés : valeurs contrôlées, accès réservé au super admin.
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(5);
+select plan(9);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000001', 'super@test.local'),
@@ -40,9 +40,25 @@ select lives_ok(
   $$ update public.field_audit_steps set validated_at = now(), voice_transcript = 'Il appelle le magasin'
      where id = '5e000000-0000-0000-0000-000000000001' $$,
   'le super admin valide une étape et garde la transcription');
+select lives_ok(
+  $$ insert into public.field_audit_stages (id, audit_id, position, name, volume, lost, delay_days, source)
+     values ('57000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000001', 1,
+             'Demande de devis', 120, 18, 1, 'donnees') $$,
+  'le super admin ajoute une étape du parcours');
+select throws_ok(
+  $$ insert into public.field_audit_samples (audit_id, activity)
+     values ('f0000000-0000-0000-0000-000000000001', 'sieste') $$,
+  '23514', null, 'une activité de relevé inconnue est refusée');
 select pg_temp.logout();
 
 select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
+select is(
+  (select count(*)::int from public.field_audit_stages),
+  0, 'un autre utilisateur ne voit pas le parcours');
+select throws_ok(
+  $$ insert into public.field_audit_samples (audit_id, activity)
+     values ('f0000000-0000-0000-0000-000000000001', 'pause') $$,
+  '42501', null, 'un autre utilisateur ne peut pas ajouter de relevé');
 select is(
   (select count(*)::int from public.field_audit_steps),
   0, 'un autre utilisateur ne voit pas les notes de terrain');

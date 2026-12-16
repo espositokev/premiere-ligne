@@ -439,9 +439,34 @@ type FieldAuditRow = {
   context_notes: string | null;
   audit_date: string | null;
   status: "en_cours" | "termine" | "archive";
+  volume_period: "jour" | "semaine" | "mois";
+  sample_interval_minutes: number;
   created_by: string | null;
   created_at: string;
   updated_at: string;
+};
+
+type FieldAuditStageRow = {
+  id: string;
+  audit_id: string;
+  position: number;
+  name: string;
+  volume: number | null;
+  lost: number | null;
+  delay_days: number | null;
+  source: "observe" | "entretien" | "donnees" | null;
+  notes: string | null;
+  is_bottleneck: boolean;
+  created_at: string;
+};
+
+type FieldAuditSampleRow = {
+  id: string;
+  audit_id: string;
+  sampled_at: string;
+  activity: "appel_utile" | "ressaisie" | "recherche" | "attente" | "admin" | "pause";
+  note: string | null;
+  created_at: string;
 };
 
 type FieldAuditStepRow = {
@@ -462,6 +487,7 @@ type FieldAuditStepRow = {
   voice_transcript: string | null;
   prefilled_at: string | null;
   validated_at: string | null;
+  stage_id: string | null;
   created_at: string;
 };
 
@@ -484,6 +510,7 @@ type FieldAuditPainPointRow = {
   time_lost: number;
   frequency: number;
   ease: number;
+  lever: "temps" | "volume" | "transformation" | null;
   created_at: string;
 };
 
@@ -1043,6 +1070,8 @@ export type Database = {
           | "context_notes"
           | "audit_date"
           | "status"
+          | "volume_period"
+          | "sample_interval_minutes"
           | "created_by"
         >;
         Update: Partial<FieldAuditRow>;
@@ -1069,6 +1098,8 @@ export type Database = {
           | "voice_transcript"
           | "prefilled_at"
           | "validated_at"
+          | "stage_id"
+          | "stage_id"
         >;
         Update: Partial<FieldAuditStepRow>;
         Relationships: [Rel<"field_audit_steps_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];
@@ -1084,9 +1115,27 @@ export type Database = {
       };
       field_audit_pain_points: {
         Row: FieldAuditPainPointRow;
-        Insert: InsertOf<FieldAuditPainPointRow, "id" | "created_at" | "time_lost" | "frequency" | "ease">;
+        Insert: InsertOf<
+          FieldAuditPainPointRow,
+          "id" | "created_at" | "time_lost" | "frequency" | "ease" | "lever"
+        >;
         Update: Partial<FieldAuditPainPointRow>;
         Relationships: [Rel<"field_audit_pain_points_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];
+      };
+      field_audit_stages: {
+        Row: FieldAuditStageRow;
+        Insert: InsertOf<
+          FieldAuditStageRow,
+          "id" | "created_at" | "volume" | "lost" | "delay_days" | "source" | "notes" | "is_bottleneck"
+        >;
+        Update: Partial<FieldAuditStageRow>;
+        Relationships: [Rel<"field_audit_stages_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];
+      };
+      field_audit_samples: {
+        Row: FieldAuditSampleRow;
+        Insert: InsertOf<FieldAuditSampleRow, "id" | "created_at" | "sampled_at" | "note">;
+        Update: Partial<FieldAuditSampleRow>;
+        Relationships: [Rel<"field_audit_samples_audit_id_fkey", ["audit_id"], "field_audits", ["id"]>];
       };
       field_audit_ideas: {
         Row: FieldAuditIdeaRow;

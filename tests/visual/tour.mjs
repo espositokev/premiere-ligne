@@ -131,6 +131,18 @@ const personas = [
         "La liste de tes journées d'audit chez les clients.",
       ],
       [
+        "admin-audit-parcours",
+        `/admin/audits/${fieldAudit.id}?onglet=parcours`,
+        "Un audit : le parcours sur la durée",
+        "Volumes, pertes et délais entre les grandes étapes, et l'étape qui bloque.",
+      ],
+      [
+        "admin-audit-releves",
+        `/admin/audits/${fieldAudit.id}/releves`,
+        "Un audit : les relevés de journée",
+        "Un toucher toutes les 15 minutes : la répartition de la journée.",
+      ],
+      [
         "admin-audit-terrain",
         `/admin/audits/${fieldAudit.id}/terrain`,
         "Un audit : le mode terrain",

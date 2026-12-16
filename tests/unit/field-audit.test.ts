@@ -5,7 +5,12 @@ import {
   buildPrefillPrompt,
   dossierFileName,
   formatMinutes,
+  formatNumber,
+  formatPercent,
+  funnelSummary,
   mergeProposal,
+  sampleBreakdown,
+  secondsUntilNextSample,
   painPointScore,
   parsePrefillResponse,
   rankPainPoints,
@@ -285,5 +290,141 @@ describe("prise de notes en flux", () => {
     expect(dossier).toContain("### Étape 1 — Recopie la fiche");
     expect(dossier).toContain("- **Étiquettes** : Irritant");
     expect(dossier).toContain("- **Note vocale (transcription)** : Il râle");
+  });
+});
+
+describe("parcours sur la durée", () => {
+  const stage = (
+    id: string,
+    volume: number | null,
+    extra: Partial<Parameters<typeof funnelSummary>[0][number]> = {},
+  ) => ({
+    id,
+    name: id,
+    volume,
+    lost: null,
+    delay_days: null,
+    is_bottleneck: false,
+    ...extra,
+  });
+
+  it("déduit les pertes des volumes, calcule la transformation et le délai total", () => {
+    const f = funnelSummary([
+      stage("a", 120, { delay_days: 1 }),
+      stage("b", 102, { delay_days: 3 }),
+      stage("c", 68, { delay_days: 9 }),
+    ]);
+    expect(f.stages.map((st) => st.lostToNext)).toEqual([18, 34, null]);
+    expect(f.stages[0]?.lossRate).toBeCloseTo(0.15);
+    expect(f.stages[2]?.widthPct).toBeCloseTo(56.67, 1);
+    expect(f.conversion).toBeCloseTo(68 / 120);
+    expect(f.totalDelay).toBe(4);
+    expect(f.bottleneckId).toBe("b");
+  });
+
+  it("préfère les pertes saisies et le blocage désigné à la main", () => {
+    const f = funnelSummary([
+      stage("a", 100, { lost: 5 }),
+      stage("b", 50, { is_bottleneck: true }),
+      stage("c", 40),
+    ]);
+    expect(f.stages[0]?.lostToNext).toBe(5);
+    expect(f.bottleneckId).toBe("b");
+  });
+
+  it("reste prudent quand les chiffres manquent", () => {
+    const f = funnelSummary([stage("a", null), stage("b", null)]);
+    expect(f.entry).toBeNull();
+    expect(f.conversion).toBeNull();
+    expect(f.totalDelay).toBeNull();
+    expect(f.bottleneckId).toBeNull();
+    expect(funnelSummary([]).stages).toEqual([]);
+  });
+});
+
+describe("relevés de journée", () => {
+  it("donne la répartition, de la plus fréquente à la moins fréquente", () => {
+    const b = sampleBreakdown([
+      { activity: "ressaisie" },
+      { activity: "appel_utile" },
+      { activity: "ressaisie" },
+      { activity: "inconnue" },
+    ]);
+    expect(b.total).toBe(3);
+    expect(b.items.map((i) => [i.key, i.count])).toEqual([
+      ["ressaisie", 2],
+      ["appel_utile", 1],
+    ]);
+    expect(formatPercent(b.items[0]?.share ?? 0)).toBe("67 %");
+  });
+
+  it("compte le temps avant le prochain relevé", () => {
+    const last = "2026-12-16T09:00:00.000Z";
+    const t = Date.parse(last);
+    expect(secondsUntilNextSample(null, 15, t)).toBe(0);
+    expect(secondsUntilNextSample(last, 15, t + 60_000)).toBe(14 * 60);
+    expect(secondsUntilNextSample(last, 15, t + 20 * 60_000)).toBe(0);
+  });
+
+  it("écrit les nombres à la française", () => {
+    expect(formatNumber(2.5)).toBe("2,5");
+    expect(formatNumber(1250).replace(/\s/g, " ")).toBe("1 250");
+  });
+
+  it("met le parcours, les relevés et les leviers dans le dossier", () => {
+    const md = buildAuditDossier({
+      client_name: "Menuiserie",
+      sector: null,
+      headcount: null,
+      flow_studied: null,
+      contacts: null,
+      context_notes: null,
+      audit_date: null,
+      steps: [],
+      tools: [],
+      painPoints: [
+        {
+          id: "p",
+          description: "Relances à la main",
+          time_lost: 3,
+          frequency: 3,
+          ease: 3,
+          lever: "temps",
+        },
+      ],
+      ideas: [],
+      files: [],
+      volumePeriod: "mois",
+      stages: [
+        {
+          id: "a",
+          name: "Demande",
+          volume: 120,
+          lost: null,
+          delay_days: 1,
+          source: "donnees",
+          is_bottleneck: false,
+        },
+        {
+          id: "b",
+          name: "Commande",
+          volume: 60,
+          lost: null,
+          delay_days: null,
+          source: null,
+          is_bottleneck: false,
+        },
+      ],
+      samples: [
+        { activity: "ressaisie", note: "CRM" },
+        { activity: "appel_utile", note: null },
+      ],
+    });
+    expect(md).toContain("## Parcours sur la durée");
+    expect(md).toContain("| 1 | Demande **(blocage)** | 120 | 60 (50 %) | 1 j | Données |");
+    expect(md).toContain("Transformation de bout en bout : 50 %");
+    expect(md).toContain("- Ressaisie : 50 % (1)");
+    expect(md).toContain("| Priorité | Levier |");
+    expect(md).toContain("| 27 | Temps |");
   });
 });

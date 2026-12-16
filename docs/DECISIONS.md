@@ -223,3 +223,10 @@ Fichiers : `components/brand/logo.tsx` (appli et site), `app/icon.svg` et `app/a
 - Les notes vocales sont enregistrées dans l'espace privé de l'audit puis transcrites (Mistral, comme les appels). L'enregistrement reste si la transcription échoue.
 - Le soir, les 8 points sont **pré-remplis par l'IA** (Anthropic) à partir des notes : seuls les points vides sont remplis, la durée mesurée passe avant celle de l'IA, les notes sont traitées comme des données (jamais comme des instructions). Chaque étape est ensuite **validée** à la main ; les étapes antérieures à cette version sont considérées comme validées.
 - La restitution au dirigeant (frise, temps perdu, pistes) viendra dans un second temps, à part de l'outil de prise de notes.
+
+## Audits terrain : parcours, relevés et leviers (16 décembre 2026)
+
+- Trois façons de regarder un flux dans le même audit : la **vue parcours** (flux sur des jours ou des semaines : grandes étapes, volumes, pertes, délais, source de chaque chiffre), le **mode terrain** (frise en direct, utilisable comme « zoom » sur une étape du parcours) et les **relevés de journée** (toutes les N minutes, ce que fait la personne, pour la répartition d'une journée entière).
+- Pertes entre deux étapes : saisies, sinon déduites des volumes. L'étape qui bloque : désignée à la main, sinon celle qui perd le plus, puis la plus lente.
+- Les irritants se rangent dans un des **trois leviers** de Première Ligne : temps (gestes inutiles), volume (plus de clients), transformation (mieux transformer).
+- Relevés : un signal sonore (et une vibration quand le téléphone le permet) à chaque relevé, écran gardé allumé tant que la page est ouverte.

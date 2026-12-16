@@ -84,6 +84,25 @@ export type FieldAuditDetail = {
   audit_date: string | null;
   status: AuditStatus;
   updated_at: string;
+  volume_period: "jour" | "semaine" | "mois";
+  sample_interval_minutes: number;
+  stages: {
+    id: string;
+    position: number;
+    name: string;
+    volume: number | null;
+    lost: number | null;
+    delay_days: number | null;
+    source: "observe" | "entretien" | "donnees" | null;
+    notes: string | null;
+    is_bottleneck: boolean;
+  }[];
+  samples: {
+    id: string;
+    sampled_at: string;
+    activity: string;
+    note: string | null;
+  }[];
   steps: {
     id: string;
     position: number;
@@ -101,6 +120,7 @@ export type FieldAuditDetail = {
     voice_transcript: string | null;
     prefilled_at: string | null;
     validated_at: string | null;
+    stage_id: string | null;
   }[];
   tools: {
     id: string;
@@ -117,6 +137,7 @@ export type FieldAuditDetail = {
     time_lost: number;
     frequency: number;
     ease: number;
+    lever: "temps" | "volume" | "transformation" | null;
   }[];
   ideas: { id: string; content: string }[];
   files: AuditFileView[];
@@ -129,17 +150,17 @@ export async function getFieldAudit(id: string): Promise<FieldAuditDetail | null
   const { data: auditRow } = await supabase
     .from("field_audits")
     .select(
-      "id, client_name, sector, headcount, flow_studied, contacts, context_notes, audit_date, status, updated_at",
+      "id, client_name, sector, headcount, flow_studied, contacts, context_notes, audit_date, status, updated_at, volume_period, sample_interval_minutes",
     )
     .eq("id", id)
     .maybeSingle();
   if (!auditRow) return null;
 
-  const [steps, tools, painPoints, ideas, files] = await Promise.all([
+  const [steps, tools, painPoints, ideas, files, stages, samples] = await Promise.all([
     supabase
       .from("field_audit_steps")
       .select(
-        "id, position, actor, gesture, tool, data_in_out, duration, frequency, pain_points, workarounds, captured_at, quick_note, tags, voice_transcript, prefilled_at, validated_at",
+        "id, position, actor, gesture, tool, data_in_out, duration, frequency, pain_points, workarounds, captured_at, quick_note, tags, voice_transcript, prefilled_at, validated_at, stage_id",
       )
       .eq("audit_id", id)
       .order("position")
@@ -151,7 +172,7 @@ export async function getFieldAudit(id: string): Promise<FieldAuditDetail | null
       .order("created_at"),
     supabase
       .from("field_audit_pain_points")
-      .select("id, description, time_lost, frequency, ease")
+      .select("id, description, time_lost, frequency, ease, lever")
       .eq("audit_id", id)
       .order("created_at"),
     supabase.from("field_audit_ideas").select("id, content").eq("audit_id", id).order("created_at"),
@@ -161,6 +182,17 @@ export async function getFieldAudit(id: string): Promise<FieldAuditDetail | null
       .eq("audit_id", id)
       .eq("uploaded", true)
       .order("created_at"),
+    supabase
+      .from("field_audit_stages")
+      .select("id, position, name, volume, lost, delay_days, source, notes, is_bottleneck")
+      .eq("audit_id", id)
+      .order("position")
+      .order("created_at"),
+    supabase
+      .from("field_audit_samples")
+      .select("id, sampled_at, activity, note")
+      .eq("audit_id", id)
+      .order("sampled_at"),
   ]);
 
   const fileRows = files.data ?? [];
@@ -178,6 +210,14 @@ export async function getFieldAudit(id: string): Promise<FieldAuditDetail | null
 
   return {
     ...auditRow,
+    // Postgres renvoie les numeric en texte : on les remet en nombres.
+    stages: (stages.data ?? []).map((st) => ({
+      ...st,
+      volume: toNumber(st.volume),
+      lost: toNumber(st.lost),
+      delay_days: toNumber(st.delay_days),
+    })),
+    samples: samples.data ?? [],
     steps: steps.data ?? [],
     tools: tools.data ?? [],
     painPoints: painPoints.data ?? [],
@@ -196,6 +236,12 @@ export async function getFieldAudit(id: string): Promise<FieldAuditDetail | null
   };
 }
 
+function toNumber(value: number | string | null): number | null {
+  if (value === null) return null;
+  const n = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
 /** Données du dossier d'audit à donner à Claude. */
 export function toDossierInput(detail: FieldAuditDetail): AuditDossierInput {
   const stepNumber = new Map(detail.steps.map((s, i) => [s.id, i + 1]));
@@ -211,6 +257,9 @@ export function toDossierInput(detail: FieldAuditDetail): AuditDossierInput {
     tools: detail.tools,
     painPoints: detail.painPoints,
     ideas: detail.ideas.map((i) => i.content),
+    stages: detail.stages,
+    volumePeriod: detail.volume_period,
+    samples: detail.samples,
     files: detail.files.map((f) => ({
       file_name: f.fileName,
       caption: f.caption,

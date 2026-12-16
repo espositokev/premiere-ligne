@@ -88,10 +88,14 @@ export function AutosaveField({
   placeholder,
   hint,
   className,
+  inputMode,
+  suffix,
 }: Target & {
   label: string;
   defaultValue: string | null;
   multiline?: boolean;
+  inputMode?: "decimal" | "numeric";
+  suffix?: string;
   type?: "text" | "date";
   placeholder?: string;
   hint?: ReactNode;
@@ -120,11 +124,15 @@ export function AutosaveField({
       {multiline ? (
         <Textarea {...common} rows={3} className="min-h-20" />
       ) : (
-        <Input
-          {...common}
-          type={type}
-          onChange={type === "date" ? (event) => save(event.currentTarget.value) : undefined}
-        />
+        <div className="flex items-center gap-2">
+          <Input
+            {...common}
+            type={type}
+            inputMode={inputMode}
+            onChange={type === "date" ? (event) => save(event.currentTarget.value) : undefined}
+          />
+          {suffix ? <span className="shrink-0 text-sm text-muted">{suffix}</span> : null}
+        </div>
       )}
       {hint ? <p className="text-xs text-muted">{hint}</p> : null}
     </div>

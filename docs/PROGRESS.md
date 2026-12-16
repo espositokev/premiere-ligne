@@ -215,3 +215,9 @@
 - ✅ Pré-remplissage des 8 points par l'IA, sans jamais écraser ce qui est écrit
 - ✅ Validation étape par étape, avec avancement
 - ⏳ Restitution au dirigeant (temps 2)
+
+## Étape 13 — Audits terrain : parcours, relevés, leviers
+
+- ✅ Vue parcours : volumes, pertes, délais, source, étape qui bloque, zoom terrain
+- ✅ Relevés de journée en plein écran, avec signal et répartition
+- ✅ Irritants rangés par levier (temps, volume, transformation), repris dans le dossier

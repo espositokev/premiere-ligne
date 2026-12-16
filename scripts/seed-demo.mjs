@@ -953,6 +953,7 @@ await must(
       time_lost: 4,
       frequency: 5,
       ease: 4,
+      lever: "temps",
     },
     {
       audit_id: auditRow.id,
@@ -960,6 +961,7 @@ await must(
       time_lost: 3,
       frequency: 4,
       ease: 5,
+      lever: "transformation",
     },
     {
       audit_id: auditRow.id,
@@ -967,9 +969,67 @@ await must(
       time_lost: 2,
       frequency: 2,
       ease: 3,
+      lever: "volume",
     },
   ]),
   "irritants d'audit",
+);
+await must(
+  db.from("field_audit_stages").insert([
+    {
+      audit_id: auditRow.id,
+      position: 1,
+      name: "Lead reçu",
+      volume: 120,
+      delay_days: 1,
+      source: "donnees",
+    },
+    {
+      audit_id: auditRow.id,
+      position: 2,
+      name: "Prospect rappelé",
+      volume: 96,
+      delay_days: 2,
+      source: "entretien",
+    },
+    {
+      audit_id: auditRow.id,
+      position: 3,
+      name: "Devis envoyé",
+      volume: 70,
+      delay_days: 6,
+      source: "observe",
+      is_bottleneck: true,
+      notes: "Pas de liste des devis en attente : les relances se font de mémoire le vendredi.",
+    },
+    { audit_id: auditRow.id, position: 4, name: "Vente signée", volume: 31, source: "donnees" },
+  ]),
+  "parcours d'audit",
+);
+await must(
+  db
+    .from("field_audit_samples")
+    .insert(
+      [
+        "ressaisie",
+        "appel_utile",
+        "ressaisie",
+        "recherche",
+        "admin",
+        "ressaisie",
+        "appel_utile",
+        "attente",
+        "ressaisie",
+        "appel_utile",
+        "recherche",
+        "pause",
+      ].map((activity, i) => ({
+        audit_id: auditRow.id,
+        activity,
+        sampled_at: auditClock(9 + Math.floor((i * 15) / 60), (i * 15) % 60),
+      })),
+    ),
+  "relevés d'audit",
 );
 await must(
   db.from("field_audit_ideas").insert([

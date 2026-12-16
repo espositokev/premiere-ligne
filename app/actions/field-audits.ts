@@ -12,8 +12,10 @@ import { AUDITS_BUCKET, ensureAuditsBucket } from "@/lib/data/field-audits";
 import {
   AUDIT_FILE_MAX_BYTES,
   AUDIT_FILE_TYPES,
+  isSampleActivity,
   isStepTag,
   mergeProposal,
+  type SampleActivity,
   STEP_FIELDS,
   stepDurations,
   toggleTag,
@@ -42,6 +44,19 @@ const dateOrNull = z
 const score = z.coerce.number().int().min(1, "Note de 1 à 5").max(5, "Note de 1 à 5");
 const feasibility = z.enum(["oui", "non", "a_verifier"]);
 
+/** Nombre facultatif (virgule française acceptée), positif ou nul. */
+const optionalNumber = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/\s/g, "").replace(",", "."))
+  .refine((v) => v === "" || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= 1e9), "Un nombre positif")
+  .transform((v) => (v === "" ? null : Number(v)));
+
+const emptyToNull = <T extends readonly [string, ...string[]]>(values: T) =>
+  z
+    .enum(["", ...values] as unknown as readonly [string, ...string[]])
+    .transform((v) => (v === "" ? null : (v as T[number])));
+
 /**
  * Champs modifiables un par un (enregistrement automatique), par table.
  * Toute autre colonne est refusée : on ne laisse jamais le navigateur choisir ce qu'il écrit.
@@ -59,6 +74,16 @@ const EDITABLE = {
     contacts: optionalText(2000),
     context_notes: optionalText(4000),
     audit_date: dateOrNull,
+    volume_period: z.enum(["jour", "semaine", "mois"]),
+    sample_interval_minutes: z.coerce.number().int().min(5).max(60),
+  },
+  field_audit_stages: {
+    name: z.string().trim().min(1, "Nommez l'étape").max(120, "120 caractères maximum"),
+    volume: optionalNumber,
+    lost: optionalNumber,
+    delay_days: optionalNumber,
+    source: emptyToNull(["observe", "entretien", "donnees"] as const),
+    notes: optionalText(2000),
   },
   field_audit_steps: {
     quick_note: optionalText(1000),
@@ -92,6 +117,7 @@ const EDITABLE = {
     time_lost: score,
     frequency: score,
     ease: score,
+    lever: emptyToNull(["temps", "volume", "transformation"] as const),
   },
   field_audit_ideas: {
     content: z.string().trim().min(1, "L'idée est vide").max(2000, "2 000 caractères maximum"),
@@ -235,18 +261,27 @@ export async function addAuditStep(_prev: FormState, formData: FormData): Promis
 export async function moveAuditStep(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireSuperAdmin();
   const parsed = z
-    .object({ id: uuidSchema, direction: z.enum(["up", "down"]) })
-    .safeParse({ id: formData.get("id"), direction: formData.get("direction") });
+    .object({
+      id: uuidSchema,
+      direction: z.enum(["up", "down"]),
+      table: z.enum(["field_audit_steps", "field_audit_stages"]),
+    })
+    .safeParse({
+      id: formData.get("id"),
+      direction: formData.get("direction"),
+      table: formData.get("table") ?? "field_audit_steps",
+    });
   if (!parsed.success) return formError("Demande invalide.");
+  const table = parsed.data.table;
   const supabase = await createClient();
   const { data: step } = await supabase
-    .from("field_audit_steps")
+    .from(table)
     .select("id, audit_id, position")
     .eq("id", parsed.data.id)
     .maybeSingle();
   if (!step) return formError("Étape introuvable.");
   const { data: steps } = await supabase
-    .from("field_audit_steps")
+    .from(table)
     .select("id, position")
     .eq("audit_id", step.audit_id)
     .order("position")
@@ -261,7 +296,7 @@ export async function moveAuditStep(_prev: FormState, formData: FormData): Promi
   for (const [i, s] of reordered.entries()) {
     if (s.position !== i + 1) {
       await supabase
-        .from("field_audit_steps")
+        .from(table)
         .update({ position: i + 1 })
         .eq("id", s.id);
     }
@@ -272,6 +307,8 @@ export async function moveAuditStep(_prev: FormState, formData: FormData): Promi
 
 const deletableTables = [
   "field_audit_steps",
+  "field_audit_stages",
+  "field_audit_samples",
   "field_audit_tools",
   "field_audit_pain_points",
   "field_audit_ideas",
@@ -475,10 +512,15 @@ export type CaptureResult = { ok: true; id: string } | { ok: false; message: str
 export async function captureAuditStep(input: {
   audit_id: string;
   quick_note: string;
+  stage_id?: string | null;
 }): Promise<CaptureResult> {
   await requireSuperAdmin();
   const parsed = z
-    .object({ audit_id: uuidSchema, quick_note: optionalText(1000) })
+    .object({
+      audit_id: uuidSchema,
+      quick_note: optionalText(1000),
+      stage_id: uuidSchema.nullable().optional(),
+    })
     .safeParse(input);
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? "Demande invalide." };
@@ -498,6 +540,7 @@ export async function captureAuditStep(input: {
       position: (last?.position ?? 0) + 1,
       captured_at: new Date().toISOString(),
       quick_note: parsed.data.quick_note,
+      stage_id: parsed.data.stage_id ?? null,
     })
     .select("id")
     .single();
@@ -673,4 +716,97 @@ export async function setAuditStepValidated(
   if (error || !data) return formError(UNEXPECTED_ERROR);
   revalidateAudit(data.audit_id);
   return formSuccess(parsed.data.validated === "1" ? "Étape validée" : "Étape rouverte");
+}
+
+/** Ajoute une étape au parcours (vue sur la durée). */
+export async function addAuditStage(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const parsed = z
+    .object({ audit_id: uuidSchema, name: EDITABLE.field_audit_stages.name })
+    .safeParse({ audit_id: formData.get("audit_id"), name: formData.get("name") ?? "" });
+  if (!parsed.success) return formError("Vérifiez les champs indiqués.", fieldErrors(parsed.error));
+  const supabase = await createClient();
+  const { data: last } = await supabase
+    .from("field_audit_stages")
+    .select("position")
+    .eq("audit_id", parsed.data.audit_id)
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { error } = await supabase
+    .from("field_audit_stages")
+    .insert({ ...parsed.data, position: (last?.position ?? 0) + 1 });
+  if (error) return formError(UNEXPECTED_ERROR);
+  revalidateAudit(parsed.data.audit_id);
+  return formSuccess("Étape du parcours ajoutée");
+}
+
+/** Désigne l'étape où ça bloque (une seule par parcours), ou retire la désignation. */
+export async function setStageBottleneck(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const parsed = z
+    .object({ id: uuidSchema, on: z.enum(["1", "0"]) })
+    .safeParse({ id: formData.get("id"), on: formData.get("on") });
+  if (!parsed.success) return formError("Demande invalide.");
+  const supabase = await createClient();
+  const { data: stage } = await supabase
+    .from("field_audit_stages")
+    .select("audit_id")
+    .eq("id", parsed.data.id)
+    .maybeSingle();
+  if (!stage) return formError("Étape introuvable.");
+  await supabase
+    .from("field_audit_stages")
+    .update({ is_bottleneck: false })
+    .eq("audit_id", stage.audit_id)
+    .eq("is_bottleneck", true);
+  if (parsed.data.on === "1") {
+    const { error } = await supabase
+      .from("field_audit_stages")
+      .update({ is_bottleneck: true })
+      .eq("id", parsed.data.id);
+    if (error) return formError(UNEXPECTED_ERROR);
+  }
+  revalidateAudit(stage.audit_id);
+  return formSuccess(parsed.data.on === "1" ? "Blocage indiqué" : "Blocage retiré");
+}
+
+/** Relevé de journée : ce que fait la personne observée, maintenant. */
+export async function recordAuditSample(input: {
+  audit_id: string;
+  activity: string;
+  note: string;
+}): Promise<CaptureResult> {
+  await requireSuperAdmin();
+  const parsed = z
+    .object({
+      audit_id: uuidSchema,
+      activity: z.string().refine(isSampleActivity, "Activité inconnue"),
+      note: optionalText(300),
+    })
+    .safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "Demande invalide." };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("field_audit_samples")
+    .insert({
+      audit_id: parsed.data.audit_id,
+      activity: parsed.data.activity as SampleActivity,
+      note: parsed.data.note,
+    })
+    .select("id")
+    .single();
+  if (error || !data) {
+    console.error("[audit terrain] relevé", error?.message);
+    return { ok: false, message: "Pas enregistré. Vérifiez la connexion et réessayez." };
+  }
+  revalidateAudit(parsed.data.audit_id);
+  return { ok: true, id: data.id };
+}
+
+/** Monter ou descendre une étape (bouton simple dans une page serveur). */
+export async function moveAuditOrder(formData: FormData): Promise<void> {
+  await moveAuditStep({ status: "idle" }, formData);
 }
