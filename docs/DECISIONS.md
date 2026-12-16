@@ -250,3 +250,11 @@ Fichiers : `components/brand/logo.tsx` (appli et site), `app/icon.svg` et `app/a
 
 - Une entreprise fictive « Concession Démo » (marquée `is_demo`) peut être créée en production par la mise en ligne (étape `demo`) : faux comptes `@demo.local` sans mot de passe ni boîte mail, aucun super admin créé, le super admin existant y est responsable. Relancer l'étape la recrée à neuf ; rien d'autre n'est touché.
 - Elle sert à voir l'application comme un client et à la montrer aux prospects. Elle est signalée « Démo » dans l'administration et ne compte pas dans les indicateurs de la plateforme. Pour voir l'appli comme un manager ou un commercial, on utilise « Voir en tant que » depuis la fiche d'un utilisateur de cet espace.
+
+## Étape 17 — Finitions de design (16 déc. 2026)
+
+- Accueil personnalisé (« Bonjour / Bonsoir {prénom} », heure de Paris) ; page commercial « Ta progression, {prénom} ».
+- Petit moment de réussite animé à la validation d'une évaluation et à la clôture d'un compte rendu (désactivé si l'appareil demande moins d'animations).
+- États vides illustrés (trois joueurs, badge fluo).
+- Recherche rapide Ctrl/⌘ K : pages, personnes suivies, compte.
+- Mode sombre limité à l'appli connectée (les pages publiques restent claires). Choix dans « Mon profil » : Clair (par défaut), Sombre, Comme mon appareil ; gardé dans un cookie `pl-theme` sur l'appareil. Nouveaux jetons `ink`, `brand`, `link`, `on-forest` ; les fonds vert forêt et le fluo ne changent pas.
