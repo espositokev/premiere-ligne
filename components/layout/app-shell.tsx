@@ -81,7 +81,7 @@ export function AppShell({
       {/* Barre latérale flottante (ordinateur) : une pilule d'icônes qui s'ouvre au survol. */}
       <aside
         aria-label="Barre latérale"
-        className="group/rail fixed top-1/2 left-4 z-30 hidden max-h-[calc(100dvh-2rem)] w-16 -translate-y-1/2 flex-col overflow-hidden rounded-[2rem] bg-forest py-3 text-bone shadow-[0_12px_40px_rgb(7_40_32/0.22)] transition-[width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-within:w-64 hover:w-64 motion-reduce:transition-none lg:flex"
+        className="group/rail fixed top-4 bottom-4 left-4 z-30 hidden w-16 flex-col overflow-hidden rounded-[2rem] bg-forest py-3 text-bone shadow-[0_12px_40px_rgb(7_40_32/0.22)] transition-[width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:w-64 has-[:focus-visible]:w-64 motion-reduce:transition-none lg:flex"
       >
         <div className="px-3">
           <Link
@@ -91,7 +91,7 @@ export function AppShell({
             className="flex h-10 items-center gap-3 rounded-(--radius-control) px-1"
           >
             <Logo variant="dark" kind="mark" className="h-8" />
-            <span className="flex min-w-0 flex-col leading-tight whitespace-nowrap opacity-0 transition-opacity duration-200 group-focus-within/rail:opacity-100 group-hover/rail:opacity-100">
+            <span className="flex min-w-0 flex-col leading-tight whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover/rail:opacity-100 group-has-[:focus-visible]/rail:opacity-100">
               <span className="font-display text-base font-bold">Première Ligne</span>
               <span className="truncate text-xs font-semibold text-fluo">{contextLabel}</span>
             </span>
@@ -123,7 +123,7 @@ export function AppShell({
             >
               {initials(userName)}
             </span>
-            <span className="truncate text-sm font-semibold whitespace-nowrap opacity-0 transition-opacity duration-200 group-focus-within/rail:opacity-100 group-hover/rail:opacity-100">
+            <span className="truncate text-sm font-semibold whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover/rail:opacity-100 group-has-[:focus-visible]/rail:opacity-100">
               {userName}
             </span>
           </p>
@@ -279,7 +279,7 @@ function initials(name: string): string {
 }
 
 const railLabelClass =
-  "whitespace-nowrap opacity-0 transition-opacity duration-200 group-focus-within/rail:opacity-100 group-hover/rail:opacity-100";
+  "whitespace-nowrap opacity-0 transition-opacity duration-200 group-has-[:focus-visible]/rail:opacity-100 group-hover/rail:opacity-100";
 
 function railItemClass(active: boolean) {
   return cn(
