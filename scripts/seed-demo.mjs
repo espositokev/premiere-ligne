@@ -1007,28 +1007,26 @@ await must(
   "parcours d'audit",
 );
 await must(
-  db
-    .from("field_audit_samples")
-    .insert(
-      [
-        "ressaisie",
-        "appel_utile",
-        "ressaisie",
-        "recherche",
-        "admin",
-        "ressaisie",
-        "appel_utile",
-        "attente",
-        "ressaisie",
-        "appel_utile",
-        "recherche",
-        "pause",
-      ].map((activity, i) => ({
-        audit_id: auditRow.id,
-        activity,
-        sampled_at: auditClock(9 + Math.floor((i * 15) / 60), (i * 15) % 60),
-      })),
-    ),
+  db.from("field_audit_samples").insert(
+    [
+      "ressaisie",
+      "appel_utile",
+      "ressaisie",
+      "recherche",
+      "admin",
+      "ressaisie",
+      "appel_utile",
+      "attente",
+      "ressaisie",
+      "appel_utile",
+      "recherche",
+      "pause",
+    ].map((activity, i) => ({
+      audit_id: auditRow.id,
+      activity,
+      sampled_at: auditClock(9 + Math.floor((i * 15) / 60), (i * 15) % 60),
+    })),
+  ),
   "relevés d'audit",
 );
 await must(
