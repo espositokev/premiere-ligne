@@ -8,7 +8,9 @@ export function greeting(firstName: string, now: Date): string {
       hour: "numeric",
       hourCycle: "h23",
       timeZone: "Europe/Paris",
-    }).format(now),
+    })
+      .formatToParts(now)
+      .find((part) => part.type === "hour")?.value ?? 12,
   );
   const word = hour >= 18 || hour < 4 ? "Bonsoir" : "Bonjour";
   const name = firstName.trim();
