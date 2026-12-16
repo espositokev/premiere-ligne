@@ -245,3 +245,8 @@ Fichiers : `components/brand/logo.tsx` (appli et site), `app/icon.svg` et `app/a
 - **Chiffre héros** : sur l'accueil (manager et responsable), la fiche d'un commercial et « Ma progression », la maîtrise s'affiche en grand sur fond vert, avec son évolution (30 jours pour une équipe ; depuis l'évaluation précédente pour un commercial) et une jauge en segments. Les autres indicateurs passent dans une bande discrète en dessous.
 - **Échelle des notes** : 0-1 rouge, 2 ambre, 3 vert, 4 vert foncé de la marque (au lieu du bleu de la spec §6.4), pour une seule famille de couleurs. Couleurs d'alerte alignées (rouge plus foncé, lisible en petit texte).
 - **Radar** : plus grand, libellés plus lisibles, et la balle fluo du logo posée sur la compétence la plus faible (rappelée dans la légende).
+
+## Espace démo en production (16 décembre 2026)
+
+- Une entreprise fictive « Concession Démo » (marquée `is_demo`) peut être créée en production par la mise en ligne (étape `demo`) : faux comptes `@demo.local` sans mot de passe ni boîte mail, aucun super admin créé, le super admin existant y est responsable. Relancer l'étape la recrée à neuf ; rien d'autre n'est touché.
+- Elle sert à voir l'application comme un client et à la montrer aux prospects. Elle est signalée « Démo » dans l'administration et ne compte pas dans les indicateurs de la plateforme. Pour voir l'appli comme un manager ou un commercial, on utilise « Voir en tant que » depuis la fiche d'un utilisateur de cet espace.

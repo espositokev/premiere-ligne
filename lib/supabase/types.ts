@@ -35,6 +35,7 @@ type OrganizationRow = {
   archived_at: string | null;
   ai_plan: AiPlan;
   ai_plan_updated_at: string | null;
+  is_demo: boolean;
   created_by: string | null;
   created_at: string;
   updated_at: string | null;
@@ -594,6 +595,7 @@ export type Database = {
           | "archived_at"
           | "ai_plan"
           | "ai_plan_updated_at"
+          | "is_demo"
         >;
         Update: Partial<OrganizationRow>;
         Relationships: [];

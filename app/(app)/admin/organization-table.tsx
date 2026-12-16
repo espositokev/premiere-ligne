@@ -19,7 +19,10 @@ const STATUS_TONES = { actif: "success", suspendu: "warning", archive: "muted" }
 export async function OrganizationTable() {
   const supabase = await createClient();
   const [{ data: organizations }, { data: memberships }] = await Promise.all([
-    supabase.from("organizations").select("id, name, slug, status, created_at").order("name"),
+    supabase
+      .from("organizations")
+      .select("id, name, slug, status, is_demo, created_at")
+      .order("name"),
     supabase.from("memberships").select("organization_id, role").eq("active", true),
   ]);
 
@@ -40,6 +43,7 @@ export async function OrganizationTable() {
                   <Badge tone={STATUS_TONES[organization.status]}>
                     {STATUS_LABELS[organization.status]}
                   </Badge>
+                  {organization.is_demo ? <Badge tone="accent">Démo</Badge> : null}
                 </span>
                 <span className="mt-1 block text-sm text-muted">
                   {count("org_admin")} responsable{count("org_admin") > 1 ? "s" : ""} ·{" "}

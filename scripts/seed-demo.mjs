@@ -12,6 +12,12 @@
  *   les statuts, des demandes, des actions (certaines en retard), des séances de Dojo ;
  * - « Démo Services B2B » (socle général) : 1 manager et 3 commerciaux, pour vérifier l'isolation.
  * Les dates sont calculées à partir d'aujourd'hui. Relancer le script recrée tout à neuf.
+ *
+ * Mode « espace démo en production » (DEMO_MODE=production, DEMO_OWNER_EMAIL=…) : crée seulement
+ * « Concession Démo » avec ses faux comptes (@demo.local, sans mot de passe, injoignables), marque
+ * l'entreprise comme démo et y ajoute le super admin existant comme responsable. Aucun super admin
+ * n'est créé, aucune autre donnée n'est touchée : la remise à zéro ne vise que cette entreprise et
+ * les comptes @demo.local.
  */
 import { createClient } from "@supabase/supabase-js";
 
@@ -32,7 +38,13 @@ if (!url || !key) {
   console.error("NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont nécessaires.");
   process.exit(1);
 }
-if (/supabase\.co/.test(url) && process.env.ALLOW_DEMO_SEED !== "1") {
+const PROD = process.env.DEMO_MODE === "production";
+const OWNER_EMAIL = process.env.DEMO_OWNER_EMAIL?.trim().toLowerCase();
+if (PROD && (!OWNER_EMAIL || WORST)) {
+  console.error("Mode production : DEMO_OWNER_EMAIL est nécessaire (et jamais DEMO_DATA=pire).");
+  process.exit(1);
+}
+if (/supabase\.co/.test(url) && process.env.ALLOW_DEMO_SEED !== "1" && !PROD) {
   console.error(
     "Base distante détectée : refus par sécurité (ALLOW_DEMO_SEED=1 pour forcer une base de test).",
   );
@@ -73,7 +85,7 @@ async function must(promise, label) {
 // Remise à zéro des données de démonstration
 // ---------------------------------------------------------------------------
 
-const DEMO_SLUGS = ["concession-demo", "demo-services-b2b"];
+const DEMO_SLUGS = PROD ? ["concession-demo"] : ["concession-demo", "demo-services-b2b"];
 async function reset() {
   const { data: orgs } = await db.from("organizations").select("id").in("slug", DEMO_SLUGS);
   for (const org of orgs ?? []) {
@@ -85,7 +97,7 @@ async function reset() {
     const { error } = await db.rpc("purge_organization", { org: org.id });
     if (error) console.warn("purge :", error.message);
   }
-  await db.from("field_audits").delete().like("client_name", "%(démo)%");
+  if (!PROD) await db.from("field_audits").delete().like("client_name", "%(démo)%");
   const { data: list } = await db.auth.admin.listUsers({ perPage: 1000 });
   for (const user of list?.users ?? []) {
     if (user.email?.endsWith("@demo.local")) {
@@ -276,7 +288,19 @@ async function coaching(org, input) {
 await reset();
 console.log("→ données de démonstration remises à zéro");
 
-const adminId = await user("admin@demo.local", "Kevin", "Esposito", true);
+const adminId = PROD
+  ? (
+      await must(
+        db
+          .from("profiles")
+          .select("id")
+          .ilike("email", OWNER_EMAIL)
+          .eq("is_super_admin", true)
+          .single(),
+        `super admin ${OWNER_EMAIL}`,
+      )
+    ).id
+  : await user("admin@demo.local", "Kevin", "Esposito", true);
 
 const org = await organization(
   WORST ? "Groupe Automobiles Garonne-Atlantique · Site de Mérignac" : "Concession Démo",
@@ -823,6 +847,14 @@ await must(
   );
   void validated;
   console.log("→ analyses d'appels : 1 validée, 1 à débriefer (envoyée par Léo)");
+}
+
+if (PROD) {
+  // L'espace démo est marqué comme tel, et le super admin y entre comme responsable.
+  await must(db.from("organizations").update({ is_demo: true }).eq("id", org.id), "espace démo");
+  await member(org.id, adminId, "org_admin", { job_title: "Première Ligne" });
+  console.log(`✓ Espace démo prêt en production. Responsable : ${OWNER_EMAIL}`);
+  process.exit(0);
 }
 
 const b2b = await organization("Démo Services B2B", "demo-services-b2b", "Vente — socle général");

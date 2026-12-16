@@ -10,12 +10,14 @@ export async function getPlatformStats() {
 
   const [{ data: organizations }, { count: activeUsers }, { count: pendingInvitations }] =
     await Promise.all([
-      supabase.from("organizations").select("id, status"),
+      // L'espace démo et ses comptes fictifs ne comptent pas dans les indicateurs.
+      supabase.from("organizations").select("id, status").eq("is_demo", false),
       supabase
         .from("profiles")
         .select("id", { count: "exact", head: true })
         .gte("last_seen_at", thirtyDaysAgo)
-        .eq("is_super_admin", false),
+        .eq("is_super_admin", false)
+        .not("email", "like", "%@demo.local"),
       supabase
         .from("invitations")
         .select("id", { count: "exact", head: true })
@@ -50,7 +52,11 @@ export async function getOrganizationActivity(): Promise<OrganizationActivity[]>
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 86_400_000).toISOString();
   const [{ data: organizations }, { data: members }, { data: coachings }, { data: evaluations }] =
     await Promise.all([
-      supabase.from("organizations").select("id, name, slug, status").order("name"),
+      supabase
+        .from("organizations")
+        .select("id, name, slug, status")
+        .eq("is_demo", false)
+        .order("name"),
       supabase
         .from("memberships")
         .select("organization_id, active, profiles!inner(last_seen_at)")

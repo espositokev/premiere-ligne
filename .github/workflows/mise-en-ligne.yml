@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       etapes:
-        description: "Étapes à lancer (migrations,auth,gabarit,vercel,admin,deploiement)"
+        description: "Étapes à lancer (migrations,auth,gabarit,vercel,admin,demo,deploiement)"
         default: "migrations,auth,vercel,admin,deploiement"
       email_admin:
         description: "Email du super admin"
@@ -149,7 +149,7 @@ jobs:
 
       - name: Clés Supabase (masquées)
         id: keys
-        if: contains(env.ETAPES, 'vercel') || contains(env.ETAPES, 'admin')
+        if: contains(env.ETAPES, 'vercel') || contains(env.ETAPES, 'admin') || contains(env.ETAPES, 'demo')
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
@@ -206,9 +206,9 @@ jobs:
           done
 
       - uses: pnpm/action-setup@v4
-        if: contains(env.ETAPES, 'admin')
+        if: contains(env.ETAPES, 'admin') || contains(env.ETAPES, 'demo')
       - uses: actions/setup-node@v4
-        if: contains(env.ETAPES, 'admin')
+        if: contains(env.ETAPES, 'admin') || contains(env.ETAPES, 'demo')
         with:
           node-version: 22
           cache: pnpm
@@ -221,6 +221,17 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           node scripts/create-super-admin.mjs "$EMAIL_ADMIN" "Kevin" "Esposito"
+
+      - name: Espace démo (entreprise fictive « Concession Démo »)
+        if: contains(env.ETAPES, 'demo')
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://${{ env.PROJECT_REF }}.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ steps.keys.outputs.service }}
+          DEMO_MODE: production
+          DEMO_OWNER_EMAIL: ${{ inputs.email_admin }}
+        run: |
+          pnpm install --frozen-lockfile
+          node scripts/seed-demo.mjs
 
       - name: Redéployer la production
         if: contains(env.ETAPES, 'deploiement')
