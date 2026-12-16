@@ -7,6 +7,7 @@ import { deleteAuditItem, setFieldAuditStatus } from "@/app/actions/field-audits
 import { AddIdeaForm, AddPainPointForm, AddToolForm } from "@/components/audits/add-forms";
 import { AutosaveField, AutosaveSelect, ScorePicker } from "@/components/audits/autosave";
 import { CopyButton } from "@/components/audits/copy-button";
+import { DeleteAuditForm } from "@/components/audits/delete-audit-form";
 import { FlowsOverview } from "@/components/audits/flows-overview";
 import { Suggestions } from "@/components/audits/suggestions";
 import { FileGallery } from "@/components/audits/file-gallery";
@@ -197,6 +198,9 @@ export default async function FieldAuditPage({
                   variant="ghost"
                 />
               ) : null}
+              <div className="border-t border-line pt-3">
+                <DeleteAuditForm auditId={detail.id} clientName={detail.client_name} />
+              </div>
             </Card>
           </aside>
         </div>

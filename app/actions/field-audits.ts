@@ -968,3 +968,53 @@ export async function handleSuggestion(_prev: FormState, formData: FormData): Pr
   if (dismissed) return formSuccess("Écarté");
   return formSuccess(type === "pain" ? "Ajouté aux irritants" : "Ajouté aux idées");
 }
+
+/**
+ * Supprime un audit et tout ce qu'il contient (flux, notes, irritants, fichiers). Il faut
+ * retaper le nom du client pour confirmer : c'est définitif.
+ */
+export async function deleteFieldAudit(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireSuperAdmin();
+  const id = uuidSchema.safeParse(formData.get("id"));
+  if (!id.success) return formError("Demande invalide.");
+  const supabase = await createClient();
+  const { data: row } = await supabase
+    .from("field_audits")
+    .select("id, client_name")
+    .eq("id", id.data)
+    .maybeSingle();
+  if (!row) return formError("Audit introuvable.");
+  const typed = String(formData.get("confirmation") ?? "")
+    .trim()
+    .toLocaleLowerCase("fr");
+  if (typed !== row.client_name.trim().toLocaleLowerCase("fr")) {
+    return formError("Vérifiez les champs indiqués.", {
+      confirmation: "Tapez exactement le nom du client pour confirmer.",
+    });
+  }
+
+  // Les fichiers de l'audit (photos, notes vocales) : effacés de l'espace privé d'abord.
+  const storage = createServiceClient().storage.from(AUDITS_BUCKET);
+  const { data: files } = await storage.list(row.id, { limit: 1000 });
+  if (files && files.length > 0) {
+    const { error: removeError } = await storage.remove(files.map((f) => `${row.id}/${f.name}`));
+    if (removeError) {
+      console.error("[audit terrain] suppression des fichiers", removeError.message);
+      return formError(UNEXPECTED_ERROR);
+    }
+  }
+  const { error } = await supabase.from("field_audits").delete().eq("id", row.id);
+  if (error) {
+    console.error("[audit terrain] suppression", error.message);
+    return formError(UNEXPECTED_ERROR);
+  }
+  await audit({
+    action: "field_audit.deleted",
+    actorUserId: user.id,
+    targetType: "field_audit",
+    targetId: row.id,
+    details: { client: row.client_name },
+  });
+  revalidatePath("/admin/audits");
+  redirect("/admin/audits");
+}

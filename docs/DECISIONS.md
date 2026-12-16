@@ -238,3 +238,4 @@ Fichiers : `components/brand/logo.tsx` (appli et site), `app/icon.svg` et `app/a
 - Le « zoom terrain » d'une étape de parcours ouvre (ou crée) une observation en direct rattachée à cette étape.
 - **Synthèse** : les flux font remonter des propositions (étapes étiquetées Irritant, Ressaisie, Attente ou Idée ; étape qui bloque ; activité inutile à 15 % ou plus d'une journée relevée). On les ajoute aux irritants ou aux idées, ou on les écarte ; une proposition traitée n'est plus reproposée. On peut toujours ajouter un irritant ou une idée à la main (vu hors flux).
 - Le dossier pour Claude a une partie par flux. Les données déjà saisies ont été rangées dans des flux par la migration.
+- Un audit peut être **supprimé** par le super admin (notes internes rattachées à lui seul) : il faut retaper le nom du client ; ses flux, notes, irritants, idées et fichiers sont effacés, et la suppression est journalisée. Archiver reste possible pour garder une trace.

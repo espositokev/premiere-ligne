@@ -63,6 +63,17 @@ test.describe("Audits terrain (super admin)", () => {
     await expect(dossier).toContainText("Recopie le lead du site dans le logiciel");
     await expect(dossier).toContainText("| 1 | Ressaisie des leads | 5/5 | 3/5 | 3/5 | 45 |");
     await expect(page.getByRole("link", { name: "Télécharger (.md)" })).toBeVisible();
+
+    // Suppression : il faut retaper le nom du client, puis l'audit disparaît de la liste.
+    await page.getByRole("link", { name: "Contexte et outils" }).click();
+    await page.getByRole("button", { name: "Supprimer l'audit" }).click();
+    await page.getByLabel(/Tapez « Concession/).fill("autre chose");
+    await page.getByRole("button", { name: "Supprimer définitivement" }).click();
+    await expect(page.getByText("Tapez exactement le nom du client pour confirmer.")).toBeVisible();
+    await page.getByLabel(/Tapez « Concession/).fill(`Concession ${id}`);
+    await page.getByRole("button", { name: "Supprimer définitivement" }).click();
+    await expect(page).toHaveURL(/\/admin\/audits$/);
+    await expect(page.getByText(`Concession ${id}`)).toHaveCount(0);
   });
 
   test("mode terrain : notes en flux, pré-remplissage puis validation", async ({ page }) => {

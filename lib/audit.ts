@@ -13,6 +13,7 @@ export type AuditAction =
   | "ai_instructions.updated"
   | "field_audit.created"
   | "field_audit.status_changed"
+  | "field_audit.deleted"
   | "call_analysis.started"
   | "call_analysis.validated"
   | "call_analysis.deleted"

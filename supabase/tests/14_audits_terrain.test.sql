@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000001', 'super@test.local'),
@@ -49,13 +49,21 @@ select throws_ok(
      values ('f0000000-0000-0000-0000-000000000001', 'Note hors échelle', 9) $$,
   '23514', null, 'une note d''irritant reste entre 1 et 5');
 select is((select count(*)::int from public.field_audits), 1, 'le super admin voit ses audits');
-select throws_ok(
-  $$ delete from public.field_audits where id = 'f0000000-0000-0000-0000-000000000001' $$,
-  '42501', null, 'un audit ne se supprime pas (on l''archive)');
+insert into public.field_audits (id, client_name)
+values ('f0000000-0000-0000-0000-000000000009', 'Audit à supprimer');
+select lives_ok(
+  $$ delete from public.field_audits where id = 'f0000000-0000-0000-0000-000000000009' $$,
+  'le super admin supprime un audit');
+select is(
+  (select count(*)::int from public.field_audits where id = 'f0000000-0000-0000-0000-000000000009'),
+  0, 'l''audit supprimé a disparu');
 select pg_temp.logout();
 
 -- Un administrateur d'entreprise n'y a aucun accès.
 select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
+select is_empty(
+  $$ delete from public.field_audits where id = 'f0000000-0000-0000-0000-000000000001' returning id $$,
+  'un administrateur d''entreprise ne supprime pas un audit');
 select is((select count(*)::int from public.field_audits), 0, 'un administrateur d''entreprise ne voit aucun audit');
 select is((select count(*)::int from public.field_audit_steps), 0, 'ni les étapes observées');
 select is((select count(*)::int from public.field_audit_pain_points), 0, 'ni les irritants');

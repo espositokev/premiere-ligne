@@ -9,6 +9,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   "ai_instructions.updated": "Consignes IA modifiées",
   "field_audit.created": "Audit terrain créé",
   "field_audit.status_changed": "État d'un audit terrain changé",
+  "field_audit.deleted": "Audit terrain supprimé",
   "call_analysis.started": "Analyse d'appel lancée",
   "call_analysis.validated": "Bilan d'appel validé",
   "call_analysis.deleted": "Analyse d'appel supprimée",
