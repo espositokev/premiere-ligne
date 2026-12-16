@@ -29,7 +29,7 @@ export function CallAnalysisList({
   hrefFor: (a: CallAnalysisSummary) => string;
 }) {
   return (
-    <ul className="divide-y divide-line rounded-(--radius-card) border border-line bg-surface">
+    <ul className="pl-stagger divide-y divide-line rounded-(--radius-card) border border-line bg-surface">
       {analyses.map((a) => (
         <li key={a.id}>
           <Link href={hrefFor(a)} className="flex items-center gap-3 p-4 hover:bg-bone/60">

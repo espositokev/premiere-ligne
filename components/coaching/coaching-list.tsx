@@ -34,7 +34,7 @@ export function CoachingList({
   showCoach?: boolean;
 }) {
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface">
+    <ul className="pl-stagger divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface">
       {coachings.map((c) => {
         const status = displayStatus(c, now);
         const days = status === "a_rediger" ? daysSinceEnd(c, now) : 0;

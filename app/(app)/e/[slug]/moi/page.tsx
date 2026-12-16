@@ -8,6 +8,7 @@ import { CallAnalysisList } from "@/components/calls/call-analysis-list";
 import { EvaluationHistory } from "@/components/evaluation/evaluation-history";
 import { MemberProgress } from "@/components/evaluation/member-progress";
 import { HeroStat, StatStrip } from "@/components/dashboard/hero-stat";
+import { SinceLastVisit } from "@/components/dashboard/since-last-visit";
 import { RepTodo, type TodoItem } from "@/components/evaluation/rep-todo";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/form-controls";
@@ -149,6 +150,12 @@ export default async function MyProgressPage({ params, searchParams }: PageProps
       ) : (
         <>
           <div className="flex flex-col gap-3">
+            {progress.mastery !== null && context.membershipId ? (
+              <SinceLastVisit
+                storageKey={`pl-maitrise:${context.membershipId}`}
+                mastery={progress.mastery}
+              />
+            ) : null}
             <HeroStat
               label="Ta maîtrise"
               value={progress.mastery === null ? "–" : `${progress.mastery} %`}

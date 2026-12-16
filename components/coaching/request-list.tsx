@@ -32,7 +32,7 @@ export function ManagerRequestList({
   requests: CoachingRequestSummary[];
 }) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="pl-stagger flex flex-col gap-3">
       {requests.map((r) => (
         <li key={r.id}>
           <Card className="flex flex-col gap-3">

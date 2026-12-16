@@ -23,7 +23,7 @@ export function SessionList({
   showDojo?: boolean;
 }) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="pl-stagger flex flex-col gap-3">
       {sessions.map((s) => (
         <li key={s.id}>
           <Card className="flex flex-col gap-2">

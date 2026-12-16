@@ -10,6 +10,7 @@ import {
 } from "recharts";
 
 import { weakestRadarIndex, type RadarPoint } from "@/lib/domain/evaluation";
+import { useReducedMotion } from "@/lib/hooks/motion";
 
 type TickProps = {
   x?: number | string;
@@ -87,6 +88,8 @@ export function SkillRadar({
       <circle key={`dot-${index}`} cx={cx} cy={cy} r={3} fill="var(--color-brand)" />
     );
   const hasSelf = points.some((p) => p.self !== null);
+  // La forme part du centre et s'étire vers les notes ; elle se transforme si les notes changent.
+  const reduced = useReducedMotion();
 
   return (
     <figure>
@@ -112,13 +115,16 @@ export function SkillRadar({
             ) : null}
             <Radar
               dataKey="current"
+              animationBegin={120}
+              animationDuration={650}
+              animationEasing="ease-out"
               stroke="var(--color-brand)"
               strokeWidth={2.5}
               strokeLinejoin="round"
               fill="var(--color-fluo)"
               fillOpacity={0.45}
               dot={renderDot}
-              isAnimationActive={false}
+              isAnimationActive={!reduced}
             />
             {hasSelf ? (
               <Radar
@@ -145,7 +151,7 @@ export function SkillRadar({
         ) : null}
         {hasSelf ? (
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0 w-4 border-t-2 border-dashed border-forest-deep" /> {selfLabel}
+            <span className="h-0 w-4 border-t-2 border-dashed border-ink" /> {selfLabel}
           </span>
         ) : null}
         {weakestLabel ? (

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const toneClasses: Record<LevelTone, string> = {
   low: "bg-level-low text-white",
-  mid: "bg-level-mid text-ink",
+  mid: "bg-level-mid text-forest-deep",
   good: "bg-level-good text-white",
   expert: "bg-level-expert text-white",
   none: "bg-level-none/25 text-muted",

@@ -27,7 +27,7 @@ export function RepTodo({ items }: { items: TodoItem[] }) {
       <h2 id="todo-title" className="mb-3 text-lg font-semibold">
         À faire pour toi
       </h2>
-      <ul className="flex flex-col gap-2">
+      <ul className="pl-stagger flex flex-col gap-2">
         {items.map((item) => {
           const Icon = ICONS[item.icon];
           return (

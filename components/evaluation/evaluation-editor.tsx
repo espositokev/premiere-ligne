@@ -267,6 +267,7 @@ export function EvaluationEditor(props: Props) {
                             className="mt-3"
                             labelledBy={`skill-${skill.id}`}
                             value={score}
+                            previous={previous}
                             onChange={(value) => update(skill.id, { score: value })}
                           />
                           {score !== null ? (

@@ -1,8 +1,9 @@
 import { ChevronRight, FilePen, MessageCircleQuestion, UserRoundSearch } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+
+import { SwipeRow } from "./swipe-row";
 
 export type TodayItem = {
   key: string;
@@ -14,6 +15,8 @@ export type TodayItem = {
   urgent?: boolean;
   href: string;
 };
+
+const ACTIONS = { report: "Rédiger", follow: "Planifier", request: "Répondre" } as const;
 
 const ICONS = {
   report: FilePen,
@@ -34,19 +37,20 @@ export function TodayList({ items, empty }: { items: TodayItem[]; empty: ReactNo
     );
   }
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface">
+    <ul className="pl-stagger divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface">
       {items.map((item) => {
         const Icon = ICONS[item.kind];
         return (
           <li key={item.key}>
-            <Link
+            <SwipeRow
               href={item.href}
-              className="flex min-h-16 items-center gap-3 px-4 py-3 transition-[background-color,transform] duration-100 ease-out hover:bg-bone active:scale-[0.99] active:bg-bone motion-reduce:active:scale-100"
+              action={ACTIONS[item.kind]}
+              className="relative flex min-h-16 items-center gap-3 bg-surface px-4 py-3 transition-[background-color,transform] duration-100 ease-out hover:bg-bone active:bg-bone"
             >
               <span
                 className={cn(
                   "inline-flex size-10 shrink-0 items-center justify-center rounded-full",
-                  item.urgent ? "bg-danger/10 text-danger" : "bg-forest/[0.06] text-brand",
+                  item.urgent ? "bg-danger/10 text-danger" : "bg-brand/[0.06] text-brand",
                 )}
               >
                 <Icon aria-hidden="true" className="size-5" />
@@ -66,7 +70,7 @@ export function TodayList({ items, empty }: { items: TodayItem[]; empty: ReactNo
                 {item.aside}
               </span>
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-subtle" />
-            </Link>
+            </SwipeRow>
           </li>
         );
       })}

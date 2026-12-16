@@ -297,3 +297,99 @@
   border-color: var(--pl-line) !important;
   border-radius: var(--radius-control);
 }
+
+/* Micro-animations : courtes (≤ 400 ms), coupées si l'appareil demande moins d'animations. */
+@keyframes pl-segment-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+.pl-segment {
+  transform-origin: left;
+  animation: pl-segment-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.pl-stagger > * {
+  animation: pl-rise 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.pl-stagger > :nth-child(2) {
+  animation-delay: 30ms;
+}
+.pl-stagger > :nth-child(3) {
+  animation-delay: 60ms;
+}
+.pl-stagger > :nth-child(4) {
+  animation-delay: 90ms;
+}
+.pl-stagger > :nth-child(5) {
+  animation-delay: 120ms;
+}
+.pl-stagger > :nth-child(n + 6) {
+  animation-delay: 150ms;
+}
+
+@keyframes pl-level-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pl-success) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+.pl-level-pulse {
+  animation: pl-level-pulse 600ms ease-out 1;
+}
+
+@keyframes pl-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.pl-pop {
+  animation: pl-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pl-check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+.pl-check-draw {
+  stroke-dasharray: 24;
+  animation: pl-check-draw 300ms 80ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pl-complete-out {
+  to {
+    opacity: 0.4;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+.pl-complete {
+  animation: pl-complete-out 360ms 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-segment,
+  .pl-stagger > *,
+  .pl-level-pulse,
+  .pl-pop,
+  .pl-check-draw,
+  .pl-complete {
+    animation: none;
+  }
+}

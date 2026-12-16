@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { Trend } from "@/lib/domain/evaluation";
+import { CountUp } from "@/components/ui/count-up";
 import { cn } from "@/lib/utils";
 
 const SEGMENTS = 10;
@@ -38,7 +39,7 @@ export function HeroStat({
       <p className="text-sm font-semibold text-fluo">{label}</p>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <p className="font-display text-5xl leading-none font-bold tracking-[-0.03em] tabular-nums sm:text-6xl">
-          {value}
+          <CountUp value={value} />
         </p>
         {change ? (
           <p className="flex items-center gap-1 text-sm font-semibold text-fluo">
@@ -51,10 +52,14 @@ export function HeroStat({
       {share !== null ? (
         <div aria-hidden="true" className="flex h-2 gap-1">
           {Array.from({ length: SEGMENTS }, (_, i) => (
-            <span
-              key={i}
-              className={cn("flex-1 rounded-full", i < filled ? "bg-fluo" : "bg-on-forest/15")}
-            />
+            <span key={i} className="flex-1 overflow-hidden rounded-full bg-on-forest/15">
+              {i < filled ? (
+                <span
+                  className="pl-segment block h-full rounded-full bg-fluo"
+                  style={{ animationDelay: `${150 + i * 45}ms` }}
+                />
+              ) : null}
+            </span>
           ))}
         </div>
       ) : null}

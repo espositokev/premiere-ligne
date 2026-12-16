@@ -18,6 +18,7 @@ import {
   quickTransitions,
   type ActionStatus,
 } from "@/lib/domain/actions";
+import { haptic } from "@/lib/hooks/motion";
 import { cn } from "@/lib/utils";
 
 import { ActionForm, type SkillGroup } from "./action-form";
@@ -36,6 +37,7 @@ function StatusButton({
   label,
   primary,
   icon: Icon,
+  onSubmit,
 }: {
   slug: string;
   actionId: string;
@@ -43,9 +45,10 @@ function StatusButton({
   label: string;
   primary?: boolean;
   icon?: typeof Check;
+  onSubmit?: () => void;
 }) {
   return (
-    <form action={setActionStatus}>
+    <form action={setActionStatus} onSubmit={onSubmit}>
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="action_id" value={actionId} />
       <input type="hidden" name="status" value={status} />
@@ -81,6 +84,8 @@ export function ActionCard({
 }) {
   const [editing, setEditing] = useState(false);
   const [menu, setMenu] = useState(false);
+  // « C'est fait » : la coche se dessine, puis la carte s'efface vers le bas avant de rejoindre « Faites ».
+  const [completing, setCompleting] = useState(false);
   const overdue = isOverdue(action, today);
   const soon = isDueSoon(action, today);
   const closed = action.status === "faite" || action.status === "abandonnee";
@@ -105,9 +110,29 @@ export function ActionCard({
 
   return (
     <article
-      className={cn("rounded-(--radius-card) border border-line bg-surface p-4")}
+      className={cn(
+        "relative rounded-(--radius-card) border bg-surface p-4 transition-colors duration-200",
+        completing ? "pl-complete border-success" : "border-line",
+      )}
       data-action={action.title}
     >
+      {completing ? (
+        <span
+          aria-hidden="true"
+          className="pl-pop absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-forest text-fluo"
+        >
+          <svg viewBox="0 0 24 24" className="size-5" fill="none">
+            <path
+              className="pl-check-draw"
+              d="M5 12.5l4.5 4.5L19 7.5"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      ) : null}
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           {showSubject ? (
@@ -178,6 +203,16 @@ export function ActionCard({
             label={QUICK[status][self ? "self" : "other"]}
             icon={QUICK[status].icon}
             primary={status === "faite"}
+            onSubmit={
+              status === "faite"
+                ? () => {
+                    haptic(12);
+                    setCompleting(true);
+                    // Si l'enregistrement échoue, la carte reprend son aspect normal.
+                    window.setTimeout(() => setCompleting(false), 2500);
+                  }
+                : undefined
+            }
           />
         ))}
         <Button

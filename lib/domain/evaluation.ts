@@ -229,3 +229,8 @@ export function weakestRadarIndex(points: RadarPoint[]): number | null {
   });
   return best;
 }
+
+/** Une note passe le cap de la maîtrise (3 ou 4) alors que la précédente était en dessous. */
+export function crossesMastery(previous: number | undefined, next: number | null): boolean {
+  return previous !== undefined && previous < 3 && next !== null && next >= 3;
+}

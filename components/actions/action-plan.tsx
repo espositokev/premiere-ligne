@@ -107,7 +107,7 @@ export function ActionPlan({
           <summary className="cursor-pointer text-sm font-semibold text-muted">
             Faites ({groups.done.length})
           </summary>
-          <ul className="mt-3 flex flex-col gap-3">{groups.done.map(card)}</ul>
+          <ul className="pl-stagger mt-3 flex flex-col gap-3">{groups.done.map(card)}</ul>
         </details>
       ) : null}
       {groups.abandoned.length ? (
@@ -115,7 +115,7 @@ export function ActionPlan({
           <summary className="cursor-pointer text-sm font-semibold text-muted">
             Abandonnées ({groups.abandoned.length})
           </summary>
-          <ul className="mt-3 flex flex-col gap-3">{groups.abandoned.map(card)}</ul>
+          <ul className="pl-stagger mt-3 flex flex-col gap-3">{groups.abandoned.map(card)}</ul>
         </details>
       ) : null}
     </div>
@@ -138,7 +138,7 @@ function Section({
       <h2 className={`mb-3 text-lg font-semibold ${danger ? "text-danger" : ""}`}>
         {title} <span className="text-muted">({count})</span>
       </h2>
-      <ul className="flex flex-col gap-3">{children}</ul>
+      <ul className="pl-stagger flex flex-col gap-3">{children}</ul>
     </section>
   );
 }
