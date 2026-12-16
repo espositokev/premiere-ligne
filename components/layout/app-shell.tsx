@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { signOut } from "@/app/actions/auth";
 import { Logo } from "@/components/brand/logo";
@@ -156,48 +156,79 @@ export function AppShell({
 
         {banner}
 
-        <main className="flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12">
+        <main className="flex-1 px-4 pt-6 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-10 lg:pt-10 lg:pb-12">
           <div className="mx-auto w-full max-w-5xl">{children}</div>
         </main>
 
-        {/* Barre d'onglets (mobile) */}
+        {/* Barre d'onglets flottante (mobile) */}
         {mobileNav.length > 1 ? (
-          <nav
-            aria-label="Navigation principale"
-            className="fixed inset-x-0 bottom-0 z-20 border-t border-line/60 bg-surface/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 lg:hidden [@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
-          >
-            <ul className="mx-auto flex max-w-lg">
-              {mobileNav.map((item) => {
-                const Icon = ICONS[item.icon];
-                const active = item.href === currentHref;
-                return (
-                  <li key={item.href} className="flex-1">
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold",
-                        active ? "text-forest-deep" : "text-muted",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
-                          active && "bg-fluo",
-                        )}
-                      >
-                        <Icon aria-hidden="true" className="size-5" />
-                      </span>
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+          <FloatingTabBar nav={mobileNav} currentHref={currentHref} pathname={pathname} />
         ) : null}
       </div>
     </div>
+  );
+}
+
+/**
+ * Barre d'onglets en pilule flottante, façon application : verre dépoli, pastille fluo qui
+ * glisse vers l'onglet touché dès le toucher (sans attendre la page suivante).
+ */
+function FloatingTabBar({
+  nav,
+  currentHref,
+  pathname,
+}: {
+  nav: ShellNavItem[];
+  currentHref: string | null | undefined;
+  pathname: string;
+}) {
+  // Onglet touché, retenu tant que la page n'a pas changé : la pastille part tout de suite.
+  const [pending, setPending] = useState<{ href: string; from: string } | null>(null);
+  const activeHref = pending && pending.from === pathname ? pending.href : currentHref;
+  const activeIndex = nav.findIndex((item) => item.href === activeHref);
+
+  return (
+    <nav
+      aria-label="Navigation principale"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-20 mx-auto max-w-md lg:hidden"
+    >
+      <div className="relative rounded-full border border-white/60 bg-surface/75 p-1.5 shadow-[0_8px_32px_rgb(7_40_32/0.16),0_1px_2px_rgb(7_40_32/0.08)] backdrop-blur-xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none">
+        {activeIndex >= 0 ? (
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-1.5 left-1.5 rounded-full bg-fluo transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+            style={{
+              width: `calc((100% - 0.75rem) / ${nav.length})`,
+              transform: `translateX(${activeIndex * 100}%)`,
+            }}
+          />
+        ) : null}
+        <ul className="relative flex">
+          {nav.map((item) => {
+            const Icon = ICONS[item.icon];
+            const active = item.href === activeHref;
+            return (
+              <li key={item.href} className="flex-1">
+                <Link
+                  href={item.href}
+                  aria-current={item.href === currentHref ? "page" : undefined}
+                  onClick={() => {
+                    if (item.href !== currentHref) setPending({ href: item.href, from: pathname });
+                  }}
+                  className={cn(
+                    "flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-[color,transform] duration-150 ease-out active:scale-90 motion-reduce:active:scale-100",
+                    active ? "text-forest-deep" : "text-muted",
+                  )}
+                >
+                  <Icon aria-hidden="true" className="size-5" strokeWidth={active ? 2.4 : 2} />
+                  <span className="max-w-full truncate px-1">{item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </nav>
   );
 }
 

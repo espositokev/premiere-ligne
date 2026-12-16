@@ -199,5 +199,12 @@
 - ✅ Enregistrement automatique de chaque champ, photos prises depuis le téléphone et fichiers joints (espace privé).
 - ✅ Dossier Markdown pour Claude : copier ou télécharger.
 - ✅ Tests : 12 tests unitaires (priorité, dossier), 12 tests SQL de RLS, parcours de bout en bout.
-- ⏳ Mise en production : appliquer la migration sur le projet Supabase V1 (nouvelle clé d'accès à créer, l'ancienne a expiré).
+- ✅ Mise en production (migration appliquée le 15 décembre 2026) : appliquer la migration sur le projet Supabase V1 (nouvelle clé d'accès à créer, l'ancienne a expiré).
 - ⏳ Temps 2 : restitution au dirigeant.
+
+## Étape 11 — Fluidité sur téléphone
+
+- ✅ Squelettes de chargement sur toutes les pages de l'espace connecté
+- ✅ Fondu d'entrée des pages, retour visuel au toucher des liens
+- ✅ Barre d'onglets flottante arrondie avec pastille qui glisse
+- ✅ Application plein écran depuis l'écran d'accueil (manifeste, icônes)

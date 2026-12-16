@@ -27,6 +27,12 @@ export const metadata: Metadata = {
     template: `%s · ${fr.brand.name}`,
   },
   description: fr.home.lead,
+  // Ouverte depuis l'écran d'accueil d'un iPhone : plein écran, comme une application.
+  appleWebApp: {
+    capable: true,
+    title: "Première Ligne",
+    statusBarStyle: "default",
+  },
 };
 
 // Sur téléphone (skill mobile-native) : la page va jusque sous l'encoche, les marges de sécurité

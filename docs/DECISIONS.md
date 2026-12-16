@@ -209,3 +209,10 @@ Fichiers : `components/brand/logo.tsx` (appli et site), `app/icon.svg` et `app/a
 - **Un audit ne se supprime pas** : il passe en « terminé » ou « archivé ». Ses éléments (notes de travail) se suppriment librement.
 - **Dossier** : Markdown généré (fonction pure `buildAuditDossier`), à copier ou télécharger. Les fichiers n'y sont que listés.
 - **Reporté à un temps 2** (choix du fondateur) : restitution propre au dirigeant ; la dictée passe par le micro du clavier du téléphone.
+
+## Fluidité sur téléphone (16 décembre 2026)
+
+- Chaque page de l'espace connecté a un `loading.tsx` (squelette gris) : l'écran change dès le toucher, et Next précharge cette forme pour les liens visibles.
+- Les changements de page entrent en fondu court (`template.tsx`, 220 ms), coupé si « réduire les animations » est activé.
+- La barre d'onglets mobile devient une pilule flottante en verre dépoli ; la pastille fluo glisse vers l'onglet touché dès le toucher, avant la réponse du serveur.
+- Manifeste PWA + `appleWebApp` : ajoutée à l'écran d'accueil, l'appli s'ouvre en plein écran sur `/espaces`.
