@@ -83,7 +83,7 @@ export function StatStrip({ items }: { items: Strip[] }) {
           <>
             <p
               className={cn(
-                "font-display text-2xl font-semibold tracking-[-0.02em] tabular-nums",
+                "font-display text-xl font-semibold tracking-[-0.02em] tabular-nums sm:text-2xl",
                 item.alert && "text-danger",
               )}
             >
