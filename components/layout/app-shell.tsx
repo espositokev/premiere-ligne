@@ -78,45 +78,74 @@ export function AppShell({
 
   return (
     <div className="flex min-h-full flex-1">
-      {/* Barre latérale (ordinateur) */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-forest text-bone lg:flex">
-        <div className="px-5 pt-6 pb-4">
-          <Logo variant="dark" />
-          <p className="mt-4 truncate text-sm font-semibold text-fluo" title={contextLabel}>
+      {/* Barre latérale flottante (ordinateur) : une pilule d'icônes qui s'ouvre au survol. */}
+      <aside
+        aria-label="Barre latérale"
+        className="group/rail fixed top-4 bottom-4 left-4 z-30 hidden w-16 flex-col overflow-hidden rounded-[2rem] bg-forest py-4 text-bone shadow-[0_12px_40px_rgb(7_40_32/0.22)] transition-[width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-within:w-64 hover:w-64 motion-reduce:transition-none lg:flex"
+      >
+        <div className="flex flex-col gap-3 px-3">
+          <Link
+            href={nav[0]?.href ?? "/"}
+            aria-label="Première Ligne, accueil"
+            className="flex h-10 items-center gap-3 rounded-(--radius-control) px-1"
+          >
+            <Logo variant="dark" kind="mark" className="h-8" />
+            <span className="font-display text-base font-bold whitespace-nowrap opacity-0 transition-opacity duration-200 group-focus-within/rail:opacity-100 group-hover/rail:opacity-100">
+              Première Ligne
+            </span>
+          </Link>
+          <p
+            className="truncate px-1 text-xs font-semibold whitespace-nowrap text-fluo opacity-0 transition-opacity duration-200 group-focus-within/rail:opacity-100 group-hover/rail:opacity-100"
+            title={contextLabel}
+          >
             {contextLabel}
           </p>
         </div>
-        <nav aria-label="Navigation principale" className="flex-1 px-3">
+        <nav aria-label="Navigation principale" className="mt-2 flex-1 overflow-y-auto px-2">
           <ul className="flex flex-col gap-1">
             {nav.map((item) => {
               const Icon = ICONS[item.icon];
               const active = item.href === currentHref;
               return (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center gap-3 rounded-(--radius-control) px-3 font-medium transition-colors",
-                      active
-                        ? "bg-fluo text-forest-deep"
-                        : "text-bone/85 hover:bg-bone/10 hover:text-bone",
-                    )}
-                  >
-                    <Icon aria-hidden="true" className="size-5" />
-                    {item.label}
-                  </Link>
+                  <RailLink href={item.href} label={item.label} active={active}>
+                    <Icon aria-hidden="true" className="size-5 shrink-0" />
+                  </RailLink>
                 </li>
               );
             })}
           </ul>
         </nav>
-        <div className="border-t border-bone/15 p-3">
-          <UserMenu userName={userName} showSpacesLink={showSpacesLink} dark />
+        <div className="flex flex-col gap-1 border-t border-bone/15 px-2 pt-3">
+          <p className="flex h-11 items-center gap-3 px-1.5">
+            <span
+              aria-hidden="true"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-bone/15 font-display text-xs font-semibold"
+            >
+              {initials(userName)}
+            </span>
+            <span className="truncate text-sm font-semibold whitespace-nowrap opacity-0 transition-opacity duration-200 group-focus-within/rail:opacity-100 group-hover/rail:opacity-100">
+              {userName}
+            </span>
+          </p>
+          <RailLink href="/profil" label="Mon profil">
+            <UserRound aria-hidden="true" className="size-5 shrink-0" />
+          </RailLink>
+          {showSpacesLink ? (
+            <RailLink href="/espaces" label="Changer d'espace">
+              <Building2 aria-hidden="true" className="size-5 shrink-0" />
+            </RailLink>
+          ) : null}
+          <form action={signOut}>
+            <button type="submit" className={railItemClass(false)}>
+              <LogOut aria-hidden="true" className="size-5 shrink-0" />
+              <span className={railLabelClass}>Se déconnecter</span>
+            </button>
+          </form>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-24">
         {/* En-tête (mobile) */}
         <header className="sticky top-0 z-20 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center justify-between border-b border-line/60 bg-surface/80 px-4 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl backdrop-saturate-150 lg:hidden [@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none">
           <div className="flex min-w-0 items-center gap-2">
@@ -246,6 +275,41 @@ function initials(name: string): string {
         "")
       : "";
   return (head(first) + head(last)).toUpperCase();
+}
+
+const railLabelClass =
+  "whitespace-nowrap opacity-0 transition-opacity duration-200 group-focus-within/rail:opacity-100 group-hover/rail:opacity-100";
+
+function railItemClass(active: boolean) {
+  return cn(
+    "flex min-h-11 w-full items-center gap-3 rounded-full px-3 text-left font-medium transition-colors duration-150",
+    active ? "bg-fluo text-forest-deep" : "text-bone/80 hover:bg-bone/10 hover:text-bone",
+  );
+}
+
+/** Lien de la barre flottante : icône seule, le nom apparaît quand la barre s'ouvre. */
+function RailLink({
+  href,
+  label,
+  active = false,
+  children,
+}: {
+  href: string;
+  label: string;
+  active?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      title={label}
+      className={railItemClass(active)}
+    >
+      {children}
+      <span className={railLabelClass}>{label}</span>
+    </Link>
+  );
 }
 
 function UserMenu({

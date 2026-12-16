@@ -325,7 +325,7 @@ export function EvaluationEditor(props: Props) {
         />
       </section>
 
-      <div className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] z-20 mx-auto max-w-md rounded-(--radius-card) border border-line bg-surface/90 px-4 py-3 shadow-[0_8px_32px_rgb(7_40_32/0.12)] backdrop-blur-xl lg:inset-x-0 lg:bottom-0 lg:left-64 lg:mx-0 lg:max-w-none lg:rounded-none lg:border-x-0 lg:border-b-0 lg:shadow-none">
+      <div className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] z-20 mx-auto max-w-md rounded-(--radius-card) border border-line bg-surface/90 px-4 py-3 shadow-[0_8px_32px_rgb(7_40_32/0.12)] backdrop-blur-xl lg:inset-x-0 lg:bottom-0 lg:left-24 lg:mx-0 lg:max-w-none lg:rounded-none lg:border-x-0 lg:border-b-0 lg:shadow-none">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <Link
             href={props.backHref}
