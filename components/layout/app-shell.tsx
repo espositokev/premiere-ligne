@@ -128,9 +128,11 @@ export function AppShell({
               {userName}
             </span>
           </p>
-          <RailLink href="/profil" label="Mon profil">
-            <UserRound aria-hidden="true" className="size-5 shrink-0" />
-          </RailLink>
+          {nav.some((item) => item.href === "/profil") ? null : (
+            <RailLink href="/profil" label="Mon profil">
+              <UserRound aria-hidden="true" className="size-5 shrink-0" />
+            </RailLink>
+          )}
           {showSpacesLink ? (
             <RailLink href="/espaces" label="Changer d'espace">
               <Building2 aria-hidden="true" className="size-5 shrink-0" />
