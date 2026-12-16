@@ -18,17 +18,26 @@ const SUBMIT_LABEL: Record<FlowKind, string> = {
   journee: "Créer et lancer les relevés",
 };
 
+const DIALOG_ID = "new-flow-dialog";
+
+/** Bouton qui ouvre le panneau « Nouveau flux » (placé où l'on veut sur la page). */
+export function NewFlowButton({ floating = false }: { floating?: boolean }) {
+  return (
+    <Button
+      type="button"
+      onClick={() => (document.getElementById(DIALOG_ID) as HTMLDialogElement | null)?.showModal()}
+      className={cn(floating && "w-full shadow-[0_8px_24px_rgb(7_40_32/0.18)]")}
+    >
+      + Nouveau flux
+    </Button>
+  );
+}
+
 /**
  * « Nouveau flux » : on choisit la méthode (trois cartes) et un nom. Sur téléphone, le panneau
  * monte du bas ; sur ordinateur, c'est une fenêtre au centre.
  */
-export function NewFlowDialog({
-  auditId,
-  floating = false,
-}: {
-  auditId: string;
-  floating?: boolean;
-}) {
+export function NewFlowDialog({ auditId }: { auditId: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [kind, setKind] = useState<FlowKind>("direct");
   const [state, action] = useActionState(createAuditFlow, initialFormState);
