@@ -11,7 +11,7 @@ import { SessionList } from "@/components/dojo/session-list";
 import { EvaluationHistory } from "@/components/evaluation/evaluation-history";
 import { ManagerNotes } from "@/components/evaluation/manager-notes";
 import { MemberProgress } from "@/components/evaluation/member-progress";
-import { ProgressSummary } from "@/components/evaluation/progress-summary";
+import { HeroStat, StatStrip } from "@/components/dashboard/hero-stat";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/form-controls";
 import { EmptyState, PageHeader } from "@/components/ui/page";
@@ -27,7 +27,7 @@ import { canManageMember, listManagerNotes, loadMemberProfile } from "@/lib/data
 import { formatDate, formatShortDate, loadProgress, skillGroups } from "@/lib/data/progress";
 import { countOverdue } from "@/lib/domain/actions";
 import { formatShortDay, groupCoachings, todayInZone } from "@/lib/domain/coaching";
-import { activeSkillsOf } from "@/lib/domain/evaluation";
+import { activeSkillsOf, masteryChange } from "@/lib/domain/evaluation";
 import { canAdministerOrg } from "@/lib/domain/roles";
 
 export const metadata: Metadata = { title: "Fiche commercial" };
@@ -85,6 +85,11 @@ export default async function MemberPage({
   const admin = canAdministerOrg(context.role);
   const base = `/e/${slug}/equipe/${memberId}`;
   const total = activeSkillsOf(progress.tree).length;
+  const masteryDelta = masteryChange(progress.mastery, progress.previousMastery);
+  const masteryCard =
+    masteryDelta && progress.previousEvaluatedAt
+      ? { ...masteryDelta, since: `depuis le ${formatShortDate(progress.previousEvaluatedAt)}` }
+      : null;
   const unrated = activeSkillsOf(progress.tree).filter((s) => !progress.latest.has(s.id)).length;
 
   const subtitle = [
@@ -139,35 +144,39 @@ export default async function MemberPage({
         />
       ) : (
         <>
-          <ProgressSummary
-            items={[
-              {
-                label: "Maîtrise",
-                value: progress.mastery === null ? "–" : `${progress.mastery} %`,
-                hint: unrated
-                  ? `${unrated} non évaluée${unrated > 1 ? "s" : ""} sur ${total}`
-                  : "sous-compétences à 3 ou plus",
-              },
-              {
-                label: "Dernière évaluation",
-                value: progress.lastEvaluatedAt
-                  ? formatShortDate(progress.lastEvaluatedAt)
-                  : "Aucune",
-              },
-              {
-                label: "Coachings",
-                value: lastCoaching ? formatShortDay(lastCoaching.scheduledAt) : "Aucun",
-                hint: nextCoaching
-                  ? `prochain : ${formatShortDay(nextCoaching.scheduledAt)}`
-                  : "dernier clôturé",
-              },
-              {
-                label: "Actions en retard",
-                value: `${overdueActions}`,
-                hint: `sur ${openActions} en cours`,
-              },
-            ]}
-          />
+          <div className="flex flex-col gap-3">
+            <HeroStat
+              label="Maîtrise"
+              value={progress.mastery === null ? "–" : `${progress.mastery} %`}
+              share={progress.mastery}
+              change={masteryCard}
+            >
+              {unrated
+                ? `Sous-compétences notées 3 ou 4 sur 4. ${unrated} non évaluée${unrated > 1 ? "s" : ""} sur ${total}.`
+                : "Sous-compétences notées 3 ou 4 sur 4."}
+            </HeroStat>
+            <StatStrip
+              items={[
+                {
+                  label: "dernière évaluation",
+                  value: progress.lastEvaluatedAt
+                    ? formatShortDate(progress.lastEvaluatedAt)
+                    : "Aucune",
+                },
+                {
+                  label: nextCoaching
+                    ? `prochain coaching : ${formatShortDay(nextCoaching.scheduledAt)}`
+                    : "dernier coaching",
+                  value: lastCoaching ? formatShortDay(lastCoaching.scheduledAt) : "Aucun",
+                },
+                {
+                  label: `actions en retard, sur ${openActions}`,
+                  value: overdueActions,
+                  alert: overdueActions > 0,
+                },
+              ]}
+            />
+          </div>
 
           <div className="mt-6">
             <TabsNav

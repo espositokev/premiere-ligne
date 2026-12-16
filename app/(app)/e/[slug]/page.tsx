@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { CoachingList } from "@/components/coaching/coaching-list";
 import { CoachingsChart } from "@/components/dashboard/coachings-chart";
+import { HeroStat, StatStrip } from "@/components/dashboard/hero-stat";
 import { StatTiles } from "@/components/dashboard/stat-tiles";
 import { TeamTable } from "@/components/dashboard/team-table";
 import { TodayList, type TodayItem } from "@/components/dashboard/today-list";
@@ -17,6 +18,7 @@ import type { CoachingSummary } from "@/lib/data/coachings";
 import { loadDashboard } from "@/lib/data/dashboard";
 import { daysSinceEnd, formatShortDay, todayInZone } from "@/lib/domain/coaching";
 import { listInvitations, listMembers, listTeams } from "@/lib/data/organization";
+import { masteryChange } from "@/lib/domain/evaluation";
 import { canAdministerOrg } from "@/lib/domain/roles";
 import { cn } from "@/lib/utils";
 
@@ -70,6 +72,8 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
       ];
   const remaining = steps.filter((s) => !s.done);
   const data = await loadDashboard(orgId, context.role);
+  const masteryDelta = masteryChange(data.mastery, data.masteryBefore);
+  const masteryCard = masteryDelta ? { ...masteryDelta, since: "en 30 jours" } : null;
   const hrefCoaching = (c: CoachingSummary) => `${base}/coachings/${c.id}`;
 
   // Le manager ouvre l'appli entre deux rendez-vous : ce qu'il doit faire passe en premier, dans
@@ -192,32 +196,33 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
             ]}
           />
           {admin ? (
-            <StatTiles
-              className="mb-8"
-              tiles={[
-                {
-                  label: "Maîtrise moyenne",
-                  value: data.mastery === null ? "–" : `${data.mastery} %`,
-                  hint: "compétences à 3 ou plus",
-                },
-                {
-                  label: "Couverture",
-                  value: data.coverage === null ? "–" : `${data.coverage} %`,
-                  hint: "commerciaux évalués depuis 90 jours",
-                },
-                {
-                  label: "CR sous 48 h",
-                  value: data.onTimeRate === null ? "–" : `${data.onTimeRate} %`,
-                  hint: "sur les 90 derniers jours",
-                },
-                {
-                  label: "Commerciaux",
-                  value: reps.length,
-                  hint: `${managers.length} manager${managers.length > 1 ? "s" : ""} · ${activeTeams.length} équipe${activeTeams.length > 1 ? "s" : ""}`,
-                  href: `${base}/equipe`,
-                },
-              ]}
-            />
+            <div className="mb-8 flex flex-col gap-3">
+              <HeroStat
+                label="Maîtrise moyenne"
+                value={data.mastery === null ? "–" : `${data.mastery} %`}
+                share={data.mastery}
+                change={masteryCard}
+              >
+                Part des compétences notées 3 ou 4 sur 4, en moyenne sur les commerciaux.
+              </HeroStat>
+              <StatStrip
+                items={[
+                  {
+                    label: "évalués depuis 90 jours",
+                    value: data.coverage === null ? "–" : `${data.coverage} %`,
+                  },
+                  {
+                    label: "CR rédigés sous 48 h",
+                    value: data.onTimeRate === null ? "–" : `${data.onTimeRate} %`,
+                  },
+                  {
+                    label: `commerciaux · ${managers.length} manager${managers.length > 1 ? "s" : ""}`,
+                    value: reps.length,
+                    href: `${base}/equipe`,
+                  },
+                ]}
+              />
+            </div>
           ) : (
             <div className="mb-8" />
           )}
@@ -280,32 +285,37 @@ export default async function OrgHomePage({ params }: PageProps<"/e/[slug]">) {
               empty="Rien d'urgent : comptes rendus à jour, toute l'équipe a été coachée récemment."
             />
           </section>
-          <StatTiles
-            className="mb-8"
-            tiles={[
-              {
-                label: data.upcoming.length === 1 ? "Coaching à venir" : "Coachings à venir",
-                value: data.upcoming.length,
-                hint: "sur 14 jours",
-                href: `${base}/coachings?vue=semaine`,
-              },
-              {
-                label: "Maîtrise de l'équipe",
-                value: data.mastery === null ? "–" : `${data.mastery} %`,
-                hint: "compétences à 3 ou plus",
-              },
-              {
-                label: "Couverture",
-                value: data.coverage === null ? "–" : `${data.coverage} %`,
-                hint: "évalués depuis 90 jours",
-              },
-              {
-                label: reps.length === 1 ? "Commercial" : "Commerciaux",
-                value: reps.length,
-                href: `${base}/equipe`,
-              },
-            ]}
-          />
+          <div className="mb-8 flex flex-col gap-3">
+            <HeroStat
+              label="Maîtrise de l'équipe"
+              value={data.mastery === null ? "–" : `${data.mastery} %`}
+              share={data.mastery}
+              change={masteryCard}
+            >
+              Part des compétences notées 3 ou 4 sur 4, en moyenne sur ton équipe.
+            </HeroStat>
+            <StatStrip
+              items={[
+                {
+                  label:
+                    data.upcoming.length === 1
+                      ? "coaching à venir (14 j)"
+                      : "coachings à venir (14 j)",
+                  value: data.upcoming.length,
+                  href: `${base}/coachings?vue=semaine`,
+                },
+                {
+                  label: "évalués depuis 90 jours",
+                  value: data.coverage === null ? "–" : `${data.coverage} %`,
+                },
+                {
+                  label: reps.length === 1 ? "commercial" : "commerciaux",
+                  value: reps.length,
+                  href: `${base}/equipe`,
+                },
+              ]}
+            />
+          </div>
         </>
       )}
 

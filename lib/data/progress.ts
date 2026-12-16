@@ -4,6 +4,7 @@ import {
   activeSkills,
   latestScores,
   masteryPercent,
+  previousLatestScores,
   radarData,
   validatedOfKind,
 } from "@/lib/domain/evaluation";
@@ -23,7 +24,7 @@ export async function loadProgress(organizationId: string, memberId: string) {
   const tree: FrameworkTree = framework?.tree ?? { id: "", name: "", blocks: [] };
   const latest = latestScores(evaluations);
   const self = latestScores(evaluations, "self");
-  const [lastManager] = validatedOfKind(evaluations, "manager");
+  const [lastManager, previousManager] = validatedOfKind(evaluations, "manager");
   return {
     hasFramework: framework !== null,
     tree,
@@ -33,6 +34,11 @@ export async function loadProgress(organizationId: string, memberId: string) {
     observed,
     radar: radarData(tree, evaluations),
     mastery: masteryPercent(tree, latest),
+    // Avant la dernière évaluation, pour afficher l'évolution de la maîtrise.
+    previousMastery: previousManager
+      ? masteryPercent(tree, previousLatestScores(evaluations))
+      : null,
+    previousEvaluatedAt: previousManager?.validatedAt ?? null,
     lastEvaluatedAt: lastManager?.validatedAt ?? null,
     managerDraft: evaluations.find((e) => e.kind === "manager" && e.status === "brouillon") ?? null,
     selfDraft: evaluations.find((e) => e.kind === "self" && e.status === "brouillon") ?? null,

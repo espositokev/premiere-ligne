@@ -21,16 +21,16 @@
   --pl-subtle: #8a8d88; /* texte tertiaire, icônes inactives */
 
   /* Niveaux de compétence (§6.4) */
-  --pl-level-low: #d64545; /* 0 et 1 */
-  --pl-level-mid: #e9a23b; /* 2 */
-  --pl-level-good: #2e9e6a; /* 3 */
-  --pl-level-expert: #2f6fdb; /* 4 */
+  --pl-level-low: #b83a32; /* 0 et 1 */
+  --pl-level-mid: #d9a53a; /* 2 */
+  --pl-level-good: #2f7a47; /* 3 */
+  --pl-level-expert: #0b3d2e; /* 4 : le vert de la marque */
   --pl-level-none: #a3a6a0; /* non évaluée */
 
   /* États */
-  --pl-danger: #d64545;
-  --pl-success: #2e9e6a;
-  --pl-warning: #e9a23b;
+  --pl-danger: #b83a32;
+  --pl-success: #2f7a47;
+  --pl-warning: #d9a53a;
 
   --pl-shadow: 0 1px 2px rgb(7 40 32 / 0.05), 0 2px 8px rgb(7 40 32 / 0.05);
 }

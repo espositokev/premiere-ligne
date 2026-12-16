@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   averageMastery,
+  averageMasteryAt,
   closedPerMonth,
   coverageRate,
   repRows,
@@ -11,7 +12,7 @@ import {
   weakestSkills,
   withoutCoaching,
 } from "@/lib/domain/dashboard";
-import type { EvaluationRecord } from "@/lib/domain/evaluation";
+import { masteryChange, weakestRadarIndex, type EvaluationRecord } from "@/lib/domain/evaluation";
 import type { FrameworkTree, SkillNode } from "@/lib/domain/framework";
 
 const levels = { level_0: null, level_1: null, level_2: null, level_3: null, level_4: null };
@@ -180,5 +181,38 @@ describe("export CSV", () => {
     expect(csv.startsWith("﻿")).toBe(true);
     expect(csv).toContain('"Léo; ""Le pro""";3');
     expect(csv).toContain("Inès;\r\n");
+  });
+});
+
+describe("évolution de la maîtrise", () => {
+  it("recalcule la maîtrise de l'équipe à une date passée", () => {
+    const leo = [
+      evaluation("leo", "2026-10-01T10:00:00Z", { s1: 1, s2: 1, s3: 3 }),
+      evaluation("leo", "2026-11-15T10:00:00Z", { s1: 3, s2: 3, s3: 4 }),
+    ];
+    const ines = [evaluation("ines", "2026-11-20T10:00:00Z", { s1: 3, s2: 1, s3: 1 })];
+    expect(averageMasteryAt(tree, [leo, ines], new Date("2026-10-23T00:00:00Z"))).toBe(17);
+    expect(averageMasteryAt(tree, [leo, ines], now)).toBe(67);
+    expect(averageMasteryAt(tree, [], now)).toBeNull();
+  });
+
+  it("écrit l'écart en points", () => {
+    expect(masteryChange(45, 39)).toEqual({ points: 6, label: "+6 pts", direction: "up" });
+    expect(masteryChange(38, 39)).toEqual({ points: -1, label: "−1 pt", direction: "down" });
+    expect(masteryChange(40, 40)?.label).toBe("stable");
+    expect(masteryChange(40, null)).toBeNull();
+  });
+
+  it("repère la compétence la plus faible du radar", () => {
+    const point = (current: number | null) => ({
+      competencyId: "x",
+      label: "x",
+      block: "b",
+      current,
+      previous: null,
+      self: null,
+    });
+    expect(weakestRadarIndex([point(2.5), point(null), point(1.4), point(1.9)])).toBe(2);
+    expect(weakestRadarIndex([point(null)])).toBeNull();
   });
 });

@@ -203,3 +203,29 @@ export function canEditEvaluation(input: {
   }
   return input.kind === "manager" && input.isAdmin;
 }
+
+/** Écart entre deux maîtrises, en points : « +6 pts », « −2 pts », « stable ». Null sans référence. */
+export function masteryChange(
+  current: number | null,
+  previous: number | null,
+): { points: number; label: string; direction: Trend } | null {
+  if (current === null || previous === null) return null;
+  const points = current - previous;
+  if (points === 0) return { points, label: "stable", direction: "same" };
+  return {
+    points,
+    label: `${points > 0 ? "+" : "−"}${Math.abs(points)} pt${Math.abs(points) > 1 ? "s" : ""}`,
+    direction: points > 0 ? "up" : "down",
+  };
+}
+
+/** Compétence la plus faible du radar (la plus basse des moyennes notées), pour la mettre en avant. */
+export function weakestRadarIndex(points: RadarPoint[]): number | null {
+  let best: number | null = null;
+  points.forEach((p, i) => {
+    if (p.current === null) return;
+    const current = points[best ?? -1]?.current;
+    if (best === null || current === null || current === undefined || p.current < current) best = i;
+  });
+  return best;
+}

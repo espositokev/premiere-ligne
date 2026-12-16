@@ -6,7 +6,7 @@
 export const SCORE_VALUES = [0, 1, 2, 3, 4] as const;
 export type Score = (typeof SCORE_VALUES)[number];
 
-/** Catégorie visuelle d'une note : 0-1 rouge, 2 orange, 3 vert, 4 bleu, null gris. */
+/** Catégorie visuelle d'une note : 0-1 rouge, 2 ambre, 3 vert, 4 vert foncé de la marque, null gris. */
 export type LevelTone = "low" | "mid" | "good" | "expert" | "none";
 
 export function isScore(value: unknown): value is Score {

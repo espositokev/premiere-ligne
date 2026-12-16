@@ -239,3 +239,9 @@ Fichiers : `components/brand/logo.tsx` (appli et site), `app/icon.svg` et `app/a
 - **Synthèse** : les flux font remonter des propositions (étapes étiquetées Irritant, Ressaisie, Attente ou Idée ; étape qui bloque ; activité inutile à 15 % ou plus d'une journée relevée). On les ajoute aux irritants ou aux idées, ou on les écarte ; une proposition traitée n'est plus reproposée. On peut toujours ajouter un irritant ou une idée à la main (vu hors flux).
 - Le dossier pour Claude a une partie par flux. Les données déjà saisies ont été rangées dans des flux par la migration.
 - Un audit peut être **supprimé** par le super admin (notes internes rattachées à lui seul) : il faut retaper le nom du client ; ses flux, notes, irritants, idées et fichiers sont effacés, et la suppression est journalisée. Archiver reste possible pour garder une trace.
+
+## Design plus « premium » (16 décembre 2026)
+
+- **Chiffre héros** : sur l'accueil (manager et responsable), la fiche d'un commercial et « Ma progression », la maîtrise s'affiche en grand sur fond vert, avec son évolution (30 jours pour une équipe ; depuis l'évaluation précédente pour un commercial) et une jauge en segments. Les autres indicateurs passent dans une bande discrète en dessous.
+- **Échelle des notes** : 0-1 rouge, 2 ambre, 3 vert, 4 vert foncé de la marque (au lieu du bleu de la spec §6.4), pour une seule famille de couleurs. Couleurs d'alerte alignées (rouge plus foncé, lisible en petit texte).
+- **Radar** : plus grand, libellés plus lisibles, et la balle fluo du logo posée sur la compétence la plus faible (rappelée dans la légende).

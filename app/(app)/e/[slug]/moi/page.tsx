@@ -7,7 +7,7 @@ import { startEvaluation } from "@/app/actions/evaluations";
 import { CallAnalysisList } from "@/components/calls/call-analysis-list";
 import { EvaluationHistory } from "@/components/evaluation/evaluation-history";
 import { MemberProgress } from "@/components/evaluation/member-progress";
-import { ProgressSummary } from "@/components/evaluation/progress-summary";
+import { HeroStat, StatStrip } from "@/components/dashboard/hero-stat";
 import { RepTodo, type TodoItem } from "@/components/evaluation/rep-todo";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/form-controls";
@@ -23,7 +23,7 @@ import { formatShortDate, loadProgress } from "@/lib/data/progress";
 import { getOrgSettings } from "@/lib/data/settings";
 import { countOverdue, isDueSoon, reportsToRead } from "@/lib/domain/actions";
 import { formatShortDay, formatWhen, groupCoachings, todayInZone } from "@/lib/domain/coaching";
-import { activeSkillsOf } from "@/lib/domain/evaluation";
+import { activeSkillsOf, masteryChange } from "@/lib/domain/evaluation";
 
 export const metadata: Metadata = { title: "Ma progression" };
 
@@ -107,6 +107,11 @@ export default async function MyProgressPage({ params, searchParams }: PageProps
       : []),
   ];
   const total = activeSkillsOf(progress.tree).length;
+  const masteryDelta = masteryChange(progress.mastery, progress.previousMastery);
+  const masteryCard =
+    masteryDelta && progress.previousEvaluatedAt
+      ? { ...masteryDelta, since: `depuis le ${formatShortDate(progress.previousEvaluatedAt)}` }
+      : null;
   const base = `/e/${slug}/moi`;
 
   return (
@@ -143,23 +148,31 @@ export default async function MyProgressPage({ params, searchParams }: PageProps
         />
       ) : (
         <>
-          <ProgressSummary
-            items={[
-              {
-                label: "Maîtrise",
-                value: progress.mastery === null ? "–" : `${progress.mastery} %`,
-                hint: "compétences à 3 ou plus",
-              },
-              {
-                label: "Dernière évaluation",
-                value: progress.lastEvaluatedAt
-                  ? formatShortDate(progress.lastEvaluatedAt)
-                  : "Aucune",
-              },
-              { label: "Évaluées", value: `${progress.latest.size}`, hint: `sur ${total}` },
-              { label: "Auto-évaluation", value: progress.self.size > 0 ? "Faite" : "Pas encore" },
-            ]}
-          />
+          <div className="flex flex-col gap-3">
+            <HeroStat
+              label="Ta maîtrise"
+              value={progress.mastery === null ? "–" : `${progress.mastery} %`}
+              share={progress.mastery}
+              change={masteryCard}
+            >
+              Tes sous-compétences notées 3 ou 4 sur 4 : {progress.latest.size} évaluées sur {total}
+              .
+            </HeroStat>
+            <StatStrip
+              items={[
+                {
+                  label: "dernière évaluation",
+                  value: progress.lastEvaluatedAt
+                    ? formatShortDate(progress.lastEvaluatedAt)
+                    : "Aucune",
+                },
+                {
+                  label: "auto-évaluation",
+                  value: progress.self.size > 0 ? "Faite" : "À faire",
+                },
+              ]}
+            />
+          </div>
           <div className="mt-6">
             <TabsNav
               label="Sections"

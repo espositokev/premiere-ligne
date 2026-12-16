@@ -6,6 +6,7 @@ import { now as currentTime } from "@/lib/clock";
 import { groupCoachings, todayInZone } from "@/lib/domain/coaching";
 import {
   averageMastery,
+  averageMasteryAt,
   closedPerMonth,
   coverageRate,
   repRows,
@@ -122,6 +123,8 @@ export async function loadDashboard(organizationId: string, role: SpaceRole) {
     onTimeRate: reportsOnTimeRate(teamCoachings, now),
     coverage: coverageRate(rows, now),
     mastery: averageMastery(rows),
+    // Il y a 30 jours, pour afficher l'évolution de la maîtrise.
+    masteryBefore: averageMasteryAt(tree, byRep, new Date(now.getTime() - 30 * 86_400_000)),
   };
 }
 

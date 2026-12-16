@@ -221,6 +221,26 @@ export function coverageRate(rows: RepRow[], now: Date): number | null {
 }
 
 /** Moyenne simple de % de maîtrise (commerciaux ayant un %), arrondie. */
+/**
+ * Maîtrise moyenne de l'équipe telle qu'elle était à une date : pour chaque commercial, ses notes
+ * des évaluations validées jusqu'à cette date. Sert à montrer l'évolution (« +6 pts en 30 j »).
+ */
+export function averageMasteryAt(
+  tree: FrameworkTree,
+  byRep: EvaluationRecord[][],
+  at: Date,
+): number | null {
+  const limit = at.toISOString();
+  const values = byRep
+    .map((evaluations) =>
+      evaluations.filter((e) => e.validatedAt !== null && e.validatedAt <= limit),
+    )
+    // Même calcul que la maîtrise affichée aujourd'hui : sans évaluation, un commercial compte 0 %.
+    .map((before) => masteryPercent(tree, latestScores(before)))
+    .filter((v): v is number => v !== null);
+  return values.length ? Math.round(values.reduce((s, v) => s + v, 0) / values.length) : null;
+}
+
 export function averageMastery(rows: RepRow[]): number | null {
   const values = rows.map((r) => r.mastery).filter((v): v is number => v !== null);
   return values.length ? Math.round(values.reduce((s, v) => s + v, 0) / values.length) : null;

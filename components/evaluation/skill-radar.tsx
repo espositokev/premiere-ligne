@@ -9,17 +9,20 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-import type { RadarPoint } from "@/lib/domain/evaluation";
+import { weakestRadarIndex, type RadarPoint } from "@/lib/domain/evaluation";
 
 type TickProps = {
   x?: number | string;
   y?: number | string;
   textAnchor?: "start" | "middle" | "end" | "inherit";
   payload?: { value?: string };
+  weakest?: string | null;
 };
 
+type DotProps = { cx?: number; cy?: number; index?: number };
+
 /** Libellé d'axe sur deux lignes au besoin : rien n'est coupé sur un écran de téléphone. */
-function AxisTick({ x, y, textAnchor, payload }: TickProps) {
+function AxisTick({ x, y, textAnchor, payload, weakest }: TickProps) {
   const label = payload?.value ?? "";
   const words = label.split(" ");
   const lines =
@@ -34,8 +37,9 @@ function AxisTick({ x, y, textAnchor, payload }: TickProps) {
       x={x}
       y={y}
       textAnchor={textAnchor}
-      fill="var(--color-muted)"
-      fontSize={10}
+      fill={label === weakest ? "var(--color-forest-deep)" : "var(--color-muted)"}
+      fontWeight={label === weakest ? 600 : 500}
+      className="text-[11px] sm:text-xs"
       dominantBaseline="central"
     >
       {lines.map((line, i) => (
@@ -65,19 +69,36 @@ export function SkillRadar({
     self: p.self ?? 0,
   }));
   const hasPrevious = points.some((p) => p.previous !== null);
+  const weakest = weakestRadarIndex(points);
+  const weakestLabel = weakest === null ? null : (points[weakest]?.label ?? null);
+  // La balle fluo du logo marque la compétence la plus faible ; les autres points restent discrets.
+  const renderDot = ({ cx, cy, index }: DotProps) =>
+    index === weakest ? (
+      <circle
+        key={`dot-${index}`}
+        cx={cx}
+        cy={cy}
+        r={7}
+        fill="var(--color-fluo)"
+        stroke="var(--color-forest)"
+        strokeWidth={2}
+      />
+    ) : (
+      <circle key={`dot-${index}`} cx={cx} cy={cy} r={3} fill="var(--color-forest)" />
+    );
   const hasSelf = points.some((p) => p.self !== null);
 
   return (
     <figure>
-      <div className="h-72 w-full sm:h-96" aria-hidden="true">
+      <div className="h-80 w-full sm:h-[26rem]" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart
             data={data}
-            outerRadius="62%"
+            outerRadius="66%"
             margin={{ top: 12, right: 44, bottom: 12, left: 44 }}
           >
             <PolarGrid stroke="var(--color-line)" />
-            <PolarAngleAxis dataKey="axis" tick={<AxisTick />} />
+            <PolarAngleAxis dataKey="axis" tick={<AxisTick weakest={weakestLabel} />} />
             <PolarRadiusAxis domain={[0, 4]} tickCount={5} tick={false} axisLine={false} />
             {hasPrevious ? (
               <Radar
@@ -92,9 +113,11 @@ export function SkillRadar({
             <Radar
               dataKey="current"
               stroke="var(--color-forest)"
-              strokeWidth={2}
+              strokeWidth={2.5}
+              strokeLinejoin="round"
               fill="var(--color-fluo)"
               fillOpacity={0.45}
+              dot={renderDot}
               isAnimationActive={false}
             />
             {hasSelf ? (
@@ -123,6 +146,12 @@ export function SkillRadar({
         {hasSelf ? (
           <span className="inline-flex items-center gap-1.5">
             <span className="h-0 w-4 border-t-2 border-dashed border-forest-deep" /> {selfLabel}
+          </span>
+        ) : null}
+        {weakestLabel ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-3 rounded-full border-2 border-forest bg-fluo" /> Point le plus
+            faible : {weakestLabel}
           </span>
         ) : null}
       </figcaption>
