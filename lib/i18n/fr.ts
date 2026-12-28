@@ -12,8 +12,12 @@ export const fr = {
     titleHighlight: "là où ça se joue",
     lead: "Première Ligne forme vos équipes commerciales et vos managers sur le terrain. Entre deux sessions, l'application suit chaque vendeur : évaluations, coachings, plan d'action et Dojos.",
     login: "Se connecter",
-    contact: "Nous contacter",
-    contactEmail: "contact@premiereligne-app.fr",
+    contact: "Nous appeler",
+    callAt: "Appelez le",
+    guideTitle: "Vos managers forment-ils vraiment vos vendeurs ?",
+    guideText:
+      "Un test de 10 questions pour regarder ce qui se passe chez vous, une semaine ordinaire. Gratuit, 10 minutes.",
+    guideAction: "Recevoir le guide",
     methodTitle: "Une méthode en trois temps",
     methodLead:
       "Le manager mesure, accompagne sur le terrain, puis fait répéter. Le vendeur voit sa progression à chaque étape.",
@@ -41,6 +45,42 @@ export const fr = {
       next: "Prochain coaching",
       nextWhen: "Jeudi 9 h 00 · Découverte des besoins",
     },
+  },
+  contact: {
+    phone: "06 35 18 13 62",
+    phoneHref: "tel:+33635181362",
+  },
+  guide: {
+    metaTitle: "Le test : vos managers forment-ils vraiment vos vendeurs ?",
+    metaDescription:
+      "Un guide de 8 pages pour dirigeants et directeurs commerciaux : 10 questions pour voir ce qui se passe vraiment entre vos managers et vos vendeurs.",
+    title: "Vos managers forment-ils vraiment vos vendeurs ?",
+    lead: "8 pages pour dirigeants et directeurs commerciaux. Vous répondez à 10 questions, votre manager et un vendeur aussi. L'écart entre les réponses vous dira par où commencer.",
+    points: [
+      "Un test noté sur 20, à remplir en quelques minutes",
+      "Quatre habitudes courantes, et ce qu'elles donnent vraiment",
+      "Un exercice de 20 minutes à essayer cette semaine",
+    ],
+    coverAlt: "Couverture du guide « Vos managers forment-ils vraiment vos vendeurs ? »",
+    formTitle: "Où en êtes-vous ?",
+    formLead: "Le guide se télécharge tout de suite après.",
+    firstName: "Prénom",
+    company: "Entreprise",
+    email: "Email professionnel",
+    phone: "Téléphone (facultatif)",
+    consent:
+      "J'accepte que Première Ligne me recontacte au sujet de la formation de mes équipes. Facultatif : le guide se télécharge dans tous les cas.",
+    submit: "Recevoir le guide",
+    pending: "Un instant…",
+    privacyStart:
+      "Vos coordonnées servent à vous donner accès au guide et, avec votre accord, à vous recontacter. Elles ne sont ni vendues ni partagées.",
+    privacyLink: "En savoir plus",
+    readyTitle: "Votre guide est prêt",
+    readyText:
+      "Commencez par la page 3, puis faites remplir le test à un manager et à un vendeur, chacun de son côté.",
+    download: "Télécharger le guide (PDF)",
+    question: "Une question ? Appelez-moi au",
+    tooMany: "Trop de demandes en ce moment. Réessayez dans une heure ou appelez-nous.",
   },
   legal: {
     notice: "Mentions légales",

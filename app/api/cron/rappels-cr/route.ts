@@ -13,6 +13,7 @@ import {
 } from "@/lib/domain/coaching";
 import { deleteCallAudio } from "@/lib/calls/process";
 import { AUDIO_RETENTION_DAYS } from "@/lib/domain/call-analysis";
+import { guideContactsPurgeLimit } from "@/lib/domain/guide-contacts";
 import { createServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
@@ -116,7 +117,13 @@ export async function GET(request: NextRequest) {
   }
 
   const purged = await purgeOldCallAudio(service, now);
-  return NextResponse.json({ coachings: due.length, emails: sent, audiosSupprimes: purged });
+  const contactsPurged = await purgeOldGuideContacts(service, now);
+  return NextResponse.json({
+    coachings: due.length,
+    emails: sent,
+    audiosSupprimes: purged,
+    contactsSupprimes: contactsPurged,
+  });
 }
 
 /** Supprime les fichiers audio d'appels de plus de 30 jours (RGPD, DECISIONS.md). */
@@ -132,5 +139,21 @@ async function purgeOldCallAudio(
     .lt("created_at", limit)
     .limit(200);
   for (const row of data ?? []) await deleteCallAudio(row.id, row.audio_path);
+  return data?.length ?? 0;
+}
+
+/** Supprime les contacts du guide sans échange depuis 3 ans (RGPD, DECISIONS.md). */
+async function purgeOldGuideContacts(
+  service: ReturnType<typeof createServiceClient>,
+  now: Date,
+): Promise<number> {
+  const limit = guideContactsPurgeLimit(now).toISOString();
+  const { data, error } = await service
+    .from("guide_contacts")
+    .delete()
+    .lt("last_requested_at", limit)
+    .or(`contacted_at.is.null,contacted_at.lt.${limit}`)
+    .select("id");
+  if (error) console.error("[guide] purge des contacts", error.message);
   return data?.length ?? 0;
 }

@@ -22,7 +22,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
               {fr.home.login}
             </Link>
             <Button asChild variant="secondary" size="sm" className="hidden sm:inline-flex">
-              <a href={`mailto:${fr.home.contactEmail}`}>{fr.home.contact}</a>
+              <a href={fr.contact.phoneHref}>{fr.home.contact}</a>
             </Button>
           </div>
         </div>

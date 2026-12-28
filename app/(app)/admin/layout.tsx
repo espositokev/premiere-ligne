@@ -6,6 +6,7 @@ const NAV: ShellNavItem[] = [
   { label: "Entreprises", href: "/admin/entreprises", icon: "building" },
   { label: "Modèles", href: "/admin/modeles", icon: "matrix" },
   { label: "Audits", href: "/admin/audits", icon: "clipboard" },
+  { label: "Contacts", href: "/admin/contacts", icon: "contact" },
   { label: "Consignes IA", href: "/admin/consignes-ia", icon: "sparkles" },
   { label: "Journal", href: "/admin/journal", icon: "history" },
   { label: "Profil", href: "/profil", icon: "profile" },

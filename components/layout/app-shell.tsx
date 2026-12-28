@@ -12,6 +12,7 @@ import {
   House,
   ListChecks,
   LogOut,
+  Phone,
   TrendingUp,
   UserRound,
   Users,
@@ -34,7 +35,7 @@ import { Logo } from "@/components/brand/logo";
 import { activeNavHref, type NavIcon, type NavItem } from "@/lib/domain/navigation";
 import { cn } from "@/lib/utils";
 
-const ICONS: Record<NavIcon | "building" | "sparkles" | "clipboard", LucideIcon> = {
+const ICONS: Record<NavIcon | "building" | "sparkles" | "clipboard" | "contact", LucideIcon> = {
   home: House,
   users: UserRound,
   teams: UsersRound,
@@ -44,6 +45,7 @@ const ICONS: Record<NavIcon | "building" | "sparkles" | "clipboard", LucideIcon>
   building: Building2,
   sparkles: Sparkles,
   clipboard: ClipboardList,
+  contact: Phone,
   matrix: Grid3x3,
   dojo: BookOpen,
   settings: Settings,
@@ -53,7 +55,7 @@ const ICONS: Record<NavIcon | "building" | "sparkles" | "clipboard", LucideIcon>
 };
 
 export type ShellNavItem = Omit<NavItem, "icon"> & {
-  icon: NavIcon | "building" | "sparkles" | "clipboard";
+  icon: NavIcon | "building" | "sparkles" | "clipboard" | "contact";
 };
 
 type AppShellProps = {

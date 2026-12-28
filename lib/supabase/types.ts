@@ -447,6 +447,20 @@ type FieldAuditRow = {
   updated_at: string;
 };
 
+type GuideContactRow = {
+  id: string;
+  first_name: string;
+  company: string;
+  email: string;
+  phone: string | null;
+  consent_at: string | null;
+  download_token: string;
+  downloaded_at: string | null;
+  contacted_at: string | null;
+  last_requested_at: string;
+  created_at: string;
+};
+
 type FieldAuditStageRow = {
   id: string;
   audit_id: string;
@@ -1083,6 +1097,22 @@ export type Database = {
             ["id", "organization_id"]
           >,
         ];
+      };
+      guide_contacts: {
+        Row: GuideContactRow;
+        Insert: InsertOf<
+          GuideContactRow,
+          | "id"
+          | "created_at"
+          | "phone"
+          | "consent_at"
+          | "download_token"
+          | "downloaded_at"
+          | "contacted_at"
+          | "last_requested_at"
+        >;
+        Update: Partial<GuideContactRow>;
+        Relationships: [];
       };
       field_audits: {
         Row: FieldAuditRow;

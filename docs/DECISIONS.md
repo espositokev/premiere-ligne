@@ -271,3 +271,13 @@ Toutes courtes (≤ 650 ms), coupées si l'appareil demande moins d'animations (
 - Listes (À faire, coachings, demandes, Dojos, appels, plan) : apparition en cascade, 30 ms d'écart.
 - « À faire » du manager sur téléphone : glisser une ligne vers la gauche lance l'action (Rédiger, Planifier, Répondre), avec résistance et retour élastique. Ces lignes n'ont pas d'état « traité » en base : le geste ouvre l'action.
 - « Ma progression » : « +X pts depuis ta dernière visite » si la maîtrise a monté depuis la dernière visite sur cet appareil (mémorisé localement).
+
+## Étape 19 — Guide à télécharger (28 déc. 2026)
+
+- Page publique `/guide` : le guide « Vos managers forment-ils vraiment vos vendeurs ? » contre prénom, entreprise, email (téléphone facultatif). Encart sur la page d'accueil.
+- **Téléchargement immédiat**, sans email : pas besoin d'adresse professionnelle ni de Resend. Le PDF (`content/guide-premiere-ligne.pdf`) n'est pas dans `public` ; le lien contient un jeton propre à chaque contact. Pour changer le guide, remplacer ce fichier et `public/guide/couverture.webp`.
+- **Accord pour être recontacté** : case non cochée et facultative, le guide n'en dépend pas (un accord forcé ne vaut rien, RGPD). Sans accord, le contact est visible mais sans bouton pour le joindre. La date de l'accord est gardée ; le super admin ne peut ni la modifier ni ajouter un contact.
+- Table `guide_contacts` : fermée aux visiteurs et aux entreprises (RLS). Le visiteur n'ayant pas de compte, c'est la seule écriture faite avec la clé serveur sans utilisateur connecté : champs validés, champ piège contre les robots, 60 nouveaux contacts par heure au plus. Une adresse déjà connue n'écrase pas les coordonnées.
+- Contacts supprimés après 3 ans sans échange (tâche du matin), ou à la demande depuis `/admin/contacts`.
+- « Nous contacter » devient un appel au 06 35 18 13 62 tant que l'adresse contact@premiereligne-app.fr n'existe pas.
+- Avant l'ouverture au public : mentions légales et confidentialité à compléter (SIREN après le Kbis), passage à Vercel Pro.

@@ -98,6 +98,7 @@ async function reset() {
     if (error) console.warn("purge :", error.message);
   }
   if (!PROD) await db.from("field_audits").delete().like("client_name", "%(démo)%");
+  if (!PROD) await db.from("guide_contacts").delete().like("email", "%@guide-demo.test");
   const { data: list } = await db.auth.admin.listUsers({ perPage: 1000 });
   for (const user of list?.users ?? []) {
     if (user.email?.endsWith("@demo.local")) {
@@ -891,6 +892,54 @@ for (const [login, first, last] of [
   );
 }
 console.log("→ Démo Services B2B : 4 personnes");
+
+// Des contacts laissés sur la page du guide (jamais en production : voir plus haut).
+await must(
+  db.from("guide_contacts").insert([
+    {
+      first_name: "Sophie",
+      company: WORST
+        ? "Groupe Automobile Atlantique Sud-Ouest, site de La Rochelle Périgny"
+        : "Garage des Halles",
+      email: WORST
+        ? "sophie-charlotte.de-la-rochefoucauld@guide-demo.test"
+        : "sophie@guide-demo.test",
+      phone: "06 00 00 00 01",
+      consent_at: daysAgo(4),
+      last_requested_at: daysAgo(4),
+      downloaded_at: daysAgo(4),
+    },
+    {
+      first_name: "Marc",
+      company: "Auto Littoral",
+      email: "marc@guide-demo.test",
+      phone: null,
+      consent_at: daysAgo(1),
+      last_requested_at: daysAgo(1),
+      downloaded_at: null,
+    },
+    {
+      first_name: "Nadia",
+      company: "Cuisines du Port",
+      email: "nadia@guide-demo.test",
+      phone: "06 00 00 00 02",
+      consent_at: daysAgo(9),
+      last_requested_at: daysAgo(9),
+      downloaded_at: daysAgo(9),
+      contacted_at: daysAgo(6),
+    },
+    {
+      first_name: "Yann",
+      company: "Menuiserie Océan",
+      email: "yann@guide-demo.test",
+      phone: null,
+      consent_at: null,
+      last_requested_at: daysAgo(2),
+      downloaded_at: daysAgo(2),
+    },
+  ]),
+  "contacts du guide",
+);
 
 // Un audit terrain du super admin (offre « Solutions IA sur mesure »).
 const auditRow = await must(

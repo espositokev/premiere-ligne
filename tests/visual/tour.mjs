@@ -179,6 +179,12 @@ const personas = [
         "À copier ou télécharger, puis à coller avec /conception-solution-ia.",
       ],
       [
+        "admin-contacts",
+        "/admin/contacts",
+        "Tes contacts",
+        "Qui a demandé le guide, qui rappeler, qui ne pas démarcher.",
+      ],
+      [
         "admin-journal",
         "/admin/journal",
         "Le journal d'activité",

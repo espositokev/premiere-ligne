@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   // Cache Components désactivé : presque toutes les pages dépendent de l'utilisateur connecté,
   // le rendu dynamique classique est plus simple et plus sûr ici (voir docs/DECISIONS.md).
   cacheComponents: false,
+  // Le PDF du guide n'est pas dans « public » : la route de téléchargement doit l'emporter avec elle.
+  outputFileTracingIncludes: {
+    "/guide/telecharger/[token]": ["./content/guide-premiere-ligne.pdf"],
+  },
   turbopack: {
     rules: {
       "*.css": {

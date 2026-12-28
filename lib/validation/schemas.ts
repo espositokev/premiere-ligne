@@ -134,3 +134,18 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
   }
   return result;
 }
+
+/** Formulaire public du guide. Le téléphone et l'accord pour être recontacté sont facultatifs. */
+export const guideRequestSchema = z.object({
+  first_name: trimmed(1, 80, "Prénom"),
+  company: trimmed(1, 120, "Entreprise"),
+  email: emailSchema.refine((v) => v.length <= 254, "Adresse email invalide"),
+  phone: optionalText(30).refine(
+    (v) => v === null || /^\+?[\d\s().-]{6,30}$/.test(v),
+    "Numéro de téléphone invalide",
+  ),
+  consent: z
+    .literal("on")
+    .optional()
+    .transform((v) => v === "on"),
+});

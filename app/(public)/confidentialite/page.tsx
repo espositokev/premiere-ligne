@@ -40,6 +40,14 @@ export default function PrivacyPage() {
           ],
         },
         {
+          title: "Vous avez demandé notre guide",
+          paragraphs: [
+            "Quand vous remplissez le formulaire du guide, nous enregistrons votre prénom, votre entreprise, votre email, votre téléphone si vous le donnez, la date de votre demande et celle du téléchargement.",
+            "Ces informations servent à vous donner accès au guide et à mesurer s'il est utile (intérêt légitime). Nous ne vous recontactons que si vous avez coché la case prévue (consentement).",
+            "Vous pouvez retirer votre accord ou demander l'effacement à tout moment en appelant le 06 35 18 13 62. Sans nouvelle de votre part, ces informations sont supprimées automatiquement au bout de 3 ans.",
+          ],
+        },
+        {
           title: "Cookies",
           paragraphs: [
             "La plateforme n'utilise que des cookies strictement nécessaires (session de connexion, préférences d'affichage). Aucun traceur publicitaire ni de mesure d'audience tierce.",
