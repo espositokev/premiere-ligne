@@ -90,7 +90,13 @@ export async function listDeals(portfolio?: PortfolioKey): Promise<DealListItem[
       lastContactAt: r.last_contact_at,
       closedAt: r.closed_at,
       followups: r.followups,
-      need: details.besoin ?? details.offre ?? details.type ?? details.compte ?? null,
+      need:
+        details.besoin ??
+        details.offre ??
+        details.marques ??
+        details.type ??
+        details.compte ??
+        null,
       sector: r.crm_companies?.sector ?? null,
       zone: details.zone ?? null,
       priority: toNumber(details.priorite),

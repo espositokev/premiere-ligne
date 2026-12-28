@@ -49,6 +49,19 @@ export type Portfolio = {
 const stages = (...pairs: [string, string][]): Stage[] =>
   pairs.map(([key, label]) => ({ key, label }));
 
+const ZONE: DetailField = { key: "zone", label: "Zone", hint: "Ex. Bordeaux ou Royan" };
+const PRIORITY: DetailField = {
+  key: "priorite",
+  label: "Priorité",
+  hint: "1 = à appeler en premier",
+  kind: "number",
+};
+const GOOGLE: DetailField[] = [
+  { key: "avis_google", label: "Nombre d'avis Google", kind: "number" },
+  { key: "note_google", label: "Note Google", hint: "Sur 5", kind: "number" },
+];
+const GOOD_TO_KNOW: DetailField = { key: "a_savoir", label: "À savoir" };
+
 export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
   formation: {
     key: "formation",
@@ -67,6 +80,9 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
     meetingStage: "rendez_vous",
     cadence: [3, 4, 7],
     fields: [
+      { key: "type", label: "Type", hint: "Ex. concession" },
+      { key: "marques", label: "Marques" },
+      { key: "groupe", label: "Groupe" },
       { key: "managers", label: "Managers", kind: "number" },
       { key: "vendeurs", label: "Vendeurs", kind: "number" },
       { key: "offre", label: "Offre visée", hint: "Ex. managers formateurs" },
@@ -78,6 +94,10 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
       },
       { key: "score_manager", label: "Test du guide : manager", hint: "Sur 20", kind: "number" },
       { key: "score_vendeur", label: "Test du guide : vendeur", hint: "Sur 20", kind: "number" },
+      ZONE,
+      PRIORITY,
+      ...GOOGLE,
+      GOOD_TO_KNOW,
     ],
     offer: { label: "Journée Première Ligne", price: 590 },
     detailsTitle: "Son équipe",
@@ -205,10 +225,9 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
       { key: "site_actuel", label: "Site actuel", hint: "Adresse, ou « aucun »" },
       { key: "maquette", label: "Maquette", hint: "Lien vers la maquette", kind: "url" },
       { key: "site_final", label: "Site livré", hint: "Adresse du site en ligne", kind: "url" },
-      { key: "zone", label: "Zone", hint: "Ex. Bordeaux ou Royan" },
-      { key: "priorite", label: "Priorité", hint: "1 = à appeler en premier", kind: "number" },
-      { key: "avis_google", label: "Nombre d'avis Google", kind: "number" },
-      { key: "note_google", label: "Note Google", hint: "Sur 5", kind: "number" },
+      ZONE,
+      PRIORITY,
+      ...GOOGLE,
     ],
     offer: { label: "Site internet", price: 500 },
     detailsTitle: "Le site",
@@ -268,9 +287,14 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
     cadence: [3, 7],
     fields: [
       { key: "type", label: "Type de partenaire", hint: "Ex. grossiste coiffure" },
+      { key: "interet", label: "Pourquoi ça colle" },
+      { key: "site", label: "Site", kind: "url" },
       { key: "salons_suivis", label: "Salons suivis", kind: "number" },
       { key: "commission", label: "Commission" },
       { key: "salons_apportes", label: "Salons apportés", kind: "number" },
+      { key: "secteur", label: "Secteur couvert" },
+      PRIORITY,
+      GOOD_TO_KNOW,
     ],
     offer: null,
     detailsTitle: "Le partenaire",
@@ -312,10 +336,14 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
     cadence: [3, 7],
     fields: [
       { key: "compte", label: "Compte", hint: "Ex. @nom, Instagram" },
-      { key: "abonnes", label: "Abonnés", kind: "number" },
+      { key: "type", label: "Type", hint: "Ex. couple voyage" },
+      { key: "interet", label: "Pourquoi ça colle" },
+      { key: "abonnes", label: "Abonnés", hint: "Ex. 12 000" },
       { key: "contrepartie", label: "Ce que vous offrez", hint: "Ex. un parcours offert" },
       { key: "publication", label: "Publication", hint: "Lien du post", kind: "url" },
       { key: "ventes", label: "Ventes apportées", kind: "number" },
+      PRIORITY,
+      GOOD_TO_KNOW,
     ],
     offer: null,
     detailsTitle: "La collab",
