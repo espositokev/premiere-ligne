@@ -1,0 +1,410 @@
+[
+  {
+    "who": "Toi (super admin)",
+    "title": "Aujourd'hui",
+    "text": "Tout ce qu'il y a à faire, tous portefeuilles confondus, le plus urgent en haut.",
+    "path": "/admin",
+    "mobile": "00-admin-mobile.jpg",
+    "desktop": "00-admin-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Tes portefeuilles",
+    "text": "Un par activité, avec ses propres étapes et relances.",
+    "path": "/admin/portefeuilles",
+    "mobile": "01-crm-portefeuilles-mobile.jpg",
+    "desktop": "01-crm-portefeuilles-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Un portefeuille par étapes",
+    "text": "Sur ordinateur, une carte se glisse d'une étape à l'autre.",
+    "path": "/admin/portefeuilles/formation",
+    "mobile": "02-crm-formation-mobile.jpg",
+    "desktop": "02-crm-formation-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Un portefeuille en liste",
+    "text": "Toutes les personnes, rangées par étape, avec un menu déroulant.",
+    "path": "/admin/portefeuilles/formation?vue=liste",
+    "mobile": "03-crm-formation-liste-mobile.jpg",
+    "desktop": "03-crm-formation-liste-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Une fiche client",
+    "text": "L'étape, la prochaine action, les tâches, les notes, l'audit, les pistes et les devis.",
+    "path": "/admin/fiches/f11ad0c2-ce7d-4404-917c-37421633b21b",
+    "mobile": "04-crm-fiche-mobile.jpg",
+    "desktop": "04-crm-fiche-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Noter un appel",
+    "text": "Un résultat, une date déjà proposée, une note si besoin.",
+    "path": "/admin/fiches/f11ad0c2-ce7d-4404-917c-37421633b21b/appel",
+    "mobile": "05-crm-appel-mobile.jpg",
+    "desktop": "05-crm-appel-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Ajouter un contact",
+    "text": "Le nom suffit.",
+    "path": "/admin/fiches/nouvelle?portefeuille=sites",
+    "mobile": "06-crm-ajout-mobile.jpg",
+    "desktop": "06-crm-ajout-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Coller une liste",
+    "text": "Une entreprise par ligne.",
+    "path": "/admin/portefeuilles/sites/coller",
+    "mobile": "07-crm-coller-mobile.jpg",
+    "desktop": "07-crm-coller-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Ton fichier clients",
+    "text": "Ce qui est vendu et livré, avec la date pour reprendre contact.",
+    "path": "/admin/clients",
+    "mobile": "08-crm-clients-mobile.jpg",
+    "desktop": "08-crm-clients-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "La plateforme",
+    "text": "Les entreprises clientes et leur activité du mois.",
+    "path": "/admin/plateforme",
+    "mobile": "09-crm-plateforme-mobile.jpg",
+    "desktop": "09-crm-plateforme-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Une entreprise cliente",
+    "text": "Sa matrice, ses utilisateurs, son statut, l'export et la suppression RGPD.",
+    "path": "/admin/entreprises/dc88bd2c-e5ba-4d39-8984-206f4505e8c5",
+    "mobile": "10-admin-entreprise-mobile.jpg",
+    "desktop": "10-admin-entreprise-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Les modèles de matrice",
+    "text": "Tes deux modèles, copiés chez chaque nouveau client.",
+    "path": "/admin/modeles",
+    "mobile": "11-admin-modeles-mobile.jpg",
+    "desktop": "11-admin-modeles-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Tes audits terrain",
+    "text": "La liste de tes journées d'audit chez les clients.",
+    "path": "/admin/audits",
+    "mobile": "12-admin-audits-mobile.jpg",
+    "desktop": "12-admin-audits-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Un audit : ses flux",
+    "text": "Un audit = un client. Chaque flux a sa méthode : parcours, direct ou journée.",
+    "path": "/admin/audits/b95fcc21-02d6-4962-963c-d65aeb1e923e",
+    "mobile": "13-admin-audit-flux-mobile.jpg",
+    "desktop": "13-admin-audit-flux-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Un flux sur plusieurs jours",
+    "text": "Volumes, pertes et délais entre les grandes étapes, et l'étape qui bloque.",
+    "path": "/admin/audits/b95fcc21-02d6-4962-963c-d65aeb1e923e/flux/2d9ce668-25af-463d-8bd8-c0a3d4a79b39",
+    "mobile": "14-admin-audit-parcours-mobile.jpg",
+    "desktop": "14-admin-audit-parcours-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Une observation en direct : le mode terrain",
+    "text": "La frise des étapes : trois mots, une étiquette, une photo ou une note vocale.",
+    "path": "/admin/audits/b95fcc21-02d6-4962-963c-d65aeb1e923e/flux/5aefe09f-e31d-4477-a312-2ace59bc2351/terrain",
+    "mobile": "15-admin-audit-terrain-mobile.jpg",
+    "desktop": "15-admin-audit-terrain-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Une observation en direct : la mise au propre",
+    "text": "Le soir : pré-remplissage des 8 points, puis validation étape par étape.",
+    "path": "/admin/audits/b95fcc21-02d6-4962-963c-d65aeb1e923e/flux/5aefe09f-e31d-4477-a312-2ace59bc2351",
+    "mobile": "16-admin-audit-observations-mobile.jpg",
+    "desktop": "16-admin-audit-observations-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Une journée entière : les relevés",
+    "text": "Un toucher à intervalle régulier : la répartition de la journée.",
+    "path": "/admin/audits/b95fcc21-02d6-4962-963c-d65aeb1e923e/flux/2c45ddb7-bfbb-4271-92e7-e5665ca167d5/releves",
+    "mobile": "17-admin-audit-releves-mobile.jpg",
+    "desktop": "17-admin-audit-releves-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Un audit : la synthèse",
+    "text": "Ce que les flux font remonter, à trier, puis les irritants et les idées.",
+    "path": "/admin/audits/b95fcc21-02d6-4962-963c-d65aeb1e923e?onglet=synthese",
+    "mobile": "18-admin-audit-synthese-mobile.jpg",
+    "desktop": "18-admin-audit-synthese-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Un audit : le dossier pour Claude",
+    "text": "À copier ou télécharger, puis à coller avec /conception-solution-ia.",
+    "path": "/admin/audits/b95fcc21-02d6-4962-963c-d65aeb1e923e?onglet=dossier",
+    "mobile": "19-admin-audit-dossier-mobile.jpg",
+    "desktop": "19-admin-audit-dossier-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Tes contacts",
+    "text": "Qui a demandé le guide, qui rappeler, qui ne pas démarcher.",
+    "path": "/admin/contacts",
+    "mobile": "20-admin-contacts-mobile.jpg",
+    "desktop": "20-admin-contacts-ordinateur.jpg"
+  },
+  {
+    "who": "Toi (super admin)",
+    "title": "Le journal d'activité",
+    "text": "Qui a fait quoi, dans toutes les entreprises.",
+    "path": "/admin/journal",
+    "mobile": "21-admin-journal-mobile.jpg",
+    "desktop": "21-admin-journal-ordinateur.jpg"
+  },
+  {
+    "who": "Claire, responsable de la concession",
+    "title": "Tableau de bord du responsable",
+    "text": "Indicateurs de toute la concession, par équipe, coachings par manager.",
+    "path": "/e/concession-demo",
+    "mobile": "22-responsable-accueil-mobile.jpg",
+    "desktop": "22-responsable-accueil-ordinateur.jpg"
+  },
+  {
+    "who": "Claire, responsable de la concession",
+    "title": "Les commerciaux",
+    "text": "Tous les commerciaux, regroupés par équipe.",
+    "path": "/e/concession-demo/equipe",
+    "mobile": "23-responsable-commerciaux-mobile.jpg",
+    "desktop": "23-responsable-commerciaux-ordinateur.jpg"
+  },
+  {
+    "who": "Claire, responsable de la concession",
+    "title": "Paramètres",
+    "text": "Utilisateurs, équipes, matrice, fonctionnement, journal.",
+    "path": "/e/concession-demo/parametres",
+    "mobile": "24-responsable-parametres-mobile.jpg",
+    "desktop": "24-responsable-parametres-ordinateur.jpg"
+  },
+  {
+    "who": "Claire, responsable de la concession",
+    "title": "Fonctionnement de l'entreprise",
+    "text": "Auto-évaluation, demandes de coaching, alerte « sans coaching ».",
+    "path": "/e/concession-demo/parametres/entreprise",
+    "mobile": "25-responsable-fonctionnement-mobile.jpg",
+    "desktop": "25-responsable-fonctionnement-ordinateur.jpg"
+  },
+  {
+    "who": "Claire, responsable de la concession",
+    "title": "La matrice de la concession",
+    "text": "Adaptable sur le terrain : ajouter, renommer, désactiver.",
+    "path": "/e/concession-demo/parametres/referentiel",
+    "mobile": "26-responsable-matrice-mobile.jpg",
+    "desktop": "26-responsable-matrice-ordinateur.jpg"
+  },
+  {
+    "who": "Claire, responsable de la concession",
+    "title": "Fiche utilisateur",
+    "text": "Rôle, équipe, « voir en tant que », export RGPD, désactivation.",
+    "path": "/e/concession-demo/parametres/utilisateurs/e9895359-b937-46f4-82ab-c1aacb9e63fe",
+    "mobile": "27-responsable-utilisateur-mobile.jpg",
+    "desktop": "27-responsable-utilisateur-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Tableau de bord du manager",
+    "text": "Comptes rendus à rédiger, commerciaux à suivre, radar et points faibles de l'équipe.",
+    "path": "/e/concession-demo",
+    "mobile": "28-manager-accueil-mobile.jpg",
+    "desktop": "28-manager-accueil-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Les coachings",
+    "text": "À rédiger, demandes, à venir.",
+    "path": "/e/concession-demo/coachings",
+    "mobile": "29-manager-coachings-mobile.jpg",
+    "desktop": "29-manager-coachings-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "La semaine",
+    "text": "Les coachings jour par jour.",
+    "path": "/e/concession-demo/coachings?vue=semaine",
+    "mobile": "30-manager-semaine-mobile.jpg",
+    "desktop": "30-manager-semaine-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Planifier un coaching",
+    "text": "Date, format, lieu, objectif, 1 à 3 compétences.",
+    "path": "/e/concession-demo/coachings/nouveau?commercial=e9895359-b937-46f4-82ab-c1aacb9e63fe",
+    "mobile": "31-manager-planifier-mobile.jpg",
+    "desktop": "31-manager-planifier-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Rédiger un compte rendu",
+    "text": "Enregistré automatiquement, clôture en deux temps.",
+    "path": "/e/concession-demo/coachings/3b91299f-6249-4671-b907-ddf2fb5c037a",
+    "mobile": "32-manager-compte-rendu-mobile.jpg",
+    "desktop": "32-manager-compte-rendu-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Un compte rendu clôturé",
+    "text": "Observations, points forts, axes de progrès, commentaire du commercial.",
+    "path": "/e/concession-demo/coachings/59ba0ab1-c4c3-46d5-b682-b979c1323772",
+    "mobile": "33-manager-cr-cloture-mobile.jpg",
+    "desktop": "33-manager-cr-cloture-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Fiche d'un commercial",
+    "text": "Maîtrise, radar, matrice avec évolution.",
+    "path": "/e/concession-demo/equipe/e9895359-b937-46f4-82ab-c1aacb9e63fe",
+    "mobile": "34-manager-fiche-mobile.jpg",
+    "desktop": "34-manager-fiche-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Son plan de progrès",
+    "text": "Les actions, en retard en tête.",
+    "path": "/e/concession-demo/equipe/e9895359-b937-46f4-82ab-c1aacb9e63fe?vue=plan",
+    "mobile": "35-manager-fiche-plan-mobile.jpg",
+    "desktop": "35-manager-fiche-plan-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Ses appels analysés",
+    "text": "Pack IA : chaque appel envoyé, avec son statut.",
+    "path": "/e/concession-demo/equipe/e9895359-b937-46f4-82ab-c1aacb9e63fe?vue=appels",
+    "mobile": "36-manager-appels-mobile.jpg",
+    "desktop": "36-manager-appels-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Le débrief d'un appel",
+    "text": "L'IA, le regard de Léo et la décision du manager côte à côte, puis l'axe prioritaire.",
+    "path": "/e/concession-demo/appels/ee5f1989-85c5-4047-a901-dbe9eaf696dc",
+    "mobile": "37-manager-analyse-appel-mobile.jpg",
+    "desktop": "37-manager-analyse-appel-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Envoyer un appel",
+    "text": "Le fichier audio et la case « client informé », obligatoire.",
+    "path": "/e/concession-demo/equipe/e9895359-b937-46f4-82ab-c1aacb9e63fe/appels/nouveau",
+    "mobile": "38-manager-appel-envoi-mobile.jpg",
+    "desktop": "38-manager-appel-envoi-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Évaluer un commercial",
+    "text": "Notes de 0 à 4 en gros boutons, au pouce.",
+    "path": "/e/concession-demo/equipe/f2168641-6673-442c-ac58-bcecfd69b5a5/evaluations/f24869b3-a5ab-442b-ac00-4dcc64468b41",
+    "mobile": "39-manager-evaluation-mobile.jpg",
+    "desktop": "39-manager-evaluation-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Actions de l'équipe",
+    "text": "Filtrables par commercial, compétence, retard.",
+    "path": "/e/concession-demo/equipe/actions",
+    "mobile": "40-manager-actions-mobile.jpg",
+    "desktop": "40-manager-actions-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Les Dojos",
+    "text": "Ta bibliothèque, rangée par compétence.",
+    "path": "/e/concession-demo/dojos",
+    "mobile": "41-manager-dojos-mobile.jpg",
+    "desktop": "41-manager-dojos-ordinateur.jpg"
+  },
+  {
+    "who": "Julien, manager de l'équipe Nord",
+    "title": "Un Dojo",
+    "text": "Théorie, pratique, mise en situation, et les séances notées.",
+    "path": "/e/concession-demo/dojos/e0a91f74-a4bf-4050-86bf-6c63d56870db",
+    "mobile": "42-manager-dojo-mobile.jpg",
+    "desktop": "42-manager-dojo-ordinateur.jpg"
+  },
+  {
+    "who": "Léo, commercial",
+    "title": "Ma progression",
+    "text": "« À faire pour toi », radar, matrice avec les niveaux.",
+    "path": "/e/concession-demo/moi",
+    "mobile": "43-commercial-progression-mobile.jpg",
+    "desktop": "43-commercial-progression-ordinateur.jpg"
+  },
+  {
+    "who": "Léo, commercial",
+    "title": "Mon plan",
+    "text": "Ses actions, un tap pour avancer.",
+    "path": "/e/concession-demo/moi/plan",
+    "mobile": "44-commercial-plan-mobile.jpg",
+    "desktop": "44-commercial-plan-ordinateur.jpg"
+  },
+  {
+    "who": "Léo, commercial",
+    "title": "Mes coachings",
+    "text": "À venir, demandes, comptes rendus, séances de Dojo.",
+    "path": "/e/concession-demo/coachings",
+    "mobile": "45-commercial-coachings-mobile.jpg",
+    "desktop": "45-commercial-coachings-ordinateur.jpg"
+  },
+  {
+    "who": "Léo, commercial",
+    "title": "Un compte rendu reçu",
+    "text": "Il le lit et ajoute son commentaire.",
+    "path": "/e/concession-demo/coachings/59ba0ab1-c4c3-46d5-b682-b979c1323772",
+    "mobile": "46-commercial-cr-mobile.jpg",
+    "desktop": "46-commercial-cr-ordinateur.jpg"
+  },
+  {
+    "who": "Léo, commercial",
+    "title": "Demander un coaching",
+    "text": "Il choisit ce qu'il veut travailler.",
+    "path": "/e/concession-demo/coachings/demander",
+    "mobile": "47-commercial-demande-mobile.jpg",
+    "desktop": "47-commercial-demande-ordinateur.jpg"
+  },
+  {
+    "who": "Léo, commercial",
+    "title": "Mes appels",
+    "text": "Il envoie ses appels lui-même ; son manager est prévenu.",
+    "path": "/e/concession-demo/moi?vue=appels",
+    "mobile": "48-commercial-appels-mobile.jpg",
+    "desktop": "48-commercial-appels-ordinateur.jpg"
+  },
+  {
+    "who": "Léo, commercial",
+    "title": "Son regard avant le débrief",
+    "text": "Tout le bilan tout de suite, et sa note face à chaque note de l'IA.",
+    "path": "/e/concession-demo/appels/ee5f1989-85c5-4047-a901-dbe9eaf696dc",
+    "mobile": "49-commercial-regard-appel-mobile.jpg",
+    "desktop": "49-commercial-regard-appel-ordinateur.jpg"
+  },
+  {
+    "who": "Léo, commercial",
+    "title": "Envoyer un de ses appels",
+    "text": "Même écran que le manager, en tutoiement.",
+    "path": "/e/concession-demo/moi/appels/nouveau",
+    "mobile": "50-commercial-appel-envoi-mobile.jpg",
+    "desktop": "50-commercial-appel-envoi-ordinateur.jpg"
+  }
+]
