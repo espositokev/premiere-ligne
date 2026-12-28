@@ -17,7 +17,11 @@ export type DetailField = {
   kind?: "number" | "url";
   /** Connu seulement plus tard : absent du formulaire d'ajout. */
   later?: boolean;
+  /** Menu déroulant avec ce qui existe déjà dans le portefeuille, ou une nouvelle valeur. */
+  choice?: boolean;
 };
+/** Valeurs déjà utilisées, par champ à menu déroulant. */
+export type FieldChoices = Partial<Record<PortfolioKey, Record<string, string[]>>>;
 
 export type Checklist = {
   title: string;
@@ -51,7 +55,12 @@ export type Portfolio = {
 const stages = (...pairs: [string, string][]): Stage[] =>
   pairs.map(([key, label]) => ({ key, label }));
 
-const ZONE: DetailField = { key: "zone", label: "Zone", hint: "Ex. Bordeaux ou Royan" };
+const ZONE: DetailField = {
+  key: "zone",
+  label: "Zone",
+  hint: "Ex. Bordeaux ou Royan",
+  choice: true,
+};
 const PRIORITY: DetailField = {
   key: "priorite",
   label: "Priorité",
@@ -82,9 +91,9 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
     meetingStage: "rendez_vous",
     cadence: [3, 4, 7],
     fields: [
-      { key: "type", label: "Type", hint: "Ex. concession" },
+      { key: "type", label: "Type", hint: "Ex. concession", choice: true },
       { key: "marques", label: "Marques" },
-      { key: "groupe", label: "Groupe" },
+      { key: "groupe", label: "Groupe", choice: true },
       { key: "managers", label: "Managers", kind: "number" },
       { key: "vendeurs", label: "Vendeurs", kind: "number" },
       { key: "offre", label: "Offre visée", hint: "Ex. managers formateurs" },
@@ -307,7 +316,7 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
     meetingStage: "discussion",
     cadence: [3, 7],
     fields: [
-      { key: "type", label: "Type de partenaire", hint: "Ex. grossiste coiffure" },
+      { key: "type", label: "Type de partenaire", hint: "Ex. grossiste coiffure", choice: true },
       { key: "interet", label: "Pourquoi ça colle" },
       { key: "site", label: "Site", kind: "url" },
       { key: "salons_suivis", label: "Salons suivis", kind: "number" },
@@ -357,7 +366,7 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
     cadence: [3, 7],
     fields: [
       { key: "compte", label: "Compte", hint: "Ex. @nom, Instagram" },
-      { key: "type", label: "Type", hint: "Ex. couple voyage" },
+      { key: "type", label: "Type", hint: "Ex. couple voyage", choice: true },
       { key: "interet", label: "Pourquoi ça colle" },
       { key: "abonnes", label: "Abonnés", hint: "Ex. 12 000" },
       { key: "contrepartie", label: "Ce que vous offrez", hint: "Ex. un parcours offert" },
@@ -424,6 +433,7 @@ export function firstStage(portfolio: PortfolioKey): string {
 export function parseDetails(
   portfolio: PortfolioKey,
   read: (key: string) => string,
+  choices: Record<string, string[]> = {},
 ): { details: Record<string, string>; errors: Record<string, string> } {
   const details: Record<string, string> = {};
   const errors: Record<string, string> = {};
@@ -434,7 +444,7 @@ export function parseDetails(
     else if (field.kind === "number" && !/^\d{1,9}([.,]\d+)?$/.test(value))
       errors[field.key] = "Un nombre";
     else if (field.kind === "url" && !safeUrl(value)) errors[field.key] = "Un lien, ex. exemple.fr";
-    else details[field.key] = value;
+    else details[field.key] = knownSpelling(value, choices[field.key] ?? []);
   }
   return { details, errors };
 }
@@ -782,6 +792,16 @@ export function buildAgenda(
   return rows
     .sort((a, b) => rank(a).localeCompare(rank(b)) || a.item.name.localeCompare(b.item.name, "fr"))
     .map((row) => row.item);
+}
+
+/**
+ * Une valeur tapée à la main reprend l'écriture déjà utilisée si seuls les accents, les majuscules
+ * ou les espaces changent : « royan » devient « Royan ».
+ */
+export function knownSpelling(value: string, known: readonly string[]): string {
+  const plain = (v: string) =>
+    v.normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim().toLowerCase();
+  return known.find((k) => plain(k) === plain(value)) ?? value;
 }
 
 /** Valeurs différentes d'une liste, triées, sans les vides : choix d'un filtre. */

@@ -14,6 +14,15 @@ async function founder(page: Page, id: string) {
   await loginWithCode(page, email);
 }
 
+/** Champ à menu déroulant : prend « Autre » quand il y a déjà des valeurs (projets en parallèle). */
+async function typeNew(page: Page, label: string, value: string) {
+  const field = page.getByLabel(label, { exact: true });
+  if ((await field.evaluate((el) => el.tagName)) === "SELECT") {
+    await field.selectOption({ label: "+ Autre, à taper" });
+  }
+  await page.getByLabel(label, { exact: true }).fill(value);
+}
+
 async function noOverflow(page: Page) {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -65,7 +74,7 @@ test.describe("CRM du fondateur", () => {
     await response;
     await expect(page.getByText("2 sur 6")).toBeVisible();
     await page.getByRole("button", { name: "Modifier : Le site" }).click();
-    await page.getByLabel("Zone").fill("Royan");
+    await typeNew(page, "Zone", "Royan");
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page.getByText("Informations enregistrées")).toBeVisible();
     await page.reload();
@@ -132,7 +141,7 @@ test.describe("CRM du fondateur", () => {
     const list = `Grossiste ${id} ; Thomas Vidal ; Toulouse\nÉcole ${id}`;
     for (const expected of ["2 fiches ajoutées", "Aucune nouvelle fiche"]) {
       await page.goto("/admin/portefeuilles/caleido/coller");
-      await page.getByLabel("Domaine d'activité (facultatif)").fill(`Coiffure ${id}`);
+      await typeNew(page, "Domaine d'activité (facultatif)", `Coiffure ${id}`);
       await page.getByLabel("Votre liste").fill(list);
       await page.getByRole("button", { name: "Ajouter la liste" }).click();
       await expect(page.getByText(expected)).toBeVisible();
@@ -141,6 +150,14 @@ test.describe("CRM du fondateur", () => {
     const row = page.getByRole("link", { name: new RegExp(`Grossiste ${id}`) });
     await expect(row).toHaveCount(1);
     await expect(row).toContainText(`Coiffure ${id}`);
+
+    // À la création suivante, l'activité est dans le menu ; retapée autrement, elle ne se double pas.
+    await page.goto("/admin/fiches/nouvelle?portefeuille=caleido");
+    await page.getByLabel("Domaine d'activité").selectOption(`Coiffure ${id}`);
+    await typeNew(page, "Domaine d'activité", `coiffure  ${id}`);
+    await page.getByLabel("Entreprise ou nom").fill(`Partenaire ${id}`);
+    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await expect(page.getByText(`Coiffure ${id}`, { exact: true })).toBeVisible();
     await noOverflow(page);
   });
 

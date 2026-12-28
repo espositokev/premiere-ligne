@@ -1,9 +1,11 @@
 import { Field } from "@/components/ui/form-controls";
 import { Input } from "@/components/ui/input";
 
+import { ChoiceInput } from "./choice-input";
+
 const FIELDS = [
   { name: "name", label: "Entreprise ou nom", required: true, max: 160 },
-  { name: "sector", label: "Domaine d'activité", max: 120, list: "crm-sectors" },
+  { name: "sector", label: "Domaine d'activité", max: 120 },
   { name: "contact_name", label: "Personne à contacter", max: 120 },
   { name: "phone", label: "Téléphone", type: "tel", max: 30 },
   { name: "email", label: "Email", type: "email", max: 254 },
@@ -40,23 +42,27 @@ export function CompanyFields({
           error={errors[f.name]}
           className={f.name === "name" ? "sm:col-span-2" : undefined}
         >
-          <Input
-            id={`${prefix}-${f.name}`}
-            name={f.name}
-            type={"type" in f ? f.type : "text"}
-            maxLength={f.max}
-            required={"required" in f}
-            defaultValue={values[f.name] ?? ""}
-            autoComplete="off"
-            list={"list" in f ? f.list : undefined}
-          />
+          {f.name === "sector" ? (
+            <ChoiceInput
+              id={`${prefix}-sector`}
+              name="sector"
+              maxLength={f.max}
+              choices={sectors}
+              defaultValue={values.sector ?? ""}
+            />
+          ) : (
+            <Input
+              id={`${prefix}-${f.name}`}
+              name={f.name}
+              type={"type" in f ? f.type : "text"}
+              maxLength={f.max}
+              required={"required" in f}
+              defaultValue={values[f.name] ?? ""}
+              autoComplete="off"
+            />
+          )}
         </Field>
       ))}
-      <datalist id="crm-sectors">
-        {sectors.map((s) => (
-          <option key={s} value={s} />
-        ))}
-      </datalist>
     </div>
   );
 }

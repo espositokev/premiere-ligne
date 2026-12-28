@@ -2,15 +2,19 @@ import { Field } from "@/components/ui/form-controls";
 import { Input } from "@/components/ui/input";
 import { PORTFOLIOS, type PortfolioKey } from "@/lib/domain/crm";
 
+import { ChoiceInput } from "./choice-input";
+
 /** Informations propres à une activité ; `atCreation` laisse de côté ce qu'on ne sait pas encore. */
 export function DetailFields({
   portfolio,
   values = {},
+  choices = {},
   errors,
   atCreation = false,
 }: {
   portfolio: PortfolioKey;
   values?: Record<string, string>;
+  choices?: Record<string, string[]>;
   errors: Record<string, string>;
   atCreation?: boolean;
 }) {
@@ -26,14 +30,24 @@ export function DetailFields({
             hint={f.hint}
             error={errors[f.key]}
           >
-            <Input
-              id={`detail-${f.key}`}
-              name={f.key}
-              maxLength={300}
-              inputMode={f.kind === "number" ? "decimal" : f.kind === "url" ? "url" : undefined}
-              defaultValue={values[f.key] ?? ""}
-              autoComplete="off"
-            />
+            {f.choice ? (
+              <ChoiceInput
+                id={`detail-${f.key}`}
+                name={f.key}
+                maxLength={300}
+                choices={choices[f.key] ?? []}
+                defaultValue={values[f.key]}
+              />
+            ) : (
+              <Input
+                id={`detail-${f.key}`}
+                name={f.key}
+                maxLength={300}
+                inputMode={f.kind === "number" ? "decimal" : f.kind === "url" ? "url" : undefined}
+                defaultValue={values[f.key] ?? ""}
+                autoComplete="off"
+              />
+            )}
           </Field>
         ))}
     </div>

@@ -24,6 +24,7 @@ import {
   compareDeals,
   isCheckKey,
   PORTFOLIOS as ALL,
+  knownSpelling,
   parseDetails,
   readChecks,
   filterChoices,
@@ -301,5 +302,17 @@ describe("informations propres à l'activité", () => {
     );
     expect(details).toEqual({ note_google: "4,8" });
     expect(Object.keys(errors).sort()).toEqual(["maquette", "priorite"]);
+  });
+});
+
+describe("valeurs déjà utilisées", () => {
+  it("reprend l'écriture existante", () => {
+    expect(knownSpelling(" ROYAN ", ["Bordeaux", "Royan"])).toBe("Royan");
+    expect(knownSpelling("negociant vo", ["Négociant VO"])).toBe("Négociant VO");
+    expect(knownSpelling("Saintes", ["Bordeaux", "Royan"])).toBe("Saintes");
+  });
+  it("s'applique aux champs à menu déroulant", () => {
+    const read = (key: string) => (key === "zone" ? "royan" : "");
+    expect(parseDetails("sites", read, { zone: ["Royan"] }).details).toEqual({ zone: "Royan" });
   });
 });

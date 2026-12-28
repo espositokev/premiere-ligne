@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page";
 import { requireSuperAdmin } from "@/lib/auth/current-user";
-import { listSectors } from "@/lib/data/crm";
+import { listFieldChoices, listSectors } from "@/lib/data/crm";
 import { isPortfolioKey } from "@/lib/domain/crm";
 
 import { NewDealForm } from "./new-deal-form";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Ajouter un contact" };
 export default async function NewDealPage({ searchParams }: PageProps<"/admin/fiches/nouvelle">) {
   await requireSuperAdmin();
   const { portefeuille } = await searchParams;
-  const sectors = await listSectors();
+  const [sectors, choices] = await Promise.all([listSectors(), listFieldChoices()]);
   const portfolio = isPortfolioKey(portefeuille) ? portefeuille : null;
   return (
     <>
@@ -28,7 +28,7 @@ export default async function NewDealPage({ searchParams }: PageProps<"/admin/fi
       </p>
       <PageHeader title="Ajouter un contact" description="Le nom suffit, le reste peut attendre." />
       <Card className="max-w-2xl">
-        <NewDealForm portfolio={portfolio ?? "formation"} sectors={sectors} />
+        <NewDealForm portfolio={portfolio ?? "formation"} sectors={sectors} choices={choices} />
       </Card>
     </>
   );

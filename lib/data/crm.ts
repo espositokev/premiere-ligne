@@ -8,10 +8,13 @@ import {
   dealName,
   filterChoices,
   parisDay,
+  PORTFOLIO_KEYS,
+  PORTFOLIOS,
   readChecks,
   type AgendaItem,
   type CheckAnswers,
   type DealStatus,
+  type FieldChoices,
   type PortfolioKey,
   type QuoteStatus,
 } from "@/lib/domain/crm";
@@ -124,6 +127,30 @@ export async function listSectors(): Promise<string[]> {
     .limit(1000);
   if (error) fail("domaines d'activité", error.message);
   return filterChoices((data ?? []).map((c) => c.sector));
+}
+
+/** Ce qui existe déjà dans chaque portefeuille, pour les champs à menu déroulant. */
+export async function listFieldChoices(): Promise<FieldChoices> {
+  await requireSuperAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("crm_deals").select("portfolio, details").limit(1000);
+  if (error) fail("choix des menus", error.message);
+  const rows = (data ?? []).map((d) => ({ portfolio: d.portfolio, details: toDetails(d.details) }));
+  return Object.fromEntries(
+    PORTFOLIO_KEYS.map((portfolio) => [
+      portfolio,
+      Object.fromEntries(
+        PORTFOLIOS[portfolio].fields
+          .filter((f) => f.choice)
+          .map((f) => [
+            f.key,
+            filterChoices(
+              rows.filter((r) => r.portfolio === portfolio).map((r) => r.details[f.key] ?? null),
+            ),
+          ]),
+      ),
+    ]),
+  );
 }
 
 /** Tout ce qu'il y a à faire aujourd'hui, et le nombre d'appels de la semaine. */

@@ -121,10 +121,12 @@ export function DetailsPanel({
   dealId,
   portfolio,
   details,
+  choices,
 }: {
   dealId: string;
   portfolio: PortfolioKey;
   details: Record<string, string>;
+  choices?: Record<string, string[]>;
 }) {
   const { fields, detailsTitle } = PORTFOLIOS[portfolio];
   const rows = fields.flatMap((f): [string, ReactNode][] => {
@@ -153,7 +155,14 @@ export function DetailsPanel({
           submitLabel="Enregistrer"
           onDone={close}
         >
-          {(errors) => <DetailFields portfolio={portfolio} values={details} errors={errors} />}
+          {(errors) => (
+            <DetailFields
+              portfolio={portfolio}
+              values={details}
+              choices={choices}
+              errors={errors}
+            />
+          )}
         </ActionForm>
       )}
     </Panel>

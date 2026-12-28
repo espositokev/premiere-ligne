@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page";
 import { requireSuperAdmin } from "@/lib/auth/current-user";
 import { now } from "@/lib/clock";
-import { getDeal, listSectors } from "@/lib/data/crm";
+import { getDeal, listFieldChoices, listSectors } from "@/lib/data/crm";
 import {
   dueLabel,
   formatDay,
@@ -50,7 +50,11 @@ export default async function DealPage({ params, searchParams }: PageProps<"/adm
   await requireSuperAdmin();
   const [{ id }, { deja }] = await Promise.all([params, searchParams]);
   if (!uuidSchema.safeParse(id).success) notFound();
-  const [deal, sectors] = await Promise.all([getDeal(id), listSectors()]);
+  const [deal, sectors, choices] = await Promise.all([
+    getDeal(id),
+    listSectors(),
+    listFieldChoices(),
+  ]);
   if (!deal) notFound();
 
   const today = parisDay(now());
@@ -203,7 +207,12 @@ export default async function DealPage({ params, searchParams }: PageProps<"/adm
               headcount: c.headcount,
             }}
           />
-          <DetailsPanel dealId={id} portfolio={deal.portfolio} details={deal.details} />
+          <DetailsPanel
+            dealId={id}
+            portfolio={deal.portfolio}
+            details={deal.details}
+            choices={choices[deal.portfolio]}
+          />
 
           {deal.portfolio === "ia" ? (
             <>

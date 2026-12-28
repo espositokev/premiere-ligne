@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { audit } from "@/lib/audit";
 import { addEvent, openDeal } from "@/lib/crm/open-deal";
+import { listFieldChoices, listSectors } from "@/lib/data/crm";
 import { requireSuperAdmin } from "@/lib/auth/current-user";
 import { now } from "@/lib/clock";
 import {
@@ -14,6 +15,7 @@ import {
   formatEuros,
   formatDay,
   isCheckKey,
+  knownSpelling,
   mockupCall,
   nextForStage,
   parisDay,
@@ -105,6 +107,10 @@ function nextColumns(next: NextAction | null) {
   };
 }
 
+function withKnownSector<T extends { sector: string | null }>(company: T, sectors: string[]): T {
+  return { ...company, sector: company.sector && knownSpelling(company.sector, sectors) };
+}
+
 async function loadDeal(db: Db, formData: FormData) {
   const id = uuidSchema.safeParse(formData.get("deal_id"));
   if (!id.success) return null;
@@ -121,8 +127,11 @@ export async function createDeal(_prev: FormState, formData: FormData): Promise<
   const portfolio = z.enum(PORTFOLIO_KEYS).safeParse(formData.get("portfolio"));
   const parsed = companySchema.safeParse(read(formData, Object.keys(companySchema.shape)));
   if (!portfolio.success) return formError(INVALID);
-  const { details, errors } = parseDetails(portfolio.data, (key) =>
-    String(formData.get(key) ?? ""),
+  const [choices, sectors] = await Promise.all([listFieldChoices(), listSectors()]);
+  const { details, errors } = parseDetails(
+    portfolio.data,
+    (key) => String(formData.get(key) ?? ""),
+    choices[portfolio.data],
   );
   if (!parsed.success || Object.keys(errors).length) {
     return formError(CHECK, {
@@ -131,7 +140,13 @@ export async function createDeal(_prev: FormState, formData: FormData): Promise<
     });
   }
   const db = await createClient();
-  const result = await openDeal(db, portfolio.data, parsed.data, "ajout", details);
+  const result = await openDeal(
+    db,
+    portfolio.data,
+    withKnownSector(parsed.data, sectors),
+    "ajout",
+    details,
+  );
   if ("error" in result) return unexpected("ajout", result.error);
   refresh();
   redirect(`/admin/fiches/${result.id}${result.created ? "" : "?deja=1"}`);
@@ -164,6 +179,7 @@ export async function pasteDeals(_prev: FormState, formData: FormData): Promise<
   if (!portfolio.success || !text.success) return formError(INVALID);
   const sector = optional(120).safeParse(formData.get("sector") ?? "");
   if (!sector.success) return formError(CHECK, { sector: "120 caractères maximum" });
+  const known = withKnownSector({ sector: sector.data }, await listSectors());
   const rows = parsePastedList(text.data);
   if (!rows.length) {
     return formError(CHECK, { list: "Collez au moins une ligne avec un nom d'entreprise." });
@@ -180,7 +196,7 @@ export async function pasteDeals(_prev: FormState, formData: FormData): Promise<
         phone: row.phone,
         email: row.email,
         city: row.city,
-        sector: sector.data,
+        sector: known.sector,
       },
       "liste",
     );
@@ -403,7 +419,10 @@ export async function updateCompany(_prev: FormState, formData: FormData): Promi
   const db = await createClient();
   const deal = await loadDeal(db, formData);
   if (!deal) return formError(INVALID);
-  const { error } = await db.from("crm_companies").update(parsed.data).eq("id", deal.company_id);
+  const { error } = await db
+    .from("crm_companies")
+    .update(withKnownSector(parsed.data, await listSectors()))
+    .eq("id", deal.company_id);
   if (error) return unexpected("coordonnées", error.message);
   refresh();
   return formSuccess("Coordonnées enregistrées");
@@ -415,8 +434,10 @@ export async function updateDetails(_prev: FormState, formData: FormData): Promi
   const db = await createClient();
   const deal = await loadDeal(db, formData);
   if (!deal) return formError(INVALID);
-  const { details, errors } = parseDetails(deal.portfolio, (key) =>
-    String(formData.get(key) ?? ""),
+  const { details, errors } = parseDetails(
+    deal.portfolio,
+    (key) => String(formData.get(key) ?? ""),
+    (await listFieldChoices())[deal.portfolio],
   );
   if (Object.keys(errors).length) return formError(CHECK, errors);
   // Les points cochés vivent au même endroit : on les garde.

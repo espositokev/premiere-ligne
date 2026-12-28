@@ -8,14 +8,16 @@ import { ActionForm } from "@/components/crm/action-form";
 import { CompanyFields } from "@/components/crm/company-fields";
 import { DetailFields } from "@/components/crm/detail-fields";
 import { Field, Select } from "@/components/ui/form-controls";
-import { PORTFOLIO_KEYS, PORTFOLIOS, type PortfolioKey } from "@/lib/domain/crm";
+import { PORTFOLIO_KEYS, PORTFOLIOS, type FieldChoices, type PortfolioKey } from "@/lib/domain/crm";
 
 export function NewDealForm({
   portfolio,
   sectors,
+  choices,
 }: {
   portfolio: PortfolioKey;
   sectors: string[];
+  choices: FieldChoices;
 }) {
   const [current, setCurrent] = useState(portfolio);
   const [open, setOpen] = useState(false);
@@ -60,7 +62,13 @@ export function NewDealForm({
               </span>
             </summary>
             <div className="border-t border-line p-4">
-              <DetailFields key={current} portfolio={current} errors={errors} atCreation />
+              <DetailFields
+                key={current}
+                portfolio={current}
+                choices={choices[current]}
+                errors={errors}
+                atCreation
+              />
             </div>
           </details>
         </>

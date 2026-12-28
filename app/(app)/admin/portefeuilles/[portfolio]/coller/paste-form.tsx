@@ -2,8 +2,9 @@
 
 import { pasteDeals } from "@/app/actions/crm";
 import { ActionForm } from "@/components/crm/action-form";
+import { ChoiceInput } from "@/components/crm/choice-input";
 import { Field } from "@/components/ui/form-controls";
-import { Input, Textarea } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/input";
 import type { PortfolioKey } from "@/lib/domain/crm";
 
 export function PasteForm({ portfolio, sectors }: { portfolio: PortfolioKey; sectors: string[] }) {
@@ -23,12 +24,7 @@ export function PasteForm({ portfolio, sectors }: { portfolio: PortfolioKey; sec
             error={errors.sector}
             hint="Le même pour toute la liste, par exemple Paysagistes."
           >
-            <Input id="crm-list-sector" name="sector" maxLength={120} list="crm-list-sectors" />
-            <datalist id="crm-list-sectors">
-              {sectors.map((s) => (
-                <option key={s} value={s} />
-              ))}
-            </datalist>
+            <ChoiceInput id="crm-list-sector" name="sector" maxLength={120} choices={sectors} />
           </Field>
           <Field
             label="Votre liste"
