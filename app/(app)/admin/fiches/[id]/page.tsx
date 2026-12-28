@@ -8,6 +8,7 @@ import { deleteCrmItem } from "@/app/actions/crm";
 import { DeleteButton } from "@/components/crm/action-form";
 import { DeleteDealButton, LinkAuditForm, OtherPortfolioForm } from "@/components/crm/deal-extras";
 import { CompanyPanel, DetailsPanel, NextActionPanel } from "@/components/crm/info-panels";
+import { Checklists } from "@/components/crm/checklists";
 import { NoteForm } from "@/components/crm/note-form";
 import { OptionsPanel } from "@/components/crm/options-panel";
 import { PortfolioDot } from "@/components/crm/portfolio-dot";
@@ -125,6 +126,13 @@ export default async function DealPage({ params, searchParams }: PageProps<"/adm
           <Section title="Où ça en est">
             <StageControl dealId={id} stages={p.stages} current={deal.stage} status={deal.status} />
           </Section>
+
+          <Checklists
+            dealId={id}
+            portfolio={deal.portfolio}
+            stage={deal.stage}
+            checks={deal.checks}
+          />
 
           {deal.status === "perdu" ? null : (
             <NextActionPanel

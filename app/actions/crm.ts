@@ -13,6 +13,7 @@ import {
   afterCall,
   formatEuros,
   formatDay,
+  isCheckKey,
   mockupCall,
   nextForStage,
   parisDay,
@@ -20,6 +21,7 @@ import {
   PORTFOLIO_KEYS,
   PORTFOLIOS,
   quoteFollowup,
+  readChecks,
   safeUrl,
   stageAfterAcceptedQuote,
   stageIndex,
@@ -29,6 +31,7 @@ import {
   type NextAction,
 } from "@/lib/domain/crm";
 import { formError, formSuccess, UNEXPECTED_ERROR, type FormState } from "@/lib/forms";
+import type { Json } from "@/lib/supabase/types";
 import { createClient } from "@/lib/supabase/server";
 import { emailSchema, fieldErrors, uuidSchema } from "@/lib/validation/schemas";
 
@@ -416,10 +419,49 @@ export async function updateDetails(_prev: FormState, formData: FormData): Promi
     else details[field.key] = value;
   }
   if (Object.keys(errors).length) return formError(CHECK, errors);
-  const { error } = await db.from("crm_deals").update({ details }).eq("id", deal.id);
+  // Les points cochés vivent au même endroit : on les garde.
+  const { data: current, error: readError } = await db
+    .from("crm_deals")
+    .select("details")
+    .eq("id", deal.id)
+    .single();
+  if (readError) return unexpected("informations", readError.message);
+  const points = readChecks(current.details);
+  const { error } = await db
+    .from("crm_deals")
+    .update({ details: Object.keys(points).length ? { ...details, points } : details })
+    .eq("id", deal.id);
   if (error) return unexpected("informations", error.message);
   refresh();
   return formSuccess("Informations enregistrées");
+}
+
+/** Coche un point de la liste d'appel, avec la réponse notée à côté. */
+export async function saveCheck(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const answer = z.string().trim().max(300).safeParse(formData.get("answer"));
+  if (!answer.success) return formError("300 caractères maximum");
+  const db = await createClient();
+  const deal = await loadDeal(db, formData);
+  const key = String(formData.get("key") ?? "");
+  if (!deal || !isCheckKey(deal.portfolio, key)) return formError(INVALID);
+  const { data: current, error: readError } = await db
+    .from("crm_deals")
+    .select("details")
+    .eq("id", deal.id)
+    .single();
+  if (readError) return unexpected("lecture des points", readError.message);
+  const points = {
+    ...readChecks(current.details),
+    [key]: { done: formData.get("done") === "1", answer: answer.data },
+  };
+  const { error } = await db
+    .from("crm_deals")
+    .update({ details: { ...(current.details as Record<string, Json>), points } })
+    .eq("id", deal.id);
+  if (error) return unexpected("point coché", error.message);
+  refresh();
+  return formSuccess("Enregistré");
 }
 
 /** Piste d'amélioration proposée après un audit. */

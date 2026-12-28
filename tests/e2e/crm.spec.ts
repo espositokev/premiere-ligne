@@ -43,6 +43,26 @@ test.describe("CRM du fondateur", () => {
     await noOverflow(page);
     const fiche = page.url();
 
+    // Points du premier appel : une réponse coche la case, et tout reste après rechargement,
+    // même quand on modifie ensuite les informations du site.
+    const saved = () =>
+      page.waitForResponse((r) => r.request().method() === "POST" && r.url() === fiche);
+    let response = saved();
+    await page.getByRole("checkbox", { name: "Je parle bien au gérant" }).check();
+    await response;
+    response = saved();
+    await page.getByLabel(/^Réponse : Portable ou email/).fill("06 99 88 77 66");
+    await page.getByLabel(/^Réponse : Portable ou email/).blur();
+    await response;
+    await expect(page.getByText("2 sur 6")).toBeVisible();
+    await page.getByRole("button", { name: "Modifier : Le site" }).click();
+    await page.getByLabel("Zone").fill("Royan");
+    await page.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(page.getByText("Informations enregistrées")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("2 sur 6")).toBeVisible();
+    await expect(page.getByLabel(/^Réponse : Portable ou email/)).toHaveValue("06 99 88 77 66");
+
     // Appel sans réponse : une date de relance est proposée, avec une note.
     await page.getByRole("link", { name: "Noter un appel" }).click();
     await expect(page.getByLabel("Prochaine relance")).not.toHaveValue("");

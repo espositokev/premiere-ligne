@@ -20,7 +20,11 @@ import {
   stageAfterAcceptedQuote,
   toWeekday,
   type DealState,
+  checklistFor,
   compareDeals,
+  isCheckKey,
+  PORTFOLIOS as ALL,
+  readChecks,
   filterChoices,
 } from "@/lib/domain/crm";
 
@@ -250,5 +254,25 @@ describe("listes de prospects", () => {
       "Garages",
       "Peintres",
     ]);
+  });
+});
+
+describe("points à aborder", () => {
+  it("montre la liste du moment, à chaque étape d'un site", () => {
+    for (const stage of ALL.sites.stages) expect(checklistFor("sites", stage.key)).not.toBeNull();
+    expect(checklistFor("sites", "a_appeler")?.title).toBe("Premier appel");
+    expect(checklistFor("formation", "a_appeler")).toBeNull();
+  });
+  it("n'a pas deux points avec la même clé", () => {
+    const keys = ALL.sites.checklists!.flatMap((c) => c.items.map((i) => i.key));
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(isCheckKey("sites", "gerant")).toBe(true);
+    expect(isCheckKey("sites", "autre")).toBe(false);
+  });
+  it("ignore ce qui est mal formé", () => {
+    expect(readChecks({ constat: "x" })).toEqual({});
+    expect(readChecks({ points: { gerant: { done: true, answer: "Paul" }, x: 3 } })).toEqual({
+      gerant: { done: true, answer: "Paul" },
+    });
   });
 });

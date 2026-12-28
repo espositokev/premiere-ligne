@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { Checklists } from "@/components/crm/checklists";
 import { CallForm } from "@/components/crm/call-form";
 import { PortfolioDot } from "@/components/crm/portfolio-dot";
 import { PageHeader } from "@/components/ui/page";
@@ -40,6 +41,15 @@ export default async function LogCallPage({ params }: PageProps<"/admin/fiches/[
           </span>
         }
       />
+      <div className="mb-8 empty:hidden">
+        <Checklists
+          dealId={id}
+          portfolio={deal.portfolio}
+          stage={deal.stage}
+          checks={deal.checks}
+          others={false}
+        />
+      </div>
       <CallForm
         dealId={id}
         back="jour"

@@ -107,8 +107,8 @@ const crmDeal = await one(
   db
     .from("crm_deals")
     .select("id, crm_companies!inner(name)")
-    .eq("portfolio", "ia")
-    .eq("stage", "pistes")
+    .eq("portfolio", "sites")
+    .eq("stage", "maquette")
     .like("crm_companies.sector", "%(démo)%")
     .limit(1)
     .single(),

@@ -17,6 +17,14 @@ export type DetailField = {
   kind?: "number" | "url";
 };
 
+export type Checklist = {
+  title: string;
+  /** Étapes pendant lesquelles cette liste s'affiche d'office. */
+  stages: readonly string[];
+  items: readonly { key: string; label: string }[];
+};
+export type CheckAnswers = Record<string, { done: boolean; answer: string }>;
+
 export type Portfolio = {
   key: PortfolioKey;
   label: string;
@@ -34,6 +42,8 @@ export type Portfolio = {
   offer: { label: string; price: number } | null;
   /** Titre du bloc d'informations de la fiche. */
   detailsTitle: string;
+  /** Points à ne pas oublier, moment par moment. */
+  checklists?: readonly Checklist[];
 };
 
 const stages = (...pairs: [string, string][]): Stage[] =>
@@ -122,6 +132,45 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
     ],
     offer: { label: "Site internet", price: 500 },
     detailsTitle: "Le site",
+    // Les clés sont enregistrées dans les fiches : changer un libellé est libre, pas une clé.
+    checklists: [
+      {
+        title: "Premier appel",
+        stages: ["a_appeler"],
+        items: [
+          { key: "gerant", label: "Je parle bien au gérant" },
+          { key: "constat", label: "Je lui ai dit ce que j'ai constaté" },
+          { key: "maquette", label: "Je lui ai dit que sa maquette est déjà faite" },
+          { key: "envoi", label: "Portable ou email pour lui envoyer le lien" },
+          { key: "rappel", label: "Heure précise du rappel, environ 2 h après" },
+          { key: "site_actuel", label: "S'il a un site : qui s'en occupe, combien il paie" },
+        ],
+      },
+      {
+        title: "Rappel, une fois la maquette vue",
+        stages: ["maquette"],
+        items: [
+          { key: "avis", label: "Ce qui lui plaît, ce qu'il veut changer" },
+          { key: "attente", label: "Ce qu'il attend du site" },
+          { key: "prix", label: "Prix annoncé, avec ce qui est compris" },
+          { key: "decideur", label: "C'est lui qui décide, ou avec quelqu'un d'autre" },
+          { key: "accord", label: "Son accord, ou une date pour sa réponse" },
+        ],
+      },
+      {
+        title: "S'il dit oui : ce qu'il me faut",
+        stages: ["vendu", "en_ligne"],
+        items: [
+          { key: "services", label: "Services à mettre en avant et prix de départ" },
+          { key: "pratique", label: "Communes, horaires, délai pour un devis" },
+          { key: "email", label: "Email qui recevra les demandes" },
+          { key: "photos", label: "Logo, photos de chantiers et de l'équipe" },
+          { key: "avis_clients", label: "Trois avis clients qu'on peut citer" },
+          { key: "domaine", label: "Nom de domaine : en a-t-il un, a-t-il les accès" },
+          { key: "legal", label: "SIRET, assurance, médiateur de la consommation" },
+        ],
+      },
+    ],
   },
   caleido: {
     key: "caleido",
@@ -192,6 +241,31 @@ export function stageLabel(portfolio: PortfolioKey, stage: string): string {
 
 export function firstStage(portfolio: PortfolioKey): string {
   return PORTFOLIOS[portfolio].stages[0]!.key;
+}
+
+/** Liste à afficher d'office à une étape ; null si l'activité n'en a pas. */
+export function checklistFor(portfolio: PortfolioKey, stage: string): Checklist | null {
+  return PORTFOLIOS[portfolio].checklists?.find((c) => c.stages.includes(stage)) ?? null;
+}
+
+export function isCheckKey(portfolio: PortfolioKey, key: string): boolean {
+  return (PORTFOLIOS[portfolio].checklists ?? []).some((c) => c.items.some((i) => i.key === key));
+}
+
+/** Réponses enregistrées dans les informations du dossier ; tout ce qui est mal formé est ignoré. */
+export function readChecks(details: unknown): CheckAnswers {
+  const raw =
+    details && typeof details === "object" && "points" in details ? details.points : undefined;
+  if (!raw || typeof raw !== "object") return {};
+  const checks: CheckAnswers = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!value || typeof value !== "object") continue;
+    checks[key] = {
+      done: "done" in value && value.done === true,
+      answer: "answer" in value && typeof value.answer === "string" ? value.answer : "",
+    };
+  }
+  return checks;
 }
 
 // ---------------------------------------------------------------------------

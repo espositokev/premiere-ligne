@@ -8,7 +8,9 @@ import {
   dealName,
   filterChoices,
   parisDay,
+  readChecks,
   type AgendaItem,
+  type CheckAnswers,
   type DealStatus,
   type PortfolioKey,
   type QuoteStatus,
@@ -207,6 +209,7 @@ export type DealDetail = {
   organizationId: string | null;
   closedAt: string | null;
   details: Record<string, string>;
+  checks: CheckAnswers;
   company: {
     name: string;
     contactName: string | null;
@@ -310,6 +313,7 @@ export async function getDeal(id: string): Promise<DealDetail | null> {
     organizationId: deal.organization_id,
     closedAt: deal.closed_at,
     details: toDetails(deal.details),
+    checks: readChecks(deal.details),
     company: {
       name: c.name,
       contactName: c.contact_name,
