@@ -1164,16 +1164,14 @@ if (!PROD) {
         "pistes",
       );
       await must(
-        db
-          .from("crm_quotes")
-          .insert({
-            deal_id: deal.id,
-            label: "Journée d'audit",
-            amount: 1200,
-            sent_on: day(-20),
-            status: "accepte",
-            answered_at: daysAgo(18),
-          }),
+        db.from("crm_quotes").insert({
+          deal_id: deal.id,
+          label: "Journée d'audit",
+          amount: 1200,
+          sent_on: day(-20),
+          status: "accepte",
+          answered_at: daysAgo(18),
+        }),
         "devis",
       );
       await must(
@@ -1189,43 +1187,37 @@ if (!PROD) {
         "tâches",
       );
       await must(
-        db
-          .from("crm_events")
-          .insert({
-            deal_id: deal.id,
-            kind: "note",
-            content:
-              "Il perd ses soirées à refaire les devis. Sa femme gère les factures, la mettre dans la boucle.",
-            created_at: daysAgo(3),
-          }),
+        db.from("crm_events").insert({
+          deal_id: deal.id,
+          kind: "note",
+          content:
+            "Il perd ses soirées à refaire les devis. Sa femme gère les factures, la mettre dans la boucle.",
+          created_at: daysAgo(3),
+        }),
         "note",
       );
     }
     if (name === "Menuiserie Océan") {
       await must(
-        db
-          .from("crm_quotes")
-          .insert({
-            deal_id: deal.id,
-            label: "Journée Première Ligne",
-            amount: 590,
-            sent_on: day(-3),
-          }),
+        db.from("crm_quotes").insert({
+          deal_id: deal.id,
+          label: "Journée Première Ligne",
+          amount: 590,
+          sent_on: day(-3),
+        }),
         "devis",
       );
     }
     if (name === "Fleurs de Sel") {
       await must(
-        db
-          .from("crm_quotes")
-          .insert({
-            deal_id: deal.id,
-            label: "Site internet",
-            amount: 500,
-            sent_on: day(-40),
-            status: "accepte",
-            answered_at: daysAgo(38),
-          }),
+        db.from("crm_quotes").insert({
+          deal_id: deal.id,
+          label: "Site internet",
+          amount: 500,
+          sent_on: day(-40),
+          status: "accepte",
+          answered_at: daysAgo(38),
+        }),
         "devis",
       );
     }
