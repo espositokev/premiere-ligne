@@ -143,7 +143,7 @@ test.describe("CRM du fondateur", () => {
     await page.getByLabel("Entreprise ou nom").fill(name);
     await page.getByRole("button", { name: "Ajouter", exact: true }).click();
     await page.getByRole("link", { name: "Nouvel audit" }).click();
-    await expect(page.getByLabel("Client")).toHaveValue(name);
+    await expect(page.getByLabel("Client", { exact: true })).toHaveValue(name);
     await page.getByRole("button", { name: "Créer l'audit" }).click();
     await page.getByRole("link", { name: "← Fiche client" }).click();
     await expect(page.getByRole("link", { name: /Audit terrain/ })).toBeVisible();
