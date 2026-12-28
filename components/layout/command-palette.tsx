@@ -4,9 +4,19 @@ import { CornerDownLeft, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { phoneQuery } from "@/lib/domain/phone";
 import { cn } from "@/lib/utils";
 
-export type Command = { label: string; href: string; group: string; hint?: string };
+export type Command = {
+  label: string;
+  href: string;
+  group: string;
+  hint?: string;
+  /** Mots qui retrouvent la ligne sans être affichés (ville, métier…). */
+  keywords?: string;
+  /** Numéros de téléphone, chiffres seuls. */
+  phones?: string[];
+};
 
 /** Sans accents ni majuscules : « equipe » trouve « Équipe ». */
 function fold(text: string) {
@@ -20,7 +30,13 @@ function fold(text: string) {
  * Palette de commandes (Ctrl K ou ⌘ K) : on tape quelques lettres, on va à la page ou à la
  * fiche voulue. Flèches pour choisir, Entrée pour ouvrir, Échap pour fermer.
  */
-export function CommandPalette({ commands }: { commands: Command[] }) {
+export function CommandPalette({
+  commands,
+  placeholder = "Aller à une page, chercher un commercial…",
+}: {
+  commands: Command[];
+  placeholder?: string;
+}) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -29,8 +45,15 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
 
   const results = useMemo(() => {
     const q = fold(query.trim());
+    const digits = phoneQuery(query);
+    if (digits) {
+      const called = commands.filter((c) => c.phones?.some((p) => p.includes(digits)));
+      if (called.length) return called.slice(0, 12);
+    }
     const list = q
-      ? commands.filter((c) => fold(`${c.label} ${c.hint ?? ""} ${c.group}`).includes(q))
+      ? commands.filter((c) =>
+          fold(`${c.label} ${c.hint ?? ""} ${c.group} ${c.keywords ?? ""}`).includes(q),
+        )
       : commands;
     return list.slice(0, 12);
   }, [commands, query]);
@@ -72,7 +95,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
     <dialog
       ref={dialog}
       aria-label="Rechercher une page ou une personne"
-      className="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-[0_24px_64px_rgb(7_40_32/0.28)] backdrop:bg-forest-deep/35"
+      className="m-auto mt-3 w-[min(36rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-[0_24px_64px_rgb(7_40_32/0.28)] backdrop:bg-forest-deep/35 sm:mt-[12vh]"
       onClick={(event) => {
         if (event.target === dialog.current) dialog.current?.close();
       }}
@@ -103,10 +126,20 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
           aria-controls="palette-results"
           aria-activedescendant={results[index] ? `palette-${index}` : undefined}
           autoComplete="off"
-          placeholder="Aller à une page, chercher un commercial…"
-          className="min-h-14 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
+          placeholder={placeholder}
+          enterKeyHint="go"
+          className="min-h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
         />
-        <kbd className="rounded-md border border-line px-1.5 py-0.5 text-xs text-muted">Échap</kbd>
+        <button
+          type="button"
+          onClick={() => dialog.current?.close()}
+          className="min-h-11 shrink-0 px-1 text-sm font-semibold text-link lg:hidden"
+        >
+          Fermer
+        </button>
+        <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-xs text-muted lg:block">
+          Échap
+        </kbd>
       </div>
       <ul id="palette-results" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
         {results.length === 0 ? (

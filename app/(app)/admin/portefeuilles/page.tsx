@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -81,6 +81,19 @@ export default async function PortfoliosPage() {
           </Link>
         </li>
       </ul>
+      {deals.length ? (
+        <div className="mt-8 flex flex-col items-start gap-2">
+          <Button asChild variant="outline">
+            <a href="/admin/export/fiches" download>
+              <Download aria-hidden="true" />
+              Télécharger mes fiches
+            </a>
+          </Button>
+          <p className="text-sm text-muted">
+            Une copie de tout, à ouvrir dans un tableur. Une fois par semaine suffit.
+          </p>
+        </div>
+      ) : null}
     </>
   );
 }

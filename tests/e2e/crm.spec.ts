@@ -161,6 +161,51 @@ test.describe("CRM du fondateur", () => {
     await noOverflow(page);
   });
 
+  test("retrouver qui rappelle, envoyer la maquette, télécharger les fiches", async ({ page }) => {
+    const id = uniqueSuffix();
+    const name = `Mecano ${id}`;
+    const mobile = `07${String(Date.now()).slice(-8)}`;
+    await founder(page, id);
+    await page.goto("/admin/fiches/nouvelle?portefeuille=sites");
+    await page.getByLabel("Entreprise ou nom").fill(name);
+    await page.getByLabel("Téléphone").fill("05 46 00 00 00");
+    await page.getByText("Le site (facultatif)").click();
+    await page.getByLabel("Maquette").fill("maquette-exemple.fr");
+    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+    const fiche = page.url();
+
+    // Le portable donné pendant l'appel sert au SMS et à la recherche ; le fixe, non.
+    const saved = page.waitForResponse((r) => r.request().method() === "POST" && r.url() === fiche);
+    await page.getByLabel(/^Réponse : Portable ou email/).fill(mobile);
+    await page.getByLabel(/^Réponse : Portable ou email/).blur();
+    await saved;
+    await page.reload();
+    await page.getByRole("button", { name: "Envoyer la maquette" }).click();
+    await expect(page.getByRole("link", { name: "Ouvrir le SMS" })).toHaveAttribute(
+      "href",
+      new RegExp(`^sms:${mobile}\\?&body=.*maquette-exemple\\.fr`),
+    );
+    await noOverflow(page);
+    await page.getByRole("button", { name: "C'est envoyé" }).click();
+    await expect(page.getByText("étape 2 sur 4")).toBeVisible();
+    await expect(page.getByText("Appeler pour la maquette")).toBeVisible();
+
+    await page.goto("/admin");
+    await page.getByRole("button", { name: /Rechercher/ }).click();
+    await page
+      .getByRole("combobox", { name: "Un nom ou un numéro de téléphone" })
+      .fill(`+33 ${mobile.slice(1)}`);
+    await page.getByRole("option", { name: new RegExp(name) }).click();
+    await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+
+    await page.goto("/admin/portefeuilles");
+    await expect(page.getByRole("link", { name: "Télécharger mes fiches" })).toBeVisible();
+    const csv = await (await page.request.get("/admin/export/fiches")).text();
+    const line = csv.slice(csv.indexOf(name));
+    expect(line).toContain(mobile);
+  });
+
   test("un audit ouvert depuis la fiche IA y reste rattaché", async ({ page }) => {
     const id = uniqueSuffix();
     const name = `Plomberie ${id}`;

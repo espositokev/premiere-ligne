@@ -693,6 +693,15 @@ export function mockupCall(now: Date): NextAction {
   return { label, on: today, at: time };
 }
 
+/** SMS ou email qui accompagne le lien de la maquette, à relire avant l'envoi. */
+export function mockupMessage(input: { company: string; url: string; sender: string }): string {
+  return [
+    `Bonjour, c'est ${input.sender}. Comme promis, voici le site que j'ai préparé pour ${input.company} :`,
+    input.url,
+    "Regardez-le tranquillement, je vous rappelle comme convenu pour avoir votre avis.",
+  ].join("\n");
+}
+
 /** Un devis accepté fait avancer le dossier ; null = l'étape ne change pas. */
 export function stageAfterAcceptedQuote(portfolio: PortfolioKey, stage: string): string | null {
   const steps: Partial<Record<PortfolioKey, string[]>> = {

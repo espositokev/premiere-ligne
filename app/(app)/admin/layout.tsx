@@ -31,10 +31,13 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       contextLabel="Administration"
       userName={`${user.firstName} ${user.lastName}`}
       showSpacesLink={spaces.length > 0}
+      searchPlaceholder="Un nom ou un numéro de téléphone"
       people={deals.map((d) => ({
         label: d.name,
         href: `/admin/fiches/${d.id}`,
         hint: PORTFOLIOS[d.portfolio].short,
+        keywords: [d.contact, d.city, d.sector].filter(Boolean).join(" "),
+        phones: d.phones,
       }))}
     >
       {children}

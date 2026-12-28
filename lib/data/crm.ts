@@ -18,11 +18,13 @@ import {
   type PortfolioKey,
   type QuoteStatus,
 } from "@/lib/domain/crm";
+import { phonesIn } from "@/lib/domain/phone";
 import { createClient } from "@/lib/supabase/server";
 
 type CompanyLite = {
   name: string;
   contact_name: string | null;
+  phone: string | null;
   city: string | null;
   sector: string | null;
 };
@@ -54,6 +56,8 @@ export type DealListItem = {
   reviews: number | null;
   /** Une maquette est prête pour ce prospect. */
   hasMockup: boolean;
+  /** Tous ses numéros connus : la fiche, mais aussi le constat et les réponses notées. */
+  phones: string[];
 };
 
 /** Tous les dossiers (ou ceux d'un portefeuille), les plus urgents d'abord. */
@@ -63,7 +67,7 @@ export async function listDeals(portfolio?: PortfolioKey): Promise<DealListItem[
   let query = supabase
     .from("crm_deals")
     .select(
-      "id, portfolio, stage, status, next_label, next_on, next_at, last_contact_at, closed_at, followups, details, crm_companies(name, contact_name, city, sector)",
+      "id, portfolio, stage, status, next_label, next_on, next_at, last_contact_at, closed_at, followups, details, crm_companies(name, contact_name, phone, city, sector)",
     )
     .order("next_on", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: true })
@@ -105,6 +109,7 @@ export async function listDeals(portfolio?: PortfolioKey): Promise<DealListItem[
       priority: toNumber(details.priorite),
       reviews: toNumber(details.avis_google),
       hasMockup: Boolean(details.maquette),
+      phones: phonesIn(`${r.crm_companies?.phone ?? ""} ${JSON.stringify(r.details)}`),
     };
   });
   return rows.sort(compareDeals);

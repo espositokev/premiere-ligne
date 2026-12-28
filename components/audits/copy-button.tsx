@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -11,17 +11,20 @@ export function CopyButton({
   text,
   label = "Copier le dossier",
   success = "Dossier copié : collez-le dans votre conversation avec Claude",
+  variant,
   failure = "La copie a échoué : téléchargez le fichier à la place.",
 }: {
   text: string;
   label?: string;
   success?: string;
   failure?: string;
+  variant?: ComponentProps<typeof Button>["variant"];
 }) {
   const [copied, setCopied] = useState(false);
   return (
     <Button
       type="button"
+      variant={variant}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);

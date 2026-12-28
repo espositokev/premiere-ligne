@@ -68,7 +68,9 @@ type AppShellProps = {
   /** Lien « Changer d'espace » quand l'utilisateur a plusieurs espaces. */
   showSpacesLink: boolean;
   /** Personnes à retrouver avec Ctrl K (commerciaux suivis). */
-  people?: { label: string; href: string; hint?: string }[];
+  people?: Omit<Command, "group">[];
+  /** Texte du champ de recherche. */
+  searchPlaceholder?: string;
   banner?: ReactNode;
   children: ReactNode;
 };
@@ -83,6 +85,7 @@ export function AppShell({
   userName,
   showSpacesLink,
   people = [],
+  searchPlaceholder,
   banner,
   children,
 }: AppShellProps) {
@@ -177,7 +180,7 @@ export function AppShell({
         </div>
       </aside>
 
-      <CommandPalette commands={commands} />
+      <CommandPalette commands={commands} placeholder={searchPlaceholder} />
       <div className="flex min-w-0 flex-1 flex-col lg:pl-24">
         {/* En-tête (mobile) */}
         <header className="sticky top-0 z-20 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center justify-between border-b border-line/60 bg-surface/80 px-4 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl backdrop-saturate-150 lg:hidden [@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none">
@@ -185,35 +188,45 @@ export function AppShell({
             <Logo kind="mark" className="h-7" />
             <span className="truncate font-display text-sm font-semibold">{contextLabel}</span>
           </div>
-          <details className="relative">
-            <summary
-              className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-forest font-display text-sm font-semibold text-on-forest [&::-webkit-details-marker]:hidden"
-              aria-label="Menu du compte"
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              aria-label="Rechercher"
+              className="flex size-11 items-center justify-center rounded-full text-ink active:bg-bone"
             >
-              {initials(userName)}
-            </summary>
-            <div className="absolute right-0 mt-2 w-64 rounded-(--radius-card) border border-line bg-surface p-2 shadow-(--shadow-card)">
-              {nav.length > mobileNav.length ? (
-                <ul className="mb-2 border-b border-line pb-2">
-                  {nav.slice(mobileNav.length).map((item) => {
-                    const Icon = ICONS[item.icon];
-                    return (
-                      <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          className="flex min-h-11 items-center gap-3 rounded-(--radius-control) px-3 font-medium hover:bg-bone"
-                        >
-                          <Icon aria-hidden="true" className="size-5" />
-                          {item.label}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
-              <UserMenu userName={userName} showSpacesLink={showSpacesLink} />
-            </div>
-          </details>
+              <Search aria-hidden="true" className="size-5.5" />
+            </button>
+            <details className="relative">
+              <summary
+                className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-forest font-display text-sm font-semibold text-on-forest [&::-webkit-details-marker]:hidden"
+                aria-label="Menu du compte"
+              >
+                {initials(userName)}
+              </summary>
+              <div className="absolute right-0 mt-2 w-64 rounded-(--radius-card) border border-line bg-surface p-2 shadow-(--shadow-card)">
+                {nav.length > mobileNav.length ? (
+                  <ul className="mb-2 border-b border-line pb-2">
+                    {nav.slice(mobileNav.length).map((item) => {
+                      const Icon = ICONS[item.icon];
+                      return (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            className="flex min-h-11 items-center gap-3 rounded-(--radius-control) px-3 font-medium hover:bg-bone"
+                          >
+                            <Icon aria-hidden="true" className="size-5" />
+                            {item.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
+                <UserMenu userName={userName} showSpacesLink={showSpacesLink} />
+              </div>
+            </details>
+          </div>
         </header>
 
         {banner}

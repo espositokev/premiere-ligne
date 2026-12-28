@@ -13,6 +13,7 @@ import { NoteForm } from "@/components/crm/note-form";
 import { OptionsPanel } from "@/components/crm/options-panel";
 import { PortfolioDot } from "@/components/crm/portfolio-dot";
 import { QuotePanel } from "@/components/crm/quote-panel";
+import { SendMockup } from "@/components/crm/send-mockup";
 import { StageControl } from "@/components/crm/stage-control";
 import { TaskList } from "@/components/crm/task-list";
 import { Button } from "@/components/ui/button";
@@ -23,14 +24,17 @@ import { getDeal, listFieldChoices, listSectors } from "@/lib/data/crm";
 import {
   dueLabel,
   formatDay,
+  mockupMessage,
   parisDay,
   PORTFOLIO_KEYS,
   PORTFOLIOS,
   quoteLines,
   quoteText,
+  safeUrl,
   stageIndex,
   stageLabel,
 } from "@/lib/domain/crm";
+import { formatPhone, isMobile, phonesIn } from "@/lib/domain/phone";
 import { telHref } from "@/lib/domain/guide-contacts";
 import { cn } from "@/lib/utils";
 import { uuidSchema } from "@/lib/validation/schemas";
@@ -47,7 +51,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default async function DealPage({ params, searchParams }: PageProps<"/admin/fiches/[id]">) {
-  await requireSuperAdmin();
+  const user = await requireSuperAdmin();
   const [{ id }, { deja }] = await Promise.all([params, searchParams]);
   if (!uuidSchema.safeParse(id).success) notFound();
   const [deal, sectors, choices] = await Promise.all([
@@ -75,6 +79,19 @@ export default async function DealPage({ params, searchParams }: PageProps<"/adm
     deal.portfolio === "formation" &&
     (deal.status === "client" ||
       stageIndex("formation", deal.stage) >= stageIndex("formation", "client"));
+  // Le portable donné au premier appel passe avant celui de la fiche ; un fixe ne reçoit pas de SMS.
+  const given = deal.checks.envoi?.answer ?? "";
+  const mobile = [
+    ...phonesIn(given),
+    c.phone ?? "",
+    ...phonesIn(JSON.stringify(deal.details)),
+  ].find(isMobile);
+  const mockup =
+    deal.portfolio === "sites" &&
+    deal.status === "en_cours" &&
+    (deal.stage === "a_appeler" || deal.stage === "maquette")
+      ? { url: safeUrl(deal.details.maquette), sent: deal.stage === "maquette" }
+      : null;
   const late = deal.nextOn !== null && deal.nextOn < today;
 
   return (
@@ -130,6 +147,25 @@ export default async function DealPage({ params, searchParams }: PageProps<"/adm
           <Section title="Où ça en est">
             <StageControl dealId={id} stages={p.stages} current={deal.stage} status={deal.status} />
           </Section>
+
+          {mockup?.url ? (
+            <SendMockup
+              dealId={id}
+              url={mockup.url}
+              sent={mockup.sent}
+              phone={mobile ? formatPhone(mobile) : ""}
+              email={given.match(/[^\s,;<>]+@[^\s,;<>]+\.[a-z]{2,}/i)?.[0] ?? c.email}
+              message={mockupMessage({
+                company: c.name,
+                url: mockup.url,
+                sender: `${user.firstName} ${user.lastName}`,
+              })}
+            />
+          ) : mockup ? (
+            <p className="text-sm text-muted">
+              Pour envoyer sa maquette d&apos;ici, ajoutez son lien dans «&nbsp;Le site&nbsp;».
+            </p>
+          ) : null}
 
           <Checklists
             dealId={id}
