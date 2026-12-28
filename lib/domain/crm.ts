@@ -147,7 +147,7 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
         ],
       },
       {
-        title: "Rappel, une fois la maquette vue",
+        title: "Rappel après la maquette",
         stages: ["maquette"],
         items: [
           { key: "avis", label: "Ce qui lui plaît, ce qu'il veut changer" },

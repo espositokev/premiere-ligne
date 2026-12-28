@@ -23,18 +23,21 @@ export function Checklists({
   portfolio,
   stage,
   checks: saved,
-  others = true,
+  folded = false,
 }: {
   dealId: string;
   portfolio: PortfolioKey;
   stage: string;
   checks: CheckAnswers;
-  others?: boolean;
+  /** Une seule ligne à déplier : le résultat de l'appel reste visible sans défiler. */
+  folded?: boolean;
 }) {
   const [checks, setChecks] = useState(saved);
   const current = checklistFor(portfolio, stage);
   if (!current) return null;
-  const rest = others ? (PORTFOLIOS[portfolio].checklists ?? []).filter((c) => c !== current) : [];
+  const rest = folded
+    ? [current]
+    : (PORTFOLIOS[portfolio].checklists ?? []).filter((c) => c !== current);
 
   function save(key: string, next: { done: boolean; answer: string }) {
     const before = checks[key] ?? { done: false, answer: "" };
@@ -101,13 +104,18 @@ export function Checklists({
 
   return (
     <section>
-      <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h2 className="text-lg font-semibold">{current.title}</h2>
-        <span className="shrink-0 text-sm text-muted tabular-nums">{count(current)}</span>
-      </div>
-      <div className="overflow-hidden rounded-(--radius-card) border border-line bg-surface">
-        {rows(current)}
-      </div>
+      {folded ? null : (
+        <>
+          {" "}
+          <div className="mb-2 flex items-baseline justify-between gap-3">
+            <h2 className="text-lg font-semibold">{current.title}</h2>
+            <span className="shrink-0 text-sm text-muted tabular-nums">{count(current)}</span>
+          </div>
+          <div className="overflow-hidden rounded-(--radius-card) border border-line bg-surface">
+            {rows(current)}
+          </div>
+        </>
+      )}
       {rest.map((list) => (
         <details
           key={list.title}

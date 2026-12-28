@@ -41,13 +41,13 @@ export default async function LogCallPage({ params }: PageProps<"/admin/fiches/[
           </span>
         }
       />
-      <div className="mb-8 empty:hidden">
+      <div className="mb-6 empty:hidden">
         <Checklists
           dealId={id}
           portfolio={deal.portfolio}
           stage={deal.stage}
           checks={deal.checks}
-          others={false}
+          folded
         />
       </div>
       <CallForm
