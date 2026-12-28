@@ -294,4 +294,4 @@ Toutes courtes (≤ 650 ms), coupées si l'appareil demande moins d'animations (
 - Page `/guide` fermée en production tant que `GUIDE_OPEN=1` n'est pas posé dans Vercel (`lib/features.ts`) : le CRM peut être mis en ligne avant.
 - Ouvre-Moi : seules les collabs sont suivies pour l'instant. Les clients (particuliers) arriveront en reliant les deux applications.
 - **Listes importées** (28 déc. 2026) : un prospect venu d'une liste n'a pas de date ; il attend dans son portefeuille, classé par priorité puis par nombre d'avis Google. Seuls les contacts ajoutés un par un arrivent dans « Aujourd'hui ». Filtres par activité et par zone. « Plateforme » s'appelle « Espaces clients ».
-- **Points à aborder** (28 déc. 2026) : trois listes génériques pour les sites (premier appel, rappel, s'il dit oui), affichées selon l'étape, avec case et réponse enregistrées dans `crm_deals.details.points`. Libellés dans `lib/domain/crm.ts`.
+- **Points à aborder** (28 déc. 2026) : des listes courtes par activité et par moment, affichées selon l'étape, avec case et réponse enregistrées dans `crm_deals.details.points`. Libellés dans `lib/domain/crm.ts`.

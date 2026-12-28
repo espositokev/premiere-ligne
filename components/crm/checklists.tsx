@@ -34,10 +34,10 @@ export function Checklists({
 }) {
   const [checks, setChecks] = useState(saved);
   const current = checklistFor(portfolio, stage);
-  if (!current) return null;
-  const rest = folded
-    ? [current]
-    : (PORTFOLIOS[portfolio].checklists ?? []).filter((c) => c !== current);
+  const lists = PORTFOLIOS[portfolio].checklists ?? [];
+  if (!lists.length || (folded && !current)) return null;
+  // Étape sans liste (un audit déjà fait…) : tout reste consultable, replié.
+  const rest = folded && current ? [current] : lists.filter((c) => c !== current);
 
   function save(key: string, next: { done: boolean; answer: string }) {
     const before = checks[key] ?? { done: false, answer: "" };
@@ -104,7 +104,9 @@ export function Checklists({
 
   return (
     <section>
-      {folded ? null : (
+      {current === null ? (
+        <h2 className="text-lg font-semibold">Points abordés</h2>
+      ) : folded ? null : (
         <>
           {" "}
           <div className="mb-2 flex items-baseline justify-between gap-3">

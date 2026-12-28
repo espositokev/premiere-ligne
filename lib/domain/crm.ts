@@ -81,6 +81,47 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
     ],
     offer: { label: "Journée Première Ligne", price: 590 },
     detailsTitle: "Son équipe",
+    checklists: [
+      {
+        title: "Premier appel",
+        stages: ["a_appeler", "contacte"],
+        items: [
+          { key: "decideur", label: "Je parle à celui qui décide de la formation des vendeurs" },
+          { key: "equipe", label: "Combien de managers et de vendeurs" },
+          { key: "qui_forme", label: "Qui forme les vendeurs aujourd'hui, à quel rythme" },
+          { key: "gene", label: "Ce qui le gêne le plus dans ses ventes en ce moment" },
+          { key: "rendez_vous", label: "Rendez-vous sur place, date et heure" },
+        ],
+      },
+      {
+        title: "Rendez-vous",
+        stages: ["rendez_vous", "journee", "proposition"],
+        items: [
+          { key: "ecart", label: "Écart entre son meilleur vendeur et les autres" },
+          {
+            key: "terrain",
+            label: "Temps que ses managers passent sur le terrain avec les vendeurs",
+          },
+          { key: "essais", label: "Ce qu'il a déjà essayé, pourquoi ça n'a pas tenu" },
+          { key: "resultat", label: "Le résultat qu'il veut voir, et le chiffre pour le mesurer" },
+          { key: "budget", label: "Qui d'autre décide, budget, date de démarrage" },
+          { key: "suite", label: "Prochaine étape fixée : la Journée Première Ligne" },
+        ],
+      },
+      {
+        title: "S'il dit oui",
+        stages: ["client", "bilan"],
+        items: [
+          { key: "organisation", label: "Dates, lieu, managers et vendeurs présents" },
+          {
+            key: "equipes_prevenues",
+            label: "Les équipes sont prévenues, et savent pourquoi je viens",
+          },
+          { key: "chiffres_depart", label: "Chiffres de départ, pour comparer au bilan" },
+          { key: "bilan", label: "Date du bilan à 1 mois" },
+        ],
+      },
+    ],
   },
   ia: {
     key: "ia",
@@ -106,6 +147,45 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
     ],
     offer: { label: "Journée d'audit", price: 1200 },
     detailsTitle: "Le besoin et le gain",
+    checklists: [
+      {
+        title: "Premier appel",
+        stages: ["a_appeler", "contacte"],
+        items: [
+          { key: "tache", label: "La tâche qui prend le plus de temps, à lui ou à son équipe" },
+          { key: "temps", label: "Combien de temps par semaine, pour combien de personnes" },
+          {
+            key: "clients",
+            label: "Ce que ses clients lui reprochent ou attendent trop longtemps",
+          },
+          { key: "rendez_vous", label: "Rendez-vous, date et heure" },
+        ],
+      },
+      {
+        title: "Rendez-vous",
+        stages: ["rendez_vous"],
+        items: [
+          { key: "methode", label: "Il me montre comment il fait aujourd'hui, étape par étape" },
+          { key: "cout", label: "Ce que ça lui coûte : temps, erreurs, ventes perdues" },
+          { key: "logiciels", label: "Logiciels utilisés" },
+          {
+            key: "audit_explique",
+            label: "Je lui ai expliqué l'audit : 1 200 €, déduits s'il lance un projet",
+          },
+          { key: "decision", label: "Qui décide, et date de l'audit" },
+        ],
+      },
+      {
+        title: "Avant l'audit",
+        stages: ["audit"],
+        items: [
+          { key: "perimetre", label: "Quelle partie de l'activité j'observe" },
+          { key: "personnes", label: "Les personnes que je vais suivre sont prévenues" },
+          { key: "accord_photos", label: "Accord pour les photos et les documents" },
+          { key: "donnees", label: "Données sensibles à protéger : clients, salariés, santé" },
+        ],
+      },
+    ],
   },
   sites: {
     key: "sites",
@@ -194,6 +274,28 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
     ],
     offer: null,
     detailsTitle: "Le partenaire",
+    checklists: [
+      {
+        title: "Premier contact",
+        stages: ["repere", "contacte"],
+        items: [
+          { key: "salons", label: "Combien de salons il suit, de quel type" },
+          { key: "appels_manques", label: "Ses clients se plaignent-ils des appels manqués" },
+          { key: "offre_actuelle", label: "Ce qu'il leur vend déjà, s'il y a un concurrent" },
+          { key: "demo", label: "Démo de Léa, date et heure" },
+        ],
+      },
+      {
+        title: "Discussion",
+        stages: ["discussion", "accord"],
+        items: [
+          { key: "role", label: "Son rôle : il donne des contacts, ou il vend lui-même" },
+          { key: "commission", label: "Commission, et quand elle est payée" },
+          { key: "installation", label: "Qui installe et qui répond aux salons" },
+          { key: "premier_salon", label: "Un premier salon pour tester, avec une date" },
+        ],
+      },
+    ],
   },
   ouvre_moi: {
     key: "ouvre_moi",
@@ -217,6 +319,29 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
     ],
     offer: null,
     detailsTitle: "La collab",
+    checklists: [
+      {
+        title: "Premier message",
+        stages: ["repere", "contacte"],
+        items: [
+          { key: "public", label: "Son public : des couples, en France, quel âge" },
+          { key: "vues", label: "Vues moyennes de ses dernières vidéos" },
+          { key: "demande", label: "Ce qu'il ou elle demande : parcours offert, argent, les deux" },
+          { key: "essai", label: "Envie de tester l'appli avec son partenaire" },
+        ],
+      },
+      {
+        title: "Accord",
+        stages: ["interesse", "publiee"],
+        items: [
+          { key: "format", label: "Format, nombre de publications et date" },
+          { key: "mention", label: "Mention « collaboration commerciale » affichée" },
+          { key: "droits", label: "Droit de republier la vidéo sur mon compte" },
+          { key: "code", label: "Lien ou code à son nom, pour compter les ventes" },
+          { key: "paiement_ouvert", label: "Publication après l'ouverture du paiement" },
+        ],
+      },
+    ],
   },
 };
 

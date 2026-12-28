@@ -261,11 +261,20 @@ describe("points à aborder", () => {
   it("montre la liste du moment, à chaque étape d'un site", () => {
     for (const stage of ALL.sites.stages) expect(checklistFor("sites", stage.key)).not.toBeNull();
     expect(checklistFor("sites", "a_appeler")?.title).toBe("Premier appel");
-    expect(checklistFor("formation", "a_appeler")).toBeNull();
+    expect(checklistFor("ia", "contacte")?.title).toBe("Premier appel");
+    expect(checklistFor("ia", "installee")).toBeNull();
   });
   it("n'a pas deux points avec la même clé", () => {
-    const keys = ALL.sites.checklists!.flatMap((c) => c.items.map((i) => i.key));
-    expect(new Set(keys).size).toBe(keys.length);
+    for (const portfolio of Object.values(ALL)) {
+      const lists = portfolio.checklists ?? [];
+      expect(lists.length).toBeGreaterThan(1);
+      const keys = lists.flatMap((c) => c.items.map((i) => i.key));
+      expect(new Set(keys).size).toBe(keys.length);
+      // Chaque liste vise des étapes qui existent, une seule fois.
+      const stages = lists.flatMap((c) => c.stages);
+      expect(new Set(stages).size).toBe(stages.length);
+      for (const stage of stages) expect(portfolio.stages.map((s) => s.key)).toContain(stage);
+    }
     expect(isCheckKey("sites", "gerant")).toBe(true);
     expect(isCheckKey("sites", "autre")).toBe(false);
   });
