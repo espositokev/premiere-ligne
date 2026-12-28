@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { PORTFOLIOS, safeUrl, type PortfolioKey } from "@/lib/domain/crm";
 
 import { ActionForm } from "./action-form";
+import { DetailFields } from "./detail-fields";
 import { CompanyFields, type CompanyValues } from "./company-fields";
 
 /** Bloc d'informations : lecture d'abord, « Modifier » ouvre les champs au même endroit. */
@@ -152,26 +153,7 @@ export function DetailsPanel({
           submitLabel="Enregistrer"
           onDone={close}
         >
-          {(errors) =>
-            fields.map((f) => (
-              <Field
-                key={f.key}
-                label={f.label}
-                htmlFor={`detail-${f.key}`}
-                hint={f.hint}
-                error={errors[f.key]}
-              >
-                <Input
-                  id={`detail-${f.key}`}
-                  name={f.key}
-                  maxLength={300}
-                  inputMode={f.kind === "number" ? "decimal" : f.kind === "url" ? "url" : undefined}
-                  defaultValue={details[f.key] ?? ""}
-                  autoComplete="off"
-                />
-              </Field>
-            ))
-          }
+          {(errors) => <DetailFields portfolio={portfolio} values={details} errors={errors} />}
         </ActionForm>
       )}
     </Panel>

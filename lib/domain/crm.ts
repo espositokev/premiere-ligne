@@ -15,6 +15,8 @@ export type DetailField = {
   label: string;
   hint?: string;
   kind?: "number" | "url";
+  /** Connu seulement plus tard : absent du formulaire d'ajout. */
+  later?: boolean;
 };
 
 export type Checklist = {
@@ -88,19 +90,32 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
       { key: "offre", label: "Offre visée", hint: "Ex. managers formateurs" },
       {
         key: "score_dirigeant",
+        later: true,
         label: "Test du guide : dirigeant",
         hint: "Sur 20",
         kind: "number",
       },
-      { key: "score_manager", label: "Test du guide : manager", hint: "Sur 20", kind: "number" },
-      { key: "score_vendeur", label: "Test du guide : vendeur", hint: "Sur 20", kind: "number" },
+      {
+        key: "score_manager",
+        later: true,
+        label: "Test du guide : manager",
+        hint: "Sur 20",
+        kind: "number",
+      },
+      {
+        key: "score_vendeur",
+        later: true,
+        label: "Test du guide : vendeur",
+        hint: "Sur 20",
+        kind: "number",
+      },
       ZONE,
       PRIORITY,
       ...GOOGLE,
       GOOD_TO_KNOW,
     ],
     offer: { label: "Journée Première Ligne", price: 590 },
-    detailsTitle: "Son équipe",
+    detailsTitle: "L'entreprise",
     checklists: [
       {
         title: "Premier appel",
@@ -162,8 +177,8 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
     cadence: [3, 4, 7],
     fields: [
       { key: "besoin", label: "Problème repéré", hint: "Ex. les devis refaits à la main" },
-      { key: "gain_prevu", label: "Gain prévu", hint: "Ex. 6 h par semaine" },
-      { key: "gain_reel", label: "Gain réel", hint: "Mesuré au point de suivi" },
+      { key: "gain_prevu", later: true, label: "Gain prévu", hint: "Ex. 6 h par semaine" },
+      { key: "gain_reel", later: true, label: "Gain réel", hint: "Mesuré au point de suivi" },
     ],
     offer: { label: "Journée d'audit", price: 1200 },
     detailsTitle: "Le besoin et le gain",
@@ -224,7 +239,13 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
       { key: "constat", label: "Constat", hint: "Ce qui ne va pas sur son site actuel" },
       { key: "site_actuel", label: "Site actuel", hint: "Adresse, ou « aucun »" },
       { key: "maquette", label: "Maquette", hint: "Lien vers la maquette", kind: "url" },
-      { key: "site_final", label: "Site livré", hint: "Adresse du site en ligne", kind: "url" },
+      {
+        key: "site_final",
+        later: true,
+        label: "Site livré",
+        hint: "Adresse du site en ligne",
+        kind: "url",
+      },
       ZONE,
       PRIORITY,
       ...GOOGLE,
@@ -290,8 +311,8 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
       { key: "interet", label: "Pourquoi ça colle" },
       { key: "site", label: "Site", kind: "url" },
       { key: "salons_suivis", label: "Salons suivis", kind: "number" },
-      { key: "commission", label: "Commission" },
-      { key: "salons_apportes", label: "Salons apportés", kind: "number" },
+      { key: "commission", later: true, label: "Commission" },
+      { key: "salons_apportes", later: true, label: "Salons apportés", kind: "number" },
       { key: "secteur", label: "Secteur couvert" },
       PRIORITY,
       GOOD_TO_KNOW,
@@ -340,8 +361,8 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
       { key: "interet", label: "Pourquoi ça colle" },
       { key: "abonnes", label: "Abonnés", hint: "Ex. 12 000" },
       { key: "contrepartie", label: "Ce que vous offrez", hint: "Ex. un parcours offert" },
-      { key: "publication", label: "Publication", hint: "Lien du post", kind: "url" },
-      { key: "ventes", label: "Ventes apportées", kind: "number" },
+      { key: "publication", later: true, label: "Publication", hint: "Lien du post", kind: "url" },
+      { key: "ventes", later: true, label: "Ventes apportées", kind: "number" },
       PRIORITY,
       GOOD_TO_KNOW,
     ],
@@ -394,6 +415,28 @@ export function stageLabel(portfolio: PortfolioKey, stage: string): string {
 
 export function firstStage(portfolio: PortfolioKey): string {
   return PORTFOLIOS[portfolio].stages[0]!.key;
+}
+
+/**
+ * Lit les informations propres à l'activité dans un formulaire : seuls les champs du portefeuille
+ * sont gardés, les vides sont ignorés.
+ */
+export function parseDetails(
+  portfolio: PortfolioKey,
+  read: (key: string) => string,
+): { details: Record<string, string>; errors: Record<string, string> } {
+  const details: Record<string, string> = {};
+  const errors: Record<string, string> = {};
+  for (const field of PORTFOLIOS[portfolio].fields) {
+    const value = read(field.key).trim();
+    if (!value) continue;
+    if (value.length > 300) errors[field.key] = "300 caractères maximum";
+    else if (field.kind === "number" && !/^\d{1,9}([.,]\d+)?$/.test(value))
+      errors[field.key] = "Un nombre";
+    else if (field.kind === "url" && !safeUrl(value)) errors[field.key] = "Un lien, ex. exemple.fr";
+    else details[field.key] = value;
+  }
+  return { details, errors };
 }
 
 /** Liste à afficher d'office à une étape ; null si l'activité n'en a pas. */

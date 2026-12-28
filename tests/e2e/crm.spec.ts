@@ -33,6 +33,14 @@ test.describe("CRM du fondateur", () => {
     await page.goto("/admin/fiches/nouvelle?portefeuille=sites");
     await page.getByLabel("Entreprise ou nom").fill(name);
     await page.getByLabel("Téléphone").fill("06 12 34 56 78");
+    // Une erreur dans les informations du site ne fait rien perdre ; elles suivent sur la fiche.
+    await page.getByText("Le site (facultatif)").click();
+    await page.getByLabel("Constat").fill("Aucun site sur sa fiche Google");
+    await page.getByLabel("Priorité").fill("haute");
+    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await expect(page.getByText("Un nombre", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Entreprise ou nom")).toHaveValue(name);
+    await page.getByLabel("Priorité").fill("1");
     await page.getByRole("button", { name: "Ajouter", exact: true }).click();
     await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
     await expect(page.getByText("étape 1 sur 4")).toBeVisible();
@@ -41,6 +49,7 @@ test.describe("CRM du fondateur", () => {
       "tel:0612345678",
     );
     await noOverflow(page);
+    await expect(page.getByText("Aucun site sur sa fiche Google")).toBeVisible();
     const fiche = page.url();
 
     // Points du premier appel : une réponse coche la case, et tout reste après rechargement,

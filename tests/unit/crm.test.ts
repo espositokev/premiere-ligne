@@ -24,6 +24,7 @@ import {
   compareDeals,
   isCheckKey,
   PORTFOLIOS as ALL,
+  parseDetails,
   readChecks,
   filterChoices,
 } from "@/lib/domain/crm";
@@ -283,5 +284,22 @@ describe("points à aborder", () => {
     expect(readChecks({ points: { gerant: { done: true, answer: "Paul" }, x: 3 } })).toEqual({
       gerant: { done: true, answer: "Paul" },
     });
+  });
+});
+
+describe("informations propres à l'activité", () => {
+  const from = (values: Record<string, string>) => (key: string) => values[key] ?? "";
+  it("ne garde que les champs du portefeuille, sans les vides", () => {
+    expect(
+      parseDetails("formation", from({ marques: " Renault ", groupe: "", maquette: "x.fr" })),
+    ).toEqual({ details: { marques: "Renault" }, errors: {} });
+  });
+  it("signale un nombre ou un lien mal écrit", () => {
+    const { details, errors } = parseDetails(
+      "sites",
+      from({ priorite: "haute", note_google: "4,8", maquette: "pas un lien" }),
+    );
+    expect(details).toEqual({ note_google: "4,8" });
+    expect(Object.keys(errors).sort()).toEqual(["maquette", "priorite"]);
   });
 });

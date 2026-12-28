@@ -39,6 +39,7 @@ export async function openDeal(
   portfolio: PortfolioKey,
   company: CompanyInput,
   source: string,
+  details: Record<string, string> = {},
 ): Promise<{ id: string; created: boolean } | { error: string }> {
   // « % » et « _ » sont des jokers pour ilike : on les neutralise.
   const pattern = company.name.replace(/[\\%_]/g, "\\$&");
@@ -72,6 +73,7 @@ export async function openDeal(
       portfolio,
       stage: firstStage(portfolio),
       source,
+      details,
       next_label: "Premier contact",
       // Une liste collée attend dans le portefeuille : 100 noms d'un coup noieraient « Aujourd'hui ».
       next_on: source === "liste" ? null : toWeekday(parisDay(now())),

@@ -17,12 +17,12 @@ import {
   mockupCall,
   nextForStage,
   parisDay,
+  parseDetails,
   parsePastedList,
   PORTFOLIO_KEYS,
   PORTFOLIOS,
   quoteFollowup,
   readChecks,
-  safeUrl,
   stageAfterAcceptedQuote,
   stageIndex,
   stageLabel,
@@ -121,9 +121,17 @@ export async function createDeal(_prev: FormState, formData: FormData): Promise<
   const portfolio = z.enum(PORTFOLIO_KEYS).safeParse(formData.get("portfolio"));
   const parsed = companySchema.safeParse(read(formData, Object.keys(companySchema.shape)));
   if (!portfolio.success) return formError(INVALID);
-  if (!parsed.success) return formError(CHECK, fieldErrors(parsed.error));
+  const { details, errors } = parseDetails(portfolio.data, (key) =>
+    String(formData.get(key) ?? ""),
+  );
+  if (!parsed.success || Object.keys(errors).length) {
+    return formError(CHECK, {
+      ...errors,
+      ...(parsed.success ? {} : fieldErrors(parsed.error)),
+    });
+  }
   const db = await createClient();
-  const result = await openDeal(db, portfolio.data, parsed.data, "ajout");
+  const result = await openDeal(db, portfolio.data, parsed.data, "ajout", details);
   if ("error" in result) return unexpected("ajout", result.error);
   refresh();
   redirect(`/admin/fiches/${result.id}${result.created ? "" : "?deja=1"}`);
@@ -407,17 +415,9 @@ export async function updateDetails(_prev: FormState, formData: FormData): Promi
   const db = await createClient();
   const deal = await loadDeal(db, formData);
   if (!deal) return formError(INVALID);
-  const details: Record<string, string> = {};
-  const errors: Record<string, string> = {};
-  for (const field of PORTFOLIOS[deal.portfolio].fields) {
-    const value = String(formData.get(field.key) ?? "").trim();
-    if (!value) continue;
-    if (value.length > 300) errors[field.key] = "300 caractères maximum";
-    else if (field.kind === "number" && !/^\d{1,9}([.,]\d+)?$/.test(value))
-      errors[field.key] = "Un nombre";
-    else if (field.kind === "url" && !safeUrl(value)) errors[field.key] = "Un lien, ex. exemple.fr";
-    else details[field.key] = value;
-  }
+  const { details, errors } = parseDetails(deal.portfolio, (key) =>
+    String(formData.get(key) ?? ""),
+  );
   if (Object.keys(errors).length) return formError(CHECK, errors);
   // Les points cochés vivent au même endroit : on les garde.
   const { data: current, error: readError } = await db

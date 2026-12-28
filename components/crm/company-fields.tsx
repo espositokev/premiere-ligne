@@ -9,7 +9,7 @@ const FIELDS = [
   { name: "email", label: "Email", type: "email", max: 254 },
   { name: "city", label: "Ville", max: 120 },
   { name: "contact_role", label: "Sa fonction", max: 120, more: true },
-  { name: "address", label: "Adresse", max: 300, more: true },
+  { name: "address", label: "Adresse", max: 300 },
   { name: "headcount", label: "Effectif", max: 60, more: true },
 ] as const;
 
