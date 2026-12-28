@@ -11,6 +11,10 @@
 | 6 — Tableaux de bord, « voir en tant que », journal | 🔨 Construite et testée, en attente d'une base Supabase en ligne pour la recette |
 | 7 — RGPD et mise en production                      | 🔨 Code prêt ; mise en production le 8 décembre (actions du fondateur)           |
 
+## Étape 19 — Guide à télécharger
+
+Construite et testée sur la branche `etape-19-guide`, pas encore en ligne. Attend : accord du fondateur (migration `contacts_guide`), mentions légales complétées, Vercel Pro.
+
 ## Étapes 6 et 7 — Pilotage, RGPD, démonstration
 
 ### Fait

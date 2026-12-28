@@ -24,13 +24,14 @@ export function ContactActions({
 
   return (
     <div className="flex shrink-0 flex-col gap-2 sm:items-end">
-      <div className="flex flex-wrap items-center gap-2">
-        <form action={deleteAction}>
-          <input type="hidden" name="id" value={id} />
-          <ConfirmSubmitButton label="Supprimer" confirmLabel="Confirmer" variant="ghost" />
-        </form>
+      <div className="flex flex-wrap items-center gap-2 sm:flex-row-reverse">
         {href ? (
           <>
+            {called ? null : (
+              <Button asChild size="sm" variant="secondary">
+                <a href={href}>{hrefLabel}</a>
+              </Button>
+            )}
             <form action={callAction}>
               <input type="hidden" name="id" value={id} />
               <input type="hidden" name="called" value={called ? "0" : "1"} />
@@ -38,13 +39,12 @@ export function ContactActions({
                 {called ? "À rappeler" : "C'est fait"}
               </SubmitButton>
             </form>
-            {called ? null : (
-              <Button asChild size="sm" variant="secondary">
-                <a href={href}>{hrefLabel}</a>
-              </Button>
-            )}
           </>
         ) : null}
+        <form action={deleteAction}>
+          <input type="hidden" name="id" value={id} />
+          <ConfirmSubmitButton label="Supprimer" confirmLabel="Confirmer" variant="ghost" />
+        </form>
       </div>
       <FormFeedback state={callState} />
       <FormFeedback state={deleteState} />
