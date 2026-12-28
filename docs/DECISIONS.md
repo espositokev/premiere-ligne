@@ -281,3 +281,15 @@ Toutes courtes (≤ 650 ms), coupées si l'appareil demande moins d'animations (
 - Contacts supprimés après 3 ans sans échange (tâche du matin), ou à la demande depuis `/admin/contacts`.
 - « Nous contacter » devient un appel au 06 35 18 13 62 tant que l'adresse contact@premiereligne-app.fr n'existe pas.
 - Avant l'ouverture au public : mentions légales et confidentialité à compléter (SIREN après le Kbis), passage à Vercel Pro.
+
+## Étape 20 — CRM du fondateur (28 déc. 2026)
+
+- Outil interne, dans l'administration, réservé au super admin (RLS). L'accueil `/admin` devient « Aujourd'hui » ; l'ancien tableau de bord passe dans « Plateforme », avec les entreprises, modèles, consignes IA et journal.
+- **Une entreprise, un dossier par activité** (« portefeuille ») : Formation, Solutions IA, Sites internet, Caleido, Ouvre-Moi. Étapes, relances et informations de chacun sont décrites dans `lib/domain/crm.ts`, pas en base : les changer ne demande pas de migration (sauf retirer une étape encore utilisée).
+- Relances après un appel sans réponse : 3, 4 puis 7 jours (sites : 2 puis 5 ; partenaires et collabs : 3 puis 7), jamais le week-end, puis un mois de pause.
+- **Devis faits dans Indy, suivis ici** : le CRM prépare les informations à copier et suit la réponse ; il ne produit aucun document légal. Relance 3 puis 7 jours après l'envoi. Le PDF du devis reste dans Indy.
+- Un dossier livré se range dans le « Fichier clients » avec une date (3 mois, 6 mois, 1 an) : il revient seul dans « Aujourd'hui ».
+- Un contact du guide qui accepte d'être rappelé crée sa fiche Formation « À appeler ». Les autres n'entrent pas dans le CRM.
+- Dossiers perdus effacés après 3 ans (tâche du matin) ; suppression à la demande depuis la fiche.
+- Page `/guide` fermée en production tant que `GUIDE_OPEN=1` n'est pas posé dans Vercel (`lib/features.ts`) : le CRM peut être mis en ligne avant.
+- Ouvre-Moi : seules les collabs sont suivies pour l'instant. Les clients (particuliers) arriveront en reliant les deux applications.

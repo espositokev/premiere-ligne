@@ -27,6 +27,13 @@
   --pl-level-expert: #0b3d2e; /* 4 : le vert de la marque */
   --pl-level-none: #a3a6a0; /* non évaluée */
 
+  /* Portefeuilles du CRM : les couleurs de l'agenda du fondateur, toujours avec leur nom à côté */
+  --pl-pf-formation: #0b8043;
+  --pl-pf-ia: #7cb342;
+  --pl-pf-sites: #b39ddb;
+  --pl-pf-caleido: #a1887f;
+  --pl-pf-ouvre-moi: #e4c441;
+
   /* États */
   --pl-danger: #b83a32;
   --pl-success: #2f7a47;
@@ -100,6 +107,11 @@
   --color-level-good: var(--pl-level-good);
   --color-level-expert: var(--pl-level-expert);
   --color-level-none: var(--pl-level-none);
+  --color-pf-formation: var(--pl-pf-formation);
+  --color-pf-ia: var(--pl-pf-ia);
+  --color-pf-sites: var(--pl-pf-sites);
+  --color-pf-caleido: var(--pl-pf-caleido);
+  --color-pf-ouvre-moi: var(--pl-pf-ouvre-moi);
   --color-danger: var(--pl-danger);
   --color-success: var(--pl-success);
   --color-warning: var(--pl-warning);

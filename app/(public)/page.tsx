@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { ScoreBadge } from "@/components/ui/score-badge";
+import { guideOpen } from "@/lib/features";
 import { fr } from "@/lib/i18n/fr";
 import { cn } from "@/lib/utils";
 
@@ -79,27 +80,29 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-forest text-bone">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1fr_16rem] md:py-20">
-          <div className="max-w-2xl">
-            <h2 className="text-3xl leading-tight font-semibold tracking-[-0.01em] text-balance">
-              {copy.guideTitle}
-            </h2>
-            <p className="mt-4 text-lg leading-8 text-bone/75">{copy.guideText}</p>
-            <Button asChild size="lg" className="mt-8 w-full sm:w-auto">
-              <Link href="/guide">{copy.guideAction}</Link>
-            </Button>
+      {guideOpen() ? (
+        <section className="bg-forest text-bone">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1fr_16rem] md:py-20">
+            <div className="max-w-2xl">
+              <h2 className="text-3xl leading-tight font-semibold tracking-[-0.01em] text-balance">
+                {copy.guideTitle}
+              </h2>
+              <p className="mt-4 text-lg leading-8 text-bone/75">{copy.guideText}</p>
+              <Button asChild size="lg" className="mt-8 w-full sm:w-auto">
+                <Link href="/guide">{copy.guideAction}</Link>
+              </Button>
+            </div>
+            <Image
+              src="/guide/couverture.webp"
+              alt=""
+              width={720}
+              height={1018}
+              sizes="16rem"
+              className="hidden w-64 rounded-xl border border-bone/20 md:block"
+            />
           </div>
-          <Image
-            src="/guide/couverture.webp"
-            alt=""
-            width={720}
-            height={1018}
-            sizes="16rem"
-            className="hidden w-64 rounded-xl border border-bone/20 md:block"
-          />
-        </div>
-      </section>
+        </section>
+      ) : null}
     </>
   );
 }

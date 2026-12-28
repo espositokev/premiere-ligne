@@ -27,8 +27,14 @@ test.describe("Comptes, entreprises et invitations", () => {
 
     await loginWithCode(page, email);
     await expect(page).toHaveURL(/\/admin$/);
-    await expect(page.getByRole("heading", { name: "Tableau de bord" })).toBeVisible();
+    await expect(
+      page
+        .getByText("Votre liste est vide")
+        .or(page.getByText(/à faire\./))
+        .first(),
+    ).toBeVisible();
 
+    await page.goto("/admin/plateforme");
     await page.getByRole("link", { name: "Nouvelle entreprise" }).first().click();
     await page.getByLabel("Nom de l'entreprise").fill(`Garage Test ${id}`);
     await expect(page.getByLabel("Adresse de l'espace")).toHaveValue(`garage-test-${id}`);

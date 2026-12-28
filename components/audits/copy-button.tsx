@@ -6,13 +6,17 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 
-/** Copie un texte (le dossier d'audit) pour le coller dans une conversation avec Claude. */
+/** Copie un texte (dossier d'audit, devis…) pour le coller ailleurs. */
 export function CopyButton({
   text,
   label = "Copier le dossier",
+  success = "Dossier copié : collez-le dans votre conversation avec Claude",
+  failure = "La copie a échoué : téléchargez le fichier à la place.",
 }: {
   text: string;
   label?: string;
+  success?: string;
+  failure?: string;
 }) {
   const [copied, setCopied] = useState(false);
   return (
@@ -22,10 +26,10 @@ export function CopyButton({
         try {
           await navigator.clipboard.writeText(text);
           setCopied(true);
-          toast.success("Dossier copié : collez-le dans votre conversation avec Claude");
+          toast.success(success);
           setTimeout(() => setCopied(false), 2500);
         } catch {
-          toast.error("La copie a échoué : téléchargez le fichier à la place.");
+          toast.error(failure);
         }
       }}
     >

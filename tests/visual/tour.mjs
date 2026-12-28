@@ -103,6 +103,17 @@ const auditFlows = await one(
   db.from("field_audit_flows").select("id, kind").eq("audit_id", fieldAudit.id),
   "flux d'audit",
 );
+const crmDeal = await one(
+  db
+    .from("crm_deals")
+    .select("id, crm_companies!inner(name)")
+    .eq("portfolio", "ia")
+    .eq("stage", "pistes")
+    .like("crm_companies.sector", "%(démo)%")
+    .limit(1)
+    .single(),
+  "fiche client",
+);
 const flowUrl = (kind, suffix = "") =>
   `/admin/audits/${fieldAudit.id}/flux/${auditFlows.find((f) => f.kind === kind).id}${suffix}`;
 const e = "/e/concession-demo";
@@ -115,8 +126,62 @@ const personas = [
       [
         "admin",
         "/admin",
-        "Ton tableau de bord",
-        "Toutes les entreprises clientes et leur activité du mois.",
+        "Aujourd'hui",
+        "Tout ce qu'il y a à faire, tous portefeuilles confondus, le plus urgent en haut.",
+      ],
+      [
+        "crm-portefeuilles",
+        "/admin/portefeuilles",
+        "Tes portefeuilles",
+        "Un par activité, avec ses propres étapes et relances.",
+      ],
+      [
+        "crm-formation",
+        "/admin/portefeuilles/formation",
+        "Un portefeuille par étapes",
+        "Sur ordinateur, une carte se glisse d'une étape à l'autre.",
+      ],
+      [
+        "crm-formation-liste",
+        "/admin/portefeuilles/formation?vue=liste",
+        "Un portefeuille en liste",
+        "Toutes les personnes, rangées par étape, avec un menu déroulant.",
+      ],
+      [
+        "crm-fiche",
+        `/admin/fiches/${crmDeal.id}`,
+        "Une fiche client",
+        "L'étape, la prochaine action, les tâches, les notes, l'audit, les pistes et les devis.",
+      ],
+      [
+        "crm-appel",
+        `/admin/fiches/${crmDeal.id}/appel`,
+        "Noter un appel",
+        "Un résultat, une date déjà proposée, une note si besoin.",
+      ],
+      [
+        "crm-ajout",
+        "/admin/fiches/nouvelle?portefeuille=sites",
+        "Ajouter un contact",
+        "Le nom suffit.",
+      ],
+      [
+        "crm-coller",
+        "/admin/portefeuilles/sites/coller",
+        "Coller une liste",
+        "Une entreprise par ligne.",
+      ],
+      [
+        "crm-clients",
+        "/admin/clients",
+        "Ton fichier clients",
+        "Ce qui est vendu et livré, avec la date pour reprendre contact.",
+      ],
+      [
+        "crm-plateforme",
+        "/admin/plateforme",
+        "La plateforme",
+        "Les entreprises clientes et leur activité du mois.",
       ],
       [
         "admin-entreprise",

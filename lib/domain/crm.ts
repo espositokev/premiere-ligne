@@ -1,0 +1,634 @@
+/**
+ * CRM de Première Ligne : portefeuilles, étapes, relances et liste du jour.
+ * Fonctions pures, sans accès à la base. Les dates sont des jours « AAAA-MM-JJ » (heure de Paris).
+ */
+
+export const PORTFOLIO_KEYS = ["formation", "ia", "sites", "caleido", "ouvre_moi"] as const;
+export type PortfolioKey = (typeof PORTFOLIO_KEYS)[number];
+export type DealStatus = "en_cours" | "client" | "perdu";
+export type QuoteStatus = "envoye" | "accepte" | "refuse";
+export type CallOutcome = "sans_reponse" | "a_rappeler" | "rendez_vous" | "pas_interesse";
+
+export type Stage = { key: string; label: string };
+export type DetailField = {
+  key: string;
+  label: string;
+  hint?: string;
+  kind?: "number" | "url";
+};
+
+export type Portfolio = {
+  key: PortfolioKey;
+  label: string;
+  /** Nom court, pour les filtres. */
+  short: string;
+  /** Une personne suivie dans ce portefeuille, au singulier et au pluriel. */
+  noun: [string, string];
+  stages: readonly Stage[];
+  /** Étape atteinte quand un rendez-vous est pris (si le dossier est moins avancé). */
+  meetingStage: string;
+  /** Jours entre un appel sans réponse et le suivant : 1re relance, 2e, 3e… */
+  cadence: readonly number[];
+  fields: readonly DetailField[];
+  /** Offre et prix proposés par défaut dans un devis. */
+  offer: { label: string; price: number } | null;
+  /** Titre du bloc d'informations de la fiche. */
+  detailsTitle: string;
+};
+
+const stages = (...pairs: [string, string][]): Stage[] =>
+  pairs.map(([key, label]) => ({ key, label }));
+
+export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
+  formation: {
+    key: "formation",
+    label: "Formation",
+    short: "Formation",
+    noun: ["prospect", "prospects"],
+    stages: stages(
+      ["a_appeler", "À appeler"],
+      ["contacte", "Contacté"],
+      ["rendez_vous", "Rendez-vous"],
+      ["journee", "Journée Première Ligne"],
+      ["proposition", "Proposition"],
+      ["client", "Client"],
+      ["bilan", "Bilan à 1 mois"],
+    ),
+    meetingStage: "rendez_vous",
+    cadence: [3, 4, 7],
+    fields: [
+      { key: "managers", label: "Managers", kind: "number" },
+      { key: "vendeurs", label: "Vendeurs", kind: "number" },
+      { key: "offre", label: "Offre visée", hint: "Ex. managers formateurs" },
+      {
+        key: "score_dirigeant",
+        label: "Test du guide : dirigeant",
+        hint: "Sur 20",
+        kind: "number",
+      },
+      { key: "score_manager", label: "Test du guide : manager", hint: "Sur 20", kind: "number" },
+      { key: "score_vendeur", label: "Test du guide : vendeur", hint: "Sur 20", kind: "number" },
+    ],
+    offer: { label: "Journée Première Ligne", price: 590 },
+    detailsTitle: "Son équipe",
+  },
+  ia: {
+    key: "ia",
+    label: "Solutions IA",
+    short: "IA",
+    noun: ["prospect", "prospects"],
+    stages: stages(
+      ["a_appeler", "À appeler"],
+      ["contacte", "Contacté"],
+      ["rendez_vous", "Rendez-vous"],
+      ["audit", "Audit"],
+      ["pistes", "Pistes proposées"],
+      ["conception", "Conception"],
+      ["installee", "Installée"],
+      ["suivi", "Suivi du gain"],
+    ),
+    meetingStage: "rendez_vous",
+    cadence: [3, 4, 7],
+    fields: [
+      { key: "besoin", label: "Problème repéré", hint: "Ex. les devis refaits à la main" },
+      { key: "gain_prevu", label: "Gain prévu", hint: "Ex. 6 h par semaine" },
+      { key: "gain_reel", label: "Gain réel", hint: "Mesuré au point de suivi" },
+    ],
+    offer: { label: "Journée d'audit", price: 1200 },
+    detailsTitle: "Le besoin et le gain",
+  },
+  sites: {
+    key: "sites",
+    label: "Sites internet",
+    short: "Sites",
+    noun: ["prospect", "prospects"],
+    stages: stages(
+      ["a_appeler", "À appeler"],
+      ["maquette", "Maquette envoyée"],
+      ["vendu", "Vendu"],
+      ["en_ligne", "En ligne"],
+    ),
+    meetingStage: "maquette",
+    cadence: [2, 5],
+    fields: [
+      { key: "site_actuel", label: "Site actuel", hint: "Adresse, ou « aucun »" },
+      { key: "maquette", label: "Maquette", hint: "Lien vers la maquette", kind: "url" },
+      { key: "site_final", label: "Site livré", hint: "Adresse du site en ligne", kind: "url" },
+    ],
+    offer: { label: "Site internet", price: 500 },
+    detailsTitle: "Le site",
+  },
+  caleido: {
+    key: "caleido",
+    label: "Caleido",
+    short: "Caleido",
+    noun: ["partenaire", "partenaires"],
+    stages: stages(
+      ["repere", "Repéré"],
+      ["contacte", "Contacté"],
+      ["discussion", "Discussion"],
+      ["accord", "Accord"],
+      ["actif", "Actif"],
+    ),
+    meetingStage: "discussion",
+    cadence: [3, 7],
+    fields: [
+      { key: "type", label: "Type de partenaire", hint: "Ex. grossiste coiffure" },
+      { key: "salons_suivis", label: "Salons suivis", kind: "number" },
+      { key: "commission", label: "Commission" },
+      { key: "salons_apportes", label: "Salons apportés", kind: "number" },
+    ],
+    offer: null,
+    detailsTitle: "Le partenaire",
+  },
+  ouvre_moi: {
+    key: "ouvre_moi",
+    label: "Ouvre-Moi",
+    short: "Ouvre-Moi",
+    noun: ["collab", "collabs"],
+    stages: stages(
+      ["repere", "Repéré"],
+      ["contacte", "Contacté"],
+      ["interesse", "Intéressé"],
+      ["publiee", "Publiée"],
+    ),
+    meetingStage: "interesse",
+    cadence: [3, 7],
+    fields: [
+      { key: "compte", label: "Compte", hint: "Ex. @nom, Instagram" },
+      { key: "abonnes", label: "Abonnés", kind: "number" },
+      { key: "contrepartie", label: "Ce que vous offrez", hint: "Ex. un parcours offert" },
+      { key: "publication", label: "Publication", hint: "Lien du post", kind: "url" },
+      { key: "ventes", label: "Ventes apportées", kind: "number" },
+    ],
+    offer: null,
+    detailsTitle: "La collab",
+  },
+};
+
+/** Prix de la journée d'audit, déduit du projet si le client lance une piste. */
+export const AUDIT_DEDUCTION = 1200;
+/** Jours entre l'envoi d'un devis et ses deux relances. */
+export const QUOTE_FOLLOWUP_DAYS = [3, 7] as const;
+/** Après la dernière relance sans réponse, on laisse souffler un mois. */
+export const REST_DAYS = 30;
+
+export function isPortfolioKey(value: unknown): value is PortfolioKey {
+  return typeof value === "string" && (PORTFOLIO_KEYS as readonly string[]).includes(value);
+}
+
+export function stageIndex(portfolio: PortfolioKey, stage: string): number {
+  return PORTFOLIOS[portfolio].stages.findIndex((s) => s.key === stage);
+}
+
+export function stageLabel(portfolio: PortfolioKey, stage: string): string {
+  return PORTFOLIOS[portfolio].stages.find((s) => s.key === stage)?.label ?? stage;
+}
+
+export function firstStage(portfolio: PortfolioKey): string {
+  return PORTFOLIOS[portfolio].stages[0]!.key;
+}
+
+// ---------------------------------------------------------------------------
+// Jours
+// ---------------------------------------------------------------------------
+
+/** Jour courant à Paris, « AAAA-MM-JJ ». */
+export function parisDay(date: Date): string {
+  return date.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+}
+
+export function addDays(day: string, days: number): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Un samedi ou un dimanche devient le lundi suivant : on n'appelle pas le week-end. */
+export function toWeekday(day: string): string {
+  const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
+  if (weekday === 6) return addDays(day, 2);
+  if (weekday === 0) return addDays(day, 1);
+  return day;
+}
+
+export function addMonths(day: string, months: number): string {
+  const [y, m, d] = day.split("-").map(Number) as [number, number, number];
+  const lastDay = new Date(Date.UTC(y, m - 1 + months + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + months, Math.min(d, lastDay))).toISOString().slice(0, 10);
+}
+
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
+}
+
+/** « 09:30:00 » ou « 09:30 » devient « 9 h 30 », et « 10:00 » devient « 10 h ». */
+export function formatTime(time: string): string {
+  const [h, m] = time.split(":");
+  return m === "00" ? `${Number(h)} h` : `${Number(h)} h ${m}`;
+}
+
+/** « lundi 8 mars » (avec l'année si elle change). */
+export function formatDay(day: string, today: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    ...(day.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }),
+    timeZone: "UTC",
+  });
+}
+
+/** « Aujourd'hui », « Demain », « Retard 2 j » ou la date. */
+export function dueLabel(day: string, time: string | null, today: string): string {
+  const gap = daysBetween(today, day);
+  if (gap < 0) return `Retard ${-gap} j`;
+  const base = gap === 0 ? "Aujourd'hui" : gap === 1 ? "Demain" : shortDay(day, today);
+  if (!time) return base;
+  return gap === 0 ? `À ${formatTime(time)}` : `${base}, ${formatTime(time)}`;
+}
+
+function shortDay(day: string, today: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", {
+    ...(daysBetween(today, day) < 7 ? { weekday: "short" as const } : {}),
+    day: "numeric",
+    month: "short",
+    ...(day.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }),
+    timeZone: "UTC",
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Relances
+// ---------------------------------------------------------------------------
+
+export type NextAction = { label: string; on: string; at: string | null };
+
+/** Prochaine relance après un appel sans réponse ; `followups` = relances déjà faites. */
+export function nextFollowup(
+  portfolio: PortfolioKey,
+  followups: number,
+  today: string,
+): NextAction {
+  const cadence = PORTFOLIOS[portfolio].cadence;
+  const gap = cadence[followups];
+  if (gap === undefined) {
+    return { label: "Reprendre contact", on: toWeekday(addDays(today, REST_DAYS)), at: null };
+  }
+  const rank = followups + 1;
+  return {
+    label: rank === 1 ? "1re relance" : `${rank}e relance`,
+    on: toWeekday(addDays(today, gap)),
+    at: null,
+  };
+}
+
+export type DealState = {
+  portfolio: PortfolioKey;
+  stage: string;
+  status: DealStatus;
+  followups: number;
+};
+
+/** Ce que devient un dossier après un appel. */
+export function afterCall(
+  deal: DealState,
+  outcome: CallOutcome,
+  today: string,
+  chosen: { on: string | null; at: string | null },
+): DealState & { next: NextAction | null; summary: string } {
+  const first = firstStage(deal.portfolio);
+  // Une personne classée en « perdu » qui répond redevient une affaire en cours.
+  const status: DealStatus = deal.status === "perdu" ? "en_cours" : deal.status;
+  const later = (target: string) =>
+    stageIndex(deal.portfolio, deal.stage) < stageIndex(deal.portfolio, target)
+      ? target
+      : deal.stage;
+
+  if (outcome === "pas_interesse") {
+    return { ...deal, status: "perdu", next: null, summary: "Pas intéressé" };
+  }
+  if (outcome === "sans_reponse") {
+    const planned = nextFollowup(deal.portfolio, deal.followups, today);
+    return {
+      ...deal,
+      status,
+      followups: deal.followups + 1,
+      next: chosen.on ? { ...planned, on: chosen.on, at: chosen.at } : planned,
+      summary: "Appel sans réponse",
+    };
+  }
+  if (outcome === "rendez_vous") {
+    return {
+      ...deal,
+      status,
+      stage: later(PORTFOLIOS[deal.portfolio].meetingStage),
+      followups: 0,
+      next: { label: "Rendez-vous", on: chosen.on ?? toWeekday(addDays(today, 1)), at: chosen.at },
+      summary: "Rendez-vous pris",
+    };
+  }
+  // À rappeler : la personne a répondu, le dossier quitte la première étape. Pour un site,
+  // l'étape suivante est l'envoi de la maquette : elle se passe à la main.
+  const contacted = PORTFOLIOS[deal.portfolio].stages[1]?.key;
+  return {
+    ...deal,
+    status,
+    stage: deal.stage === first && contacted === "contacte" ? contacted : deal.stage,
+    followups: 0,
+    next: { label: "Rappeler", on: chosen.on ?? toWeekday(addDays(today, 1)), at: chosen.at },
+    summary: "A répondu, à rappeler",
+  };
+}
+
+/** Date proposée quand on choisit le résultat d'un appel. */
+export function suggestedDate(
+  portfolio: PortfolioKey,
+  outcome: CallOutcome,
+  followups: number,
+  today: string,
+): string | null {
+  if (outcome === "pas_interesse") return null;
+  if (outcome === "sans_reponse") return nextFollowup(portfolio, followups, today).on;
+  return toWeekday(addDays(today, 1));
+}
+
+/**
+ * Prochaine action proposée quand le dossier change d'étape : l'envoi d'une maquette ou de pistes
+ * se relance vite, un client actif ou installé se revoit au bout d'un mois. Null = inchangée.
+ */
+export function nextForStage(
+  portfolio: PortfolioKey,
+  stage: string,
+  today: string,
+): NextAction | null {
+  const inDays = (label: string, days: number): NextAction => ({
+    label,
+    on: toWeekday(addDays(today, days)),
+    at: null,
+  });
+  const inOneMonth = (label: string): NextAction => ({
+    label,
+    on: toWeekday(addMonths(today, 1)),
+    at: null,
+  });
+  switch (`${portfolio}:${stage}`) {
+    case "sites:maquette":
+      return { label: "Appeler pour la maquette", on: toWeekday(today), at: null };
+    case "ia:pistes":
+      return inDays("Avis sur les pistes", 3);
+    case "formation:proposition":
+      return inDays("Avis sur la proposition", 3);
+    case "formation:client":
+      return inOneMonth("Bilan à 1 mois");
+    case "ia:installee":
+      return inOneMonth("Point de suivi du gain");
+    case "caleido:actif":
+      return inOneMonth("Point du mois");
+    default:
+      return null;
+  }
+}
+
+/**
+ * Après l'envoi d'une maquette de site, on rappelle deux heures plus tard ; en fin de journée ou
+ * le week-end, le prochain jour ouvré à 9 h 30.
+ */
+export function mockupCall(now: Date): NextAction {
+  const today = parisDay(now);
+  const [hour, minute] = now
+    .toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" })
+    .split(":")
+    .map(Number) as [number, number];
+  const label = "Appeler pour la maquette";
+  if (hour + 2 >= 18 || toWeekday(today) !== today) {
+    return { label, on: toWeekday(addDays(today, 1)), at: "09:30" };
+  }
+  const time = `${String(hour + 2).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+  return { label, on: today, at: time };
+}
+
+/** Un devis accepté fait avancer le dossier ; null = l'étape ne change pas. */
+export function stageAfterAcceptedQuote(portfolio: PortfolioKey, stage: string): string | null {
+  const steps: Partial<Record<PortfolioKey, string[]>> = {
+    formation: ["journee", "client"],
+    ia: ["audit", "conception"],
+    sites: ["vendu"],
+  };
+  const current = stageIndex(portfolio, stage);
+  return steps[portfolio]?.find((s) => stageIndex(portfolio, s) > current) ?? null;
+}
+
+/** Relance automatique d'un devis sans réponse : 3 jours après l'envoi, puis 7. */
+export function quoteFollowup(sentOn: string, today: string): NextAction {
+  const age = daysBetween(sentOn, today);
+  const days = QUOTE_FOLLOWUP_DAYS.find((d) => d > age) ?? age + 7;
+  return { label: "Relancer le devis", on: toWeekday(addDays(sentOn, days)), at: null };
+}
+
+// ---------------------------------------------------------------------------
+// Liste du jour
+// ---------------------------------------------------------------------------
+
+export type AgendaDeal = {
+  id: string;
+  portfolio: PortfolioKey;
+  status: DealStatus;
+  name: string;
+  nextLabel: string | null;
+  nextOn: string | null;
+  nextAt: string | null;
+};
+export type AgendaTask = {
+  id: string;
+  dealId: string;
+  portfolio: PortfolioKey;
+  name: string;
+  title: string;
+  dueOn: string;
+};
+export type AgendaItem = {
+  key: string;
+  dealId: string;
+  portfolio: PortfolioKey;
+  name: string;
+  detail: string;
+  aside: string;
+  late: boolean;
+  kind: "contact" | "task";
+};
+
+/**
+ * Tout ce qu'il y a à faire aujourd'hui : retards d'abord (le plus ancien en tête), puis les heures
+ * convenues dans l'ordre, puis le reste.
+ */
+export function buildAgenda(
+  deals: readonly AgendaDeal[],
+  tasks: readonly AgendaTask[],
+  today: string,
+): AgendaItem[] {
+  const rows = [
+    ...deals
+      .filter((d) => d.status !== "perdu" && d.nextOn !== null && d.nextOn <= today)
+      .map((d) => ({
+        on: d.nextOn!,
+        at: d.nextAt,
+        item: {
+          key: `deal-${d.id}`,
+          dealId: d.id,
+          portfolio: d.portfolio,
+          name: d.name,
+          detail: d.nextLabel ?? "À contacter",
+          aside:
+            d.nextOn === today && !d.nextAt ? "À contacter" : dueLabel(d.nextOn!, d.nextAt, today),
+          late: d.nextOn! < today,
+          kind: "contact" as const,
+        },
+      })),
+    ...tasks
+      .filter((t) => t.dueOn <= today)
+      .map((t) => ({
+        on: t.dueOn,
+        at: null,
+        item: {
+          key: `task-${t.id}`,
+          dealId: t.dealId,
+          portfolio: t.portfolio,
+          name: t.name,
+          detail: t.title,
+          aside: t.dueOn === today ? "À faire" : dueLabel(t.dueOn, null, today),
+          late: t.dueOn < today,
+          kind: "task" as const,
+        },
+      })),
+  ];
+  const rank = (row: (typeof rows)[number]) =>
+    row.on < today ? `0${row.on}` : row.at ? `1${row.at}` : "2";
+  return rows
+    .sort((a, b) => rank(a).localeCompare(rank(b)) || a.item.name.localeCompare(b.item.name, "fr"))
+    .map((row) => row.item);
+}
+
+/** « Nadia · Cuisines du Port », ou le seul nom connu. */
+export function dealName(company: string, contact: string | null): string {
+  return contact ? `${contact.split(" ")[0]} · ${company}` : company;
+}
+
+// ---------------------------------------------------------------------------
+// Devis
+// ---------------------------------------------------------------------------
+
+export function formatEuros(amount: number): string {
+  return `${amount.toLocaleString("fr-FR", {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })} €`.replace(/\u202f/g, "\u00a0");
+}
+
+export type QuoteLine = { label: string; amount: number };
+
+/** Lignes proposées pour un devis : pistes choisies (audit déduit), sinon l'offre du portefeuille. */
+export function quoteLines(
+  portfolio: PortfolioKey,
+  options: readonly { title: string; price: number; chosen: boolean }[],
+  auditPaid: boolean,
+): QuoteLine[] {
+  const chosen = options.filter((o) => o.chosen);
+  if (portfolio === "ia" && chosen.length > 0) {
+    const lines = chosen.map((o) => ({ label: o.title, amount: o.price }));
+    const total = lines.reduce((sum, l) => sum + l.amount, 0);
+    if (auditPaid) {
+      lines.push({ label: "Journée d'audit déduite", amount: -Math.min(AUDIT_DEDUCTION, total) });
+    }
+    return lines;
+  }
+  const offer = PORTFOLIOS[portfolio].offer;
+  return offer ? [{ label: offer.label, amount: offer.price }] : [];
+}
+
+export function quoteTotal(lines: readonly QuoteLine[]): number {
+  return Math.round(lines.reduce((sum, l) => sum + l.amount, 0) * 100) / 100;
+}
+
+/** Texte à recopier dans Indy : coordonnées, lignes et total. */
+export function quoteText(input: {
+  company: string;
+  contact: string | null;
+  address: string | null;
+  city: string | null;
+  email: string | null;
+  phone: string | null;
+  lines: readonly QuoteLine[];
+}): string {
+  const who = [
+    input.company,
+    input.contact ? `À l'attention de ${input.contact}` : null,
+    [input.address, input.city].filter(Boolean).join(", ") || null,
+    input.email,
+    input.phone,
+  ].filter(Boolean);
+  return [
+    ...who,
+    "",
+    ...input.lines.map((l) => `${l.label} : ${formatEuros(l.amount)} HT`),
+    `Total : ${formatEuros(quoteTotal(input.lines))} HT`,
+  ].join("\n");
+}
+
+// ---------------------------------------------------------------------------
+// Liste collée
+// ---------------------------------------------------------------------------
+
+export type PastedRow = {
+  name: string;
+  contact: string | null;
+  phone: string | null;
+  email: string | null;
+  city: string | null;
+};
+
+export const PASTE_MAX_ROWS = 100;
+
+/**
+ * Lit une liste collée, une entreprise par ligne : « Entreprise ; contact ; téléphone ; ville ».
+ * Séparateurs acceptés : point-virgule, tabulation ou barre. L'email et le téléphone sont reconnus
+ * à leur forme, où qu'ils soient ; le reste suit l'ordre entreprise, contact, ville.
+ */
+export function parsePastedList(text: string): PastedRow[] {
+  const seen = new Set<string>();
+  const rows: PastedRow[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const cells = raw
+      .split(/[;\t|]/)
+      .map((c) => c.trim())
+      .filter((c) => c && !/^-+$/.test(c));
+    if (!cells.length) continue;
+    const email = cells.find((c) => /^\S+@\S+\.\S+$/.test(c)) ?? null;
+    const phone = cells.find((c) => /^\+?[\d\s().-]{8,30}$/.test(c)) ?? null;
+    const [name, contact, city] = cells.filter((c) => c !== email && c !== phone);
+    if (!name || /^(entreprise|nom|société)$/i.test(name)) continue;
+    const id = name.toLocaleLowerCase("fr");
+    if (seen.has(id)) continue;
+    seen.add(id);
+    rows.push({
+      name: name.slice(0, 160),
+      contact: contact?.slice(0, 120) ?? null,
+      phone,
+      email: email?.toLowerCase() ?? null,
+      city: city?.slice(0, 120) ?? null,
+    });
+  }
+  return rows.slice(0, PASTE_MAX_ROWS);
+}
+
+/** Lien sûr vers un site : seulement http(s), complété si besoin. */
+export function safeUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const candidate = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    const url = new URL(candidate);
+    return url.hostname.includes(".") && !/\s/.test(value) ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}

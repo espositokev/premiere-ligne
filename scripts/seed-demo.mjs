@@ -99,6 +99,7 @@ async function reset() {
   }
   if (!PROD) await db.from("field_audits").delete().like("client_name", "%(démo)%");
   if (!PROD) await db.from("guide_contacts").delete().like("email", "%@guide-demo.test");
+  if (!PROD) await db.from("crm_companies").delete().like("sector", "%(démo)%");
   const { data: list } = await db.auth.admin.listUsers({ perPage: 1000 });
   for (const user of list?.users ?? []) {
     if (user.email?.endsWith("@demo.local")) {
@@ -892,6 +893,345 @@ for (const [login, first, last] of [
   );
 }
 console.log("→ Démo Services B2B : 4 personnes");
+
+// Un CRM rempli sur les cinq portefeuilles (jamais en production).
+if (!PROD) {
+  const day = (offset) =>
+    new Date(now + offset * DAY).toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+  const CRM = [
+    // portefeuille, étape, entreprise, contact, ville, prochaine action, jour, heure, informations, statut
+    [
+      "formation",
+      "a_appeler",
+      "Garage des Halles",
+      "Sophie Morin",
+      "Royan",
+      "Premier contact",
+      0,
+      null,
+      { managers: "3" },
+    ],
+    [
+      "formation",
+      "contacte",
+      "Auto Littoral",
+      "Marc Petit",
+      "Saintes",
+      "2e relance",
+      -2,
+      null,
+      { managers: "2", vendeurs: "9" },
+    ],
+    [
+      "formation",
+      "rendez_vous",
+      "Cuisines du Port",
+      "Nadia Roy",
+      "La Rochelle",
+      "Rendez-vous",
+      0,
+      "10:00",
+      { managers: "4", vendeurs: "14", offre: "Managers formateurs" },
+    ],
+    [
+      "formation",
+      "proposition",
+      "Menuiserie Océan",
+      "Yann Le Goff",
+      "Rochefort",
+      "Relancer le devis",
+      0,
+      null,
+      { managers: "2" },
+    ],
+    [
+      "formation",
+      "client",
+      "Groupe Atlantique",
+      "Hélène Blanc",
+      "Bordeaux",
+      "Bilan à 1 mois",
+      18,
+      null,
+      { managers: "6", vendeurs: "30" },
+    ],
+    [
+      "ia",
+      "a_appeler",
+      "Clinique vétérinaire du Parc",
+      "Dr Simon",
+      "Bordeaux",
+      "Premier contact",
+      1,
+      null,
+      {},
+    ],
+    [
+      "ia",
+      "audit",
+      "Imprimerie Roche",
+      "Lucie Roche",
+      "Mérignac",
+      "Journée d'audit",
+      3,
+      "09:00",
+      { besoin: "Les commandes saisies deux fois" },
+    ],
+    [
+      "ia",
+      "pistes",
+      "Plomberie Garonne",
+      "Karim Haddad",
+      "Bordeaux",
+      "Avis sur les pistes",
+      0,
+      null,
+      { besoin: "Les devis refaits à la main", gain_prevu: "6 h par semaine" },
+    ],
+    [
+      "ia",
+      "installee",
+      "Agence du Fleuve",
+      "Inès Faure",
+      "Libourne",
+      "Point de suivi du gain",
+      12,
+      null,
+      { besoin: "Les visites à planifier" },
+    ],
+    [
+      "sites",
+      "a_appeler",
+      "Pizzeria Bella",
+      null,
+      "Saujon",
+      "Premier contact",
+      0,
+      null,
+      { site_actuel: "aucun" },
+    ],
+    [
+      "sites",
+      "maquette",
+      "Coiffure Élégance",
+      "Magali Durand",
+      "Royan",
+      "Appeler pour la maquette",
+      -1,
+      null,
+      { site_actuel: "aucun", maquette: "exemple.fr/maquette" },
+    ],
+    [
+      "sites",
+      "en_ligne",
+      "Fleurs de Sel",
+      "Anne Caron",
+      "Royan",
+      "Prendre des nouvelles",
+      90,
+      null,
+      { site_final: "exemple.fr" },
+      "client",
+    ],
+    [
+      "caleido",
+      "contacte",
+      "Grossiste Beauté Sud",
+      "Thomas Vidal",
+      "Toulouse",
+      "1re relance",
+      0,
+      null,
+      { type: "Grossiste coiffure" },
+    ],
+    [
+      "caleido",
+      "actif",
+      "École Coiffure 33",
+      "Julie Bernard",
+      "Bordeaux",
+      "Point du mois",
+      9,
+      null,
+      { type: "École", salons_apportes: "4" },
+    ],
+    [
+      "ouvre_moi",
+      "contacte",
+      "Les petits riens à deux",
+      "Camille",
+      null,
+      "1re relance",
+      0,
+      null,
+      { compte: "@petitsriens, Instagram", abonnes: "12000" },
+    ],
+    [
+      "ouvre_moi",
+      "repere",
+      "Loin des yeux",
+      null,
+      null,
+      "Premier contact",
+      1,
+      null,
+      { compte: "@loindesyeux, TikTok" },
+    ],
+    [
+      "formation",
+      "contacte",
+      "Concession du Marais",
+      "Paul Lemoine",
+      "Rochefort",
+      null,
+      null,
+      null,
+      {},
+      "perdu",
+    ],
+  ];
+  for (const [i, row] of CRM.entries()) {
+    const [portfolio, stage, name, contact, city, label, offset, at, details, status] = row;
+    const long = WORST && i < 3;
+    const company = await must(
+      db
+        .from("crm_companies")
+        .insert({
+          name: long
+            ? `${name}, établissements du Sud-Ouest et de la façade atlantique réunis`
+            : name,
+          contact_name: long ? "Marie-Charlotte de La Rochefoucauld-Montmorency" : contact,
+          phone: i % 4 === 3 ? null : `06 00 00 00 ${String(10 + i)}`,
+          email: i % 3 === 2 ? null : `contact${i}@crm-demo.test`,
+          city,
+          sector: "Exemple (démo)",
+        })
+        .select("id")
+        .single(),
+      name,
+    );
+    const deal = await must(
+      db
+        .from("crm_deals")
+        .insert({
+          company_id: company.id,
+          portfolio,
+          stage,
+          status: status ?? "en_cours",
+          next_label: label,
+          next_on: offset === null ? null : day(offset),
+          next_at: at,
+          details,
+          source: "démo",
+          closed_at: status ? daysAgo(5) : null,
+        })
+        .select("id")
+        .single(),
+      `dossier ${name}`,
+    );
+    await must(
+      db.from("crm_events").insert([
+        {
+          deal_id: deal.id,
+          kind: "creation",
+          content: "Ajouté au portefeuille",
+          created_at: daysAgo(12),
+        },
+        { deal_id: deal.id, kind: "appel", content: "Appel sans réponse", created_at: daysAgo(1) },
+      ]),
+      "historique",
+    );
+    if (name === "Plomberie Garonne") {
+      await must(
+        db.from("crm_options").insert([
+          {
+            deal_id: deal.id,
+            title: "Devis préparés automatiquement",
+            days: 5,
+            price: 3500,
+            gain: "6 h par semaine",
+            chosen: true,
+          },
+          {
+            deal_id: deal.id,
+            title: "Relances des factures en retard",
+            days: 3,
+            price: 2100,
+            gain: "2 h par semaine",
+            chosen: false,
+          },
+        ]),
+        "pistes",
+      );
+      await must(
+        db
+          .from("crm_quotes")
+          .insert({
+            deal_id: deal.id,
+            label: "Journée d'audit",
+            amount: 1200,
+            sent_on: day(-20),
+            status: "accepte",
+            answered_at: daysAgo(18),
+          }),
+        "devis",
+      );
+      await must(
+        db.from("crm_tasks").insert([
+          { deal_id: deal.id, title: "Envoyer un exemple de devis automatique", due_on: day(0) },
+          {
+            deal_id: deal.id,
+            title: "Demander ses trois derniers devis",
+            due_on: day(-3),
+            done_at: daysAgo(3),
+          },
+        ]),
+        "tâches",
+      );
+      await must(
+        db
+          .from("crm_events")
+          .insert({
+            deal_id: deal.id,
+            kind: "note",
+            content:
+              "Il perd ses soirées à refaire les devis. Sa femme gère les factures, la mettre dans la boucle.",
+            created_at: daysAgo(3),
+          }),
+        "note",
+      );
+    }
+    if (name === "Menuiserie Océan") {
+      await must(
+        db
+          .from("crm_quotes")
+          .insert({
+            deal_id: deal.id,
+            label: "Journée Première Ligne",
+            amount: 590,
+            sent_on: day(-3),
+          }),
+        "devis",
+      );
+    }
+    if (name === "Fleurs de Sel") {
+      await must(
+        db
+          .from("crm_quotes")
+          .insert({
+            deal_id: deal.id,
+            label: "Site internet",
+            amount: 500,
+            sent_on: day(-40),
+            status: "accepte",
+            answered_at: daysAgo(38),
+          }),
+        "devis",
+      );
+    }
+  }
+  console.log(`→ CRM : ${CRM.length} fiches`);
+}
 
 // Des contacts laissés sur la page du guide (jamais en production : voir plus haut).
 await must(

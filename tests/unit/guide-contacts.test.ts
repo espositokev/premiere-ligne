@@ -18,6 +18,7 @@ const contact = (over: Partial<GuideContact>): GuideContact => ({
   requestedAt: "2027-02-01T09:00:00Z",
   downloaded: true,
   contactedAt: null,
+  dealId: null,
   ...over,
 });
 

@@ -91,6 +91,8 @@ export type FieldAuditDetail = {
   updated_at: string;
   volume_period: "jour" | "semaine" | "mois";
   sample_interval_minutes: number;
+  /** Fiche client à laquelle l'audit est rattaché. */
+  deal_id: string | null;
   stages: {
     id: string;
     position: number;
@@ -171,7 +173,7 @@ export async function getFieldAudit(id: string): Promise<FieldAuditDetail | null
   const { data: auditRow } = await supabase
     .from("field_audits")
     .select(
-      "id, client_name, sector, headcount, flow_studied, contacts, context_notes, audit_date, status, updated_at, volume_period, sample_interval_minutes",
+      "id, client_name, sector, headcount, flow_studied, contacts, context_notes, audit_date, status, updated_at, volume_period, sample_interval_minutes, deal_id",
     )
     .eq("id", id)
     .maybeSingle();

@@ -51,6 +51,17 @@ export async function createOrganization(_prev: FormState, formData: FormData): 
     if (copyError) console.error("[entreprise] copie du modèle", copyError.message);
   }
 
+  // Client signé : sa fiche commerciale garde le lien vers son espace.
+  const dealId = uuidSchema.safeParse(formData.get("deal_id"));
+  if (dealId.success) {
+    const { error: dealError } = await supabase
+      .from("crm_deals")
+      .update({ organization_id: data.id })
+      .eq("id", dealId.data)
+      .eq("portfolio", "formation");
+    if (dealError) console.error("[entreprise] fiche client", dealError.message);
+  }
+
   await audit({
     action: "organization.created",
     actorUserId: user.id,

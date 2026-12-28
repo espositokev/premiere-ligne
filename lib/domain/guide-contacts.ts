@@ -11,6 +11,8 @@ export type GuideContact = {
   requestedAt: string;
   downloaded: boolean;
   contactedAt: string | null;
+  /** Fiche du portefeuille Formation, quand la personne accepte d'être rappelée. */
+  dealId: string | null;
 };
 
 /** Durée de conservation d'un contact sans échange (recommandation CNIL : 3 ans). */

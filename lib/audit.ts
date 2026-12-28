@@ -15,6 +15,7 @@ export type AuditAction =
   | "field_audit.status_changed"
   | "field_audit.deleted"
   | "guide_contact.deleted"
+  | "crm_deal.deleted"
   | "call_analysis.started"
   | "call_analysis.validated"
   | "call_analysis.deleted"

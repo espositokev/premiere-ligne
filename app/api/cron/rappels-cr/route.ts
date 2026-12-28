@@ -148,6 +148,7 @@ async function purgeOldGuideContacts(
   now: Date,
 ): Promise<number> {
   const limit = guideContactsPurgeLimit(now).toISOString();
+  await purgeLostDeals(service, limit);
   const { data, error } = await service
     .from("guide_contacts")
     .delete()
@@ -156,4 +157,27 @@ async function purgeOldGuideContacts(
     .select("id");
   if (error) console.error("[guide] purge des contacts", error.message);
   return data?.length ?? 0;
+}
+
+/** Un prospect perdu depuis 3 ans n'a plus à être conservé, ni l'entreprise restée sans dossier. */
+async function purgeLostDeals(service: ReturnType<typeof createServiceClient>, limit: string) {
+  const { data, error } = await service
+    .from("crm_deals")
+    .delete()
+    .eq("status", "perdu")
+    .lt("closed_at", limit)
+    .select("company_id");
+  if (error) {
+    console.error("[crm] purge des dossiers perdus", error.message);
+    return;
+  }
+  for (const companyId of new Set((data ?? []).map((d) => d.company_id))) {
+    const { count, error: countError } = await service
+      .from("crm_deals")
+      .select("id", { count: "exact", head: true })
+      .eq("company_id", companyId);
+    if (!countError && count === 0) {
+      await service.from("crm_companies").delete().eq("id", companyId);
+    }
+  }
 }

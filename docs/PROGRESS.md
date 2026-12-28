@@ -232,3 +232,10 @@ Construite et testée sur la branche `etape-19-guide`, pas encore en ligne. Atte
 - ✅ Page par flux (parcours, observation en direct, journée), zoom terrain rattaché au parcours
 - ✅ Synthèse : propositions venues des flux à ajouter ou écarter, ajout manuel conservé
 - ✅ Dossier pour Claude organisé par flux ; reprise des données existantes
+
+## Étape 20 — CRM du fondateur (branche etape-20-crm)
+
+- ✅ Aujourd'hui, portefeuilles (étapes et liste), fiche, appel, tâches, notes, pistes, devis, fichier clients
+- ✅ Audits et contacts du guide reliés aux fiches ; espace client créé depuis une fiche signée
+- ⏳ Mise en production : migrations des étapes 19 et 20, après accord de Kevin
+- ⏳ Clients Ouvre-Moi (liaison avec l'autre application)

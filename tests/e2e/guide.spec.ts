@@ -83,6 +83,12 @@ test.describe("Guide à télécharger", () => {
     const refused = adminPage.getByRole("listitem").filter({ hasText: `Sans accord ${id}` });
     await expect(refused.getByRole("link")).toHaveCount(0);
 
+    // Qui accepte d'être rappelé arrive tout seul dans le portefeuille Formation, « À appeler ».
+    await row.getByRole("link", { name: `Paul · ${company}` }).click();
+    await expect(adminPage.getByRole("heading", { name: company, level: 1 })).toBeVisible();
+    await expect(adminPage.getByText("A demandé le guide sur le site")).toBeVisible();
+    await adminPage.goto("/admin/contacts");
+
     await row.getByRole("button", { name: "C'est fait" }).click();
     await expect(row.getByText(/^Rappelé le/)).toBeVisible();
     await row.getByRole("button", { name: "Supprimer" }).click();

@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import { audit } from "@/lib/audit";
+import { addEvent, openDeal } from "@/lib/crm/open-deal";
+import { guideOpen } from "@/lib/features";
 import { requireSuperAdmin } from "@/lib/auth/current-user";
 import { GUIDE_MAX_NEW_CONTACTS_PER_HOUR } from "@/lib/domain/guide-contacts";
 import { formError, formSuccess, UNEXPECTED_ERROR, type FormState } from "@/lib/forms";
@@ -26,6 +28,7 @@ export async function requestGuide(
   _prev: GuideFormState,
   formData: FormData,
 ): Promise<GuideFormState> {
+  if (!guideOpen()) return formError(UNEXPECTED_ERROR);
   // Champ invisible : seuls les robots le remplissent. On répond comme à une erreur banale.
   if (formData.get("website")) return formError(UNEXPECTED_ERROR);
 
@@ -65,7 +68,8 @@ export async function requestGuide(
       })
       .eq("id", existing.id);
     if (error) return failure("mise à jour", error.message, values);
-    revalidatePath("/admin/contacts");
+    if (consent) await followGuideContact(service, existing.id);
+    revalidatePath("/admin", "layout");
     return ready(existing.download_token);
   }
 
@@ -81,11 +85,49 @@ export async function requestGuide(
   const { data: created, error } = await service
     .from("guide_contacts")
     .insert({ ...contact, consent_at: consent ? now.toISOString() : null })
-    .select("download_token")
+    .select("id, download_token")
     .single();
   if (error) return failure("enregistrement", error.message, values);
-  revalidatePath("/admin/contacts");
+  if (consent) await followGuideContact(service, created.id);
+  revalidatePath("/admin", "layout");
   return ready(created.download_token);
+}
+
+/**
+ * Une personne qui accepte d'être rappelée arrive dans le portefeuille Formation, « à appeler ».
+ * Une erreur ici ne prive pas le visiteur de son guide : le contact reste dans la liste.
+ */
+async function followGuideContact(service: ReturnType<typeof createServiceClient>, id: string) {
+  const { data: contact } = await service
+    .from("guide_contacts")
+    .select("first_name, company, email, phone, deal_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (!contact || contact.deal_id) return;
+  const deal = await openDeal(
+    service,
+    "formation",
+    {
+      name: contact.company,
+      contact_name: contact.first_name,
+      email: contact.email,
+      phone: contact.phone,
+    },
+    "guide",
+  );
+  if ("error" in deal) {
+    console.error("[guide] fiche commerciale", deal.error);
+    return;
+  }
+  // La fiche peut exister déjà avec d'autres coordonnées : on note qui a demandé, sans rien écraser.
+  await addEvent(
+    service,
+    deal.id,
+    "note",
+    `A demandé le guide sur le site : ${[contact.first_name, contact.email, contact.phone].filter(Boolean).join(", ")}`,
+  );
+  const { error } = await service.from("guide_contacts").update({ deal_id: deal.id }).eq("id", id);
+  if (error) console.error("[guide] lien vers la fiche", error.message);
 }
 
 function ready(token: string): GuideFormState {
@@ -125,7 +167,12 @@ export async function deleteGuideContact(_prev: FormState, formData: FormData): 
   const id = uuidSchema.safeParse(formData.get("id"));
   if (!id.success) return formError("Demande invalide.");
   const supabase = await createClient();
-  const { error } = await supabase.from("guide_contacts").delete().eq("id", id.data);
+  const { data: deleted, error } = await supabase
+    .from("guide_contacts")
+    .delete()
+    .eq("id", id.data)
+    .select("deal_id")
+    .maybeSingle();
   if (error) {
     console.error("[guide] suppression", error.message);
     return formError(UNEXPECTED_ERROR);
@@ -138,5 +185,7 @@ export async function deleteGuideContact(_prev: FormState, formData: FormData): 
     targetId: id.data,
   });
   revalidatePath("/admin/contacts");
-  return formSuccess("Contact supprimé");
+  return formSuccess(
+    deleted?.deal_id ? "Contact supprimé. Pensez aussi à sa fiche Formation." : "Contact supprimé",
+  );
 }

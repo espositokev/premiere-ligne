@@ -445,6 +445,80 @@ type FieldAuditRow = {
   created_by: string | null;
   created_at: string;
   updated_at: string;
+  deal_id: string | null;
+};
+
+type CrmCompanyRow = {
+  id: string;
+  name: string;
+  contact_name: string | null;
+  contact_role: string | null;
+  phone: string | null;
+  email: string | null;
+  city: string | null;
+  address: string | null;
+  sector: string | null;
+  headcount: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type CrmDealRow = {
+  id: string;
+  company_id: string;
+  portfolio: "formation" | "ia" | "sites" | "caleido" | "ouvre_moi";
+  stage: string;
+  status: "en_cours" | "client" | "perdu";
+  next_label: string | null;
+  next_on: string | null;
+  next_at: string | null;
+  followups: number;
+  details: Json;
+  source: string | null;
+  organization_id: string | null;
+  closed_at: string | null;
+  last_contact_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type CrmEventRow = {
+  id: string;
+  deal_id: string;
+  kind: "note" | "appel" | "etape" | "devis" | "creation";
+  content: string;
+  created_at: string;
+};
+
+type CrmTaskRow = {
+  id: string;
+  deal_id: string;
+  title: string;
+  due_on: string;
+  done_at: string | null;
+  created_at: string;
+};
+
+type CrmOptionRow = {
+  id: string;
+  deal_id: string;
+  title: string;
+  days: number | null;
+  price: number;
+  gain: string | null;
+  chosen: boolean;
+  created_at: string;
+};
+
+type CrmQuoteRow = {
+  id: string;
+  deal_id: string;
+  label: string;
+  amount: number;
+  sent_on: string;
+  status: "envoye" | "accepte" | "refuse";
+  answered_at: string | null;
+  created_at: string;
 };
 
 type GuideContactRow = {
@@ -459,6 +533,7 @@ type GuideContactRow = {
   contacted_at: string | null;
   last_requested_at: string;
   created_at: string;
+  deal_id: string | null;
 };
 
 type FieldAuditStageRow = {
@@ -1098,6 +1173,42 @@ export type Database = {
           >,
         ];
       };
+      crm_companies: {
+        Row: CrmCompanyRow;
+        Insert: InsertOf<CrmCompanyRow, "id" | "contact_name" | "contact_role" | "phone" | "email" | "city" | "address" | "sector" | "headcount" | "created_at" | "updated_at">;
+        Update: Partial<CrmCompanyRow>;
+        Relationships: [];
+      };
+      crm_deals: {
+        Row: CrmDealRow;
+        Insert: InsertOf<CrmDealRow, "id" | "status" | "next_label" | "next_on" | "next_at" | "followups" | "details" | "source" | "organization_id" | "closed_at" | "last_contact_at" | "created_at" | "updated_at">;
+        Update: Partial<CrmDealRow>;
+        Relationships: [];
+      };
+      crm_events: {
+        Row: CrmEventRow;
+        Insert: InsertOf<CrmEventRow, "id" | "created_at">;
+        Update: Partial<CrmEventRow>;
+        Relationships: [];
+      };
+      crm_tasks: {
+        Row: CrmTaskRow;
+        Insert: InsertOf<CrmTaskRow, "id" | "done_at" | "created_at">;
+        Update: Partial<CrmTaskRow>;
+        Relationships: [];
+      };
+      crm_options: {
+        Row: CrmOptionRow;
+        Insert: InsertOf<CrmOptionRow, "id" | "days" | "gain" | "chosen" | "created_at">;
+        Update: Partial<CrmOptionRow>;
+        Relationships: [];
+      };
+      crm_quotes: {
+        Row: CrmQuoteRow;
+        Insert: InsertOf<CrmQuoteRow, "id" | "status" | "answered_at" | "created_at">;
+        Update: Partial<CrmQuoteRow>;
+        Relationships: [];
+      };
       guide_contacts: {
         Row: GuideContactRow;
         Insert: InsertOf<
@@ -1109,6 +1220,7 @@ export type Database = {
           | "download_token"
           | "downloaded_at"
           | "contacted_at"
+          | "deal_id"
           | "last_requested_at"
         >;
         Update: Partial<GuideContactRow>;
@@ -1128,6 +1240,7 @@ export type Database = {
           | "status"
           | "volume_period"
           | "sample_interval_minutes"
+          | "deal_id"
           | "created_by"
         >;
         Update: Partial<FieldAuditRow>;

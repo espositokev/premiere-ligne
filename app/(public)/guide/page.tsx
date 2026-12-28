@@ -1,7 +1,9 @@
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 
+import { guideOpen } from "@/lib/features";
 import { fr } from "@/lib/i18n/fr";
 
 import { GuideForm } from "./guide-form";
@@ -14,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default function GuidePage() {
+  if (!guideOpen()) notFound();
   return (
     <section className="bg-forest text-bone">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 md:min-h-[calc(100svh-4rem)] md:grid-cols-[1fr_minmax(0,27rem)] md:items-center md:gap-14 md:py-16">

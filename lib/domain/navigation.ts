@@ -20,6 +20,8 @@ export type NavItem = {
   icon: NavIcon;
   /** Le lien est actif seulement sur son adresse exacte (sinon aussi sur ses sous-pages). */
   exact?: boolean;
+  /** Autres adresses rattachées à cette entrée. */
+  also?: string[];
 };
 
 /**
@@ -64,14 +66,18 @@ export function orgNavigation(slug: string, role: SpaceRole): NavItem[] {
   return items;
 }
 
-export function isNavItemActive(item: Pick<NavItem, "href" | "exact">, pathname: string): boolean {
-  if (item.exact) return pathname === item.href;
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+export function isNavItemActive(
+  item: Pick<NavItem, "href" | "exact" | "also">,
+  pathname: string,
+): boolean {
+  const under = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  if (item.also?.some(under)) return true;
+  return item.exact ? pathname === item.href : under(item.href);
 }
 
 /** Entrée active : celle dont l'adresse correspond le plus précisément à la page affichée. */
 export function activeNavHref(
-  items: Pick<NavItem, "href" | "exact">[],
+  items: Pick<NavItem, "href" | "exact" | "also">[],
   pathname: string,
 ): string | null {
   const matches = items.filter((item) => isNavItemActive(item, pathname));

@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { NextResponse, type NextRequest } from "next/server";
 
+import { guideOpen } from "@/lib/features";
 import { createServiceClient } from "@/lib/supabase/service";
 import { uuidSchema } from "@/lib/validation/schemas";
 
@@ -16,6 +17,7 @@ export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/guide/telecharger/[token]">,
 ) {
+  if (!guideOpen()) return new NextResponse(null, { status: 404 });
   const form = NextResponse.redirect(new URL("/guide", request.url));
   const token = uuidSchema.safeParse((await params).token);
   if (!token.success) return form;

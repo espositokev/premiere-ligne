@@ -1,5 +1,6 @@
 import { Phone } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { EmptyState, PageHeader, SectionTitle } from "@/components/ui/page";
 import { requireSuperAdmin } from "@/lib/auth/current-user";
@@ -8,7 +9,7 @@ import { groupGuideContacts, telHref, type GuideContact } from "@/lib/domain/gui
 
 import { ContactActions } from "./contact-actions";
 
-export const metadata: Metadata = { title: "Contacts" };
+export const metadata: Metadata = { title: "Demandes du guide" };
 
 function formatDay(iso: string) {
   return new Date(iso).toLocaleDateString("fr-FR", {
@@ -26,8 +27,16 @@ export default async function GuideContactsPage() {
 
   return (
     <>
+      <p className="mb-2 text-sm">
+        <Link
+          href="/admin/portefeuilles/formation"
+          className="font-semibold text-link hover:underline"
+        >
+          ← Formation
+        </Link>
+      </p>
       <PageHeader
-        title="Contacts"
+        title="Demandes du guide"
         description="Les personnes qui ont demandé le guide sur le site."
       />
       {empty ? (
@@ -88,7 +97,13 @@ function ContactGroup({
             >
               <div className="min-w-0">
                 <p className="font-semibold break-words">
-                  {c.firstName} · {c.company}
+                  {c.dealId ? (
+                    <Link href={`/admin/fiches/${c.dealId}`} className="hover:underline">
+                      {c.firstName} · {c.company}
+                    </Link>
+                  ) : (
+                    `${c.firstName} · ${c.company}`
+                  )}
                 </p>
                 <p className="text-sm break-all text-muted">
                   {c.email}

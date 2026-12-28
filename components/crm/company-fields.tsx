@@ -1,0 +1,53 @@
+import { Field } from "@/components/ui/form-controls";
+import { Input } from "@/components/ui/input";
+
+const FIELDS = [
+  { name: "name", label: "Entreprise ou nom", required: true, max: 160 },
+  { name: "contact_name", label: "Personne à contacter", max: 120 },
+  { name: "phone", label: "Téléphone", type: "tel", max: 30 },
+  { name: "email", label: "Email", type: "email", max: 254 },
+  { name: "city", label: "Ville", max: 120 },
+  { name: "contact_role", label: "Sa fonction", max: 120, more: true },
+  { name: "address", label: "Adresse", max: 300, more: true },
+  { name: "sector", label: "Métier ou secteur", max: 120, more: true },
+  { name: "headcount", label: "Effectif", max: 60, more: true },
+] as const;
+
+export type CompanyValues = Partial<Record<(typeof FIELDS)[number]["name"], string | null>>;
+
+/** Coordonnées d'une entreprise ; `short` ne montre que l'essentiel pour ajouter vite. */
+export function CompanyFields({
+  prefix,
+  values = {},
+  errors,
+  short = false,
+}: {
+  prefix: string;
+  values?: CompanyValues;
+  errors: Record<string, string>;
+  short?: boolean;
+}) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {FIELDS.filter((f) => !(short && "more" in f)).map((f) => (
+        <Field
+          key={f.name}
+          label={f.label}
+          htmlFor={`${prefix}-${f.name}`}
+          error={errors[f.name]}
+          className={f.name === "name" ? "sm:col-span-2" : undefined}
+        >
+          <Input
+            id={`${prefix}-${f.name}`}
+            name={f.name}
+            type={"type" in f ? f.type : "text"}
+            maxLength={f.max}
+            required={"required" in f}
+            defaultValue={values[f.name] ?? ""}
+            autoComplete="off"
+          />
+        </Field>
+      ))}
+    </div>
+  );
+}

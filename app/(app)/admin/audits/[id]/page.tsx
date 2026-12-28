@@ -80,8 +80,11 @@ export default async function FieldAuditPage({
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href="/admin/audits" className="font-semibold text-link hover:underline">
-          ← Tous les audits
+        <Link
+          href={detail.deal_id ? `/admin/fiches/${detail.deal_id}` : "/admin/audits"}
+          className="font-semibold text-link hover:underline"
+        >
+          {detail.deal_id ? "← Fiche client" : "← Tous les audits"}
         </Link>
       </p>
       <PageHeader

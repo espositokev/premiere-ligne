@@ -7,13 +7,26 @@ import { Field, FormFeedback, SubmitButton } from "@/components/ui/form-controls
 import { Input } from "@/components/ui/input";
 import { initialFormState } from "@/lib/forms";
 
-export function NewAuditForm({ today }: { today: string }) {
+export function NewAuditForm({
+  today,
+  deal,
+}: {
+  today: string;
+  deal: { id: string; name: string } | null;
+}) {
   const [state, action] = useActionState(createFieldAudit, initialFormState);
   const errors = state.fieldErrors ?? {};
   return (
     <form action={action} className="flex flex-col gap-4">
+      {deal ? <input type="hidden" name="deal_id" value={deal.id} /> : null}
       <Field label="Client" htmlFor="audit-client" error={errors.client_name}>
-        <Input id="audit-client" name="client_name" required placeholder="Garage du Chay" />
+        <Input
+          id="audit-client"
+          name="client_name"
+          required
+          defaultValue={deal?.name}
+          placeholder="Garage du Chay"
+        />
       </Field>
       <Field
         label="Sujet de l'audit"

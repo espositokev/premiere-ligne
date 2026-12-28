@@ -213,9 +213,15 @@ export async function createFieldAudit(_prev: FormState, formData: FormData): Pr
   if (!parsed.success) return formError("Vérifiez les champs indiqués.", fieldErrors(parsed.error));
 
   const supabase = await createClient();
+  // Audit ouvert depuis une fiche client : il y reste rattaché.
+  const dealId = uuidSchema.safeParse(formData.get("deal_id"));
   const { data, error } = await supabase
     .from("field_audits")
-    .insert({ ...parsed.data, created_by: user.id })
+    .insert({
+      ...parsed.data,
+      created_by: user.id,
+      deal_id: dealId.success ? dealId.data : null,
+    })
     .select("id")
     .single();
   if (error || !data) {

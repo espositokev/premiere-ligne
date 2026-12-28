@@ -1,116 +1,95 @@
-import { Building2, Plus } from "lucide-react";
+import { PartyPopper, Plus, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AgendaList } from "@/components/crm/agenda-list";
+import { PortfolioDot } from "@/components/crm/portfolio-dot";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { EmptyState, PageHeader, SectionTitle } from "@/components/ui/page";
+import { EmptyState, PageHeader } from "@/components/ui/page";
 import { requireSuperAdmin } from "@/lib/auth/current-user";
-import { getOrganizationActivity, getPlatformStats } from "@/lib/data/platform";
+import { getAgenda } from "@/lib/data/crm";
+import { formatDay, isPortfolioKey, PORTFOLIO_KEYS, PORTFOLIOS } from "@/lib/domain/crm";
+import { cn } from "@/lib/utils";
 
-import { OrganizationTable } from "./organization-table";
+export const metadata: Metadata = { title: "Aujourd'hui" };
 
-export const metadata: Metadata = { title: "Administration" };
+const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 
-export default async function AdminDashboardPage() {
+export default async function TodayPage({ searchParams }: PageProps<"/admin">) {
   await requireSuperAdmin();
-  const [{ organizations, activeUsers, pendingInvitations }, activity] = await Promise.all([
-    getPlatformStats(),
-    getOrganizationActivity(),
-  ]);
-
-  const activeOrganizations = organizations.filter((o) => o.status === "actif").length;
-
-  const stats = [
-    { label: "Entreprises actives", value: activeOrganizations },
-    { label: "Utilisateurs actifs sur 30 jours", value: activeUsers },
-    { label: "Invitations en attente", value: pendingInvitations },
-  ];
+  const { activite } = await searchParams;
+  const filter = isPortfolioKey(activite) ? activite : null;
+  const { today, items, callsThisWeek, hasDeals } = await getAgenda();
+  const shown = filter ? items.filter((i) => i.portfolio === filter) : items;
+  const day = formatDay(today, today);
+  // Seules les activités où il y a quelque chose à faire ont leur filtre.
+  const keys = PORTFOLIO_KEYS.filter((k) => k === filter || items.some((i) => i.portfolio === k));
 
   return (
     <>
       <PageHeader
-        title="Tableau de bord"
-        description="Vue d'ensemble de la plateforme."
+        title={day.charAt(0).toUpperCase() + day.slice(1)}
+        description={`${plural(items.length, "chose", "choses")} à faire. ${plural(callsThisWeek, "appel", "appels")} cette semaine.`}
         action={
           <Button asChild>
-            <Link href="/admin/entreprises/nouvelle">
+            <Link href="/admin/fiches/nouvelle">
               <Plus aria-hidden="true" />
-              Nouvelle entreprise
+              Ajouter un contact
             </Link>
           </Button>
         }
       />
-      <div className="mb-8 grid gap-4 sm:grid-cols-3">
-        {stats.map((stat) => (
-          <Card key={stat.label}>
-            <p className="font-display text-4xl font-semibold">{stat.value}</p>
-            <p className="mt-1 text-sm text-muted">{stat.label}</p>
-          </Card>
-        ))}
-      </div>
-      {activity.length ? (
-        <section className="mb-8">
-          <SectionTitle
-            aside={
-              <a
-                href="/admin/export"
-                download
-                className="text-sm font-semibold text-link hover:underline"
-              >
-                Exporter (CSV)
-              </a>
-            }
-          >
-            Activité par entreprise
-          </SectionTitle>
-          <div className="overflow-x-auto rounded-(--radius-card) border border-line bg-surface">
-            <table className="w-full min-w-[36rem] text-left text-sm">
-              <thead className="border-b border-line bg-bone text-xs text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Entreprise</th>
-                  <th className="px-4 py-3 font-semibold">Connectés 30 j</th>
-                  <th className="px-4 py-3 font-semibold">Coachings du mois</th>
-                  <th className="px-4 py-3 font-semibold">Évaluations du mois</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {activity.map((o) => (
-                  <tr key={o.id} className="hover:bg-bone">
-                    <td className="px-4 py-3">
-                      <Link
-                        href={`/admin/entreprises/${o.id}`}
-                        className="font-semibold hover:underline"
-                      >
-                        {o.name}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3 tabular-nums">
-                      {o.activeUsers30d} <span className="text-muted">/ {o.members}</span>
-                    </td>
-                    <td className="px-4 py-3 tabular-nums">{o.coachingsThisMonth}</td>
-                    <td className="px-4 py-3 tabular-nums">{o.evaluationsThisMonth}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+      {keys.length > 1 || filter ? (
+        <nav
+          aria-label="Filtrer par activité"
+          className="-mx-4 mb-4 [scrollbar-width:none] overflow-x-auto px-4 sm:mx-0 sm:px-0"
+        >
+          <ul className="flex gap-2">
+            {[null, ...keys].map((key) => (
+              <li key={key ?? "tout"}>
+                <Link
+                  href={key ? `/admin?activite=${key}` : "/admin"}
+                  scroll={false}
+                  aria-current={key === filter ? "true" : undefined}
+                  className={cn(
+                    "flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-100",
+                    key === filter
+                      ? "border-forest bg-forest text-on-forest"
+                      : "border-line bg-surface hover:border-brand",
+                  )}
+                >
+                  {key ? <PortfolioDot portfolio={key} className="size-2.5" /> : null}
+                  {key ? PORTFOLIOS[key].short : "Tout"}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       ) : null}
-      <SectionTitle>Entreprises</SectionTitle>
-      {organizations.length === 0 ? (
+      {shown.length ? (
+        <AgendaList items={shown} />
+      ) : hasDeals ? (
         <EmptyState
-          icon={Building2}
-          title="Aucune entreprise cliente"
-          text="Créez le premier espace client, puis invitez son responsable."
+          icon={PartyPopper}
+          title="Tout est fait pour aujourd'hui"
+          text="Un bon moment pour appeler de nouvelles entreprises."
           action={
-            <Button asChild>
-              <Link href="/admin/entreprises/nouvelle">Créer une entreprise</Link>
+            <Button asChild variant="outline">
+              <Link href="/admin/portefeuilles">Voir les portefeuilles</Link>
             </Button>
           }
         />
       ) : (
-        <OrganizationTable />
+        <EmptyState
+          icon={Users}
+          title="Votre liste est vide"
+          text="Ajoutez une première entreprise, ou collez une liste dans un portefeuille."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/admin/portefeuilles">Voir les portefeuilles</Link>
+            </Button>
+          }
+        />
       )}
     </>
   );

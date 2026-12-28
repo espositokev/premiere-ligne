@@ -8,15 +8,22 @@ import { Input } from "@/components/ui/input";
 import { slugify } from "@/lib/domain/slug";
 import { initialFormState } from "@/lib/forms";
 
-export function NewOrganizationForm({ templates }: { templates: { id: string; name: string }[] }) {
+export function NewOrganizationForm({
+  templates,
+  deal,
+}: {
+  templates: { id: string; name: string }[];
+  deal: { id: string; name: string } | null;
+}) {
   const [state, action] = useActionState(createOrganization, initialFormState);
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
+  const [name, setName] = useState(deal?.name ?? "");
+  const [slug, setSlug] = useState(slugify(deal?.name ?? ""));
   const [slugTouched, setSlugTouched] = useState(false);
   const errors = state.fieldErrors ?? {};
 
   return (
     <form action={action} className="flex flex-col gap-4">
+      {deal ? <input type="hidden" name="deal_id" value={deal.id} /> : null}
       <Field label="Nom de l'entreprise" htmlFor="org-name" error={errors.name}>
         <Input
           id="org-name"

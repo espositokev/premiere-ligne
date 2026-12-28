@@ -1,26 +1,40 @@
 import { AppShell, type ShellNavItem } from "@/components/layout/app-shell";
 import { getMySpaces, requireSuperAdmin } from "@/lib/auth/current-user";
+import { listDeals } from "@/lib/data/crm";
+import { PORTFOLIOS } from "@/lib/domain/crm";
 
 const NAV: ShellNavItem[] = [
-  { label: "Tableau de bord", href: "/admin", icon: "home", exact: true },
-  { label: "Entreprises", href: "/admin/entreprises", icon: "building" },
-  { label: "Modèles", href: "/admin/modeles", icon: "matrix" },
-  { label: "Audits", href: "/admin/audits", icon: "clipboard" },
-  { label: "Contacts", href: "/admin/contacts", icon: "contact" },
-  { label: "Consignes IA", href: "/admin/consignes-ia", icon: "sparkles" },
-  { label: "Journal", href: "/admin/journal", icon: "history" },
+  { label: "Aujourd'hui", href: "/admin", icon: "today", exact: true },
+  {
+    label: "Portefeuilles",
+    href: "/admin/portefeuilles",
+    icon: "portfolio",
+    also: ["/admin/fiches", "/admin/audits", "/admin/contacts"],
+  },
+  { label: "Clients", href: "/admin/clients", icon: "contact" },
+  {
+    label: "Plateforme",
+    href: "/admin/plateforme",
+    icon: "building",
+    also: ["/admin/entreprises", "/admin/modeles", "/admin/consignes-ia", "/admin/journal"],
+  },
   { label: "Profil", href: "/profil", icon: "profile" },
 ];
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const user = await requireSuperAdmin();
-  const spaces = await getMySpaces();
+  const [spaces, deals] = await Promise.all([getMySpaces(), listDeals()]);
   return (
     <AppShell
       nav={NAV}
       contextLabel="Administration"
       userName={`${user.firstName} ${user.lastName}`}
       showSpacesLink={spaces.length > 0}
+      people={deals.map((d) => ({
+        label: d.name,
+        href: `/admin/fiches/${d.id}`,
+        hint: PORTFOLIOS[d.portfolio].short,
+      }))}
     >
       {children}
     </AppShell>

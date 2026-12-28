@@ -11,7 +11,7 @@ export async function listGuideContacts(): Promise<GuideContact[]> {
   const { data, error } = await supabase
     .from("guide_contacts")
     .select(
-      "id, first_name, company, email, phone, consent_at, last_requested_at, downloaded_at, contacted_at",
+      "id, first_name, company, email, phone, consent_at, last_requested_at, downloaded_at, contacted_at, deal_id",
     )
     .order("last_requested_at", { ascending: false })
     .limit(1000);
@@ -26,5 +26,6 @@ export async function listGuideContacts(): Promise<GuideContact[]> {
     requestedAt: c.last_requested_at,
     downloaded: c.downloaded_at !== null,
     contactedAt: c.contacted_at,
+    dealId: c.deal_id,
   }));
 }
