@@ -6,7 +6,13 @@ import { CompanyFields } from "@/components/crm/company-fields";
 import { Field, Select } from "@/components/ui/form-controls";
 import { PORTFOLIO_KEYS, PORTFOLIOS, type PortfolioKey } from "@/lib/domain/crm";
 
-export function NewDealForm({ portfolio }: { portfolio: PortfolioKey }) {
+export function NewDealForm({
+  portfolio,
+  sectors,
+}: {
+  portfolio: PortfolioKey;
+  sectors: string[];
+}) {
   return (
     <ActionForm
       action={createDeal}
@@ -25,7 +31,7 @@ export function NewDealForm({ portfolio }: { portfolio: PortfolioKey }) {
               ))}
             </Select>
           </Field>
-          <CompanyFields prefix="new" errors={errors} short />
+          <CompanyFields prefix="new" errors={errors} sectors={sectors} short />
         </>
       )}
     </ActionForm>

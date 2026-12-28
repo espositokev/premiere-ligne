@@ -1104,7 +1104,7 @@ if (!PROD) {
           phone: i % 4 === 3 ? null : `06 00 00 00 ${String(10 + i)}`,
           email: i % 3 === 2 ? null : `contact${i}@crm-demo.test`,
           city,
-          sector: "Exemple (démo)",
+          sector: `${{ sites: "Commerces", formation: "Automobile", ia: "Artisans", caleido: "Beauté" }[portfolio] ?? "Contenu"} (démo)`,
         })
         .select("id")
         .single(),

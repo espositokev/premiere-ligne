@@ -111,9 +111,14 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
     meetingStage: "maquette",
     cadence: [2, 5],
     fields: [
+      { key: "constat", label: "Constat", hint: "Ce qui ne va pas sur son site actuel" },
       { key: "site_actuel", label: "Site actuel", hint: "Adresse, ou « aucun »" },
       { key: "maquette", label: "Maquette", hint: "Lien vers la maquette", kind: "url" },
       { key: "site_final", label: "Site livré", hint: "Adresse du site en ligne", kind: "url" },
+      { key: "zone", label: "Zone", hint: "Ex. Bordeaux ou Royan" },
+      { key: "priorite", label: "Priorité", hint: "1 = à appeler en premier", kind: "number" },
+      { key: "avis_google", label: "Nombre d'avis Google", kind: "number" },
+      { key: "note_google", label: "Note Google", hint: "Sur 5", kind: "number" },
     ],
     offer: { label: "Site internet", price: 500 },
     detailsTitle: "Le site",
@@ -507,6 +512,29 @@ export function buildAgenda(
   return rows
     .sort((a, b) => rank(a).localeCompare(rank(b)) || a.item.name.localeCompare(b.item.name, "fr"))
     .map((row) => row.item);
+}
+
+/** Valeurs différentes d'une liste, triées, sans les vides : choix d'un filtre. */
+export function filterChoices(values: readonly (string | null)[]): string[] {
+  return [...new Set(values.filter((v): v is string => Boolean(v)))].sort((a, b) =>
+    a.localeCompare(b, "fr"),
+  );
+}
+
+/**
+ * Ordre d'une liste de prospects : ceux qui ont une date d'abord (la plus proche en tête), puis
+ * par priorité, puis ceux qui ont le plus d'avis Google.
+ */
+export function compareDeals(
+  a: { nextOn: string | null; priority: number | null; reviews: number | null },
+  b: { nextOn: string | null; priority: number | null; reviews: number | null },
+): number {
+  if (a.nextOn !== b.nextOn) {
+    if (!a.nextOn) return 1;
+    if (!b.nextOn) return -1;
+    return a.nextOn.localeCompare(b.nextOn);
+  }
+  return (a.priority ?? 9) - (b.priority ?? 9) || (b.reviews ?? 0) - (a.reviews ?? 0);
 }
 
 /** « Nadia · Cuisines du Port », ou le seul nom connu. */

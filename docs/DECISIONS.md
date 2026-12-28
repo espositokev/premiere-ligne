@@ -293,3 +293,4 @@ Toutes courtes (≤ 650 ms), coupées si l'appareil demande moins d'animations (
 - Dossiers perdus effacés après 3 ans (tâche du matin) ; suppression à la demande depuis la fiche.
 - Page `/guide` fermée en production tant que `GUIDE_OPEN=1` n'est pas posé dans Vercel (`lib/features.ts`) : le CRM peut être mis en ligne avant.
 - Ouvre-Moi : seules les collabs sont suivies pour l'instant. Les clients (particuliers) arriveront en reliant les deux applications.
+- **Listes importées** (28 déc. 2026) : un prospect venu d'une liste n'a pas de date ; il attend dans son portefeuille, classé par priorité puis par nombre d'avis Google. Seuls les contacts ajoutés un par un arrivent dans « Aujourd'hui ». Filtres par activité et par zone. « Plateforme » s'appelle « Espaces clients ».

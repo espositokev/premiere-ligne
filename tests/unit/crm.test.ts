@@ -20,6 +20,8 @@ import {
   stageAfterAcceptedQuote,
   toWeekday,
   type DealState,
+  compareDeals,
+  filterChoices,
 } from "@/lib/domain/crm";
 
 const THURSDAY = "2027-03-04";
@@ -227,5 +229,26 @@ describe("liens", () => {
     expect(safeUrl("exemple.fr")).toBe("https://exemple.fr/");
     expect(safeUrl("javascript:alert(1)")).toBeNull();
     expect(safeUrl("aucun")).toBeNull();
+  });
+});
+
+describe("listes de prospects", () => {
+  const deal = (nextOn: string | null, priority: number | null, reviews: number | null) => ({
+    nextOn,
+    priority,
+    reviews,
+  });
+  it("met les dates d'abord, puis la priorité, puis les avis Google", () => {
+    const dated = deal("2027-01-05", 3, 1);
+    const first = deal(null, 1, 80);
+    const second = deal(null, 1, 20);
+    const none = deal(null, null, null);
+    expect([none, second, dated, first].sort(compareDeals)).toEqual([dated, first, second, none]);
+  });
+  it("liste chaque activité une seule fois, dans l'ordre", () => {
+    expect(filterChoices(["Peintres", null, "Garages", "Peintres", ""])).toEqual([
+      "Garages",
+      "Peintres",
+    ]);
   });
 });

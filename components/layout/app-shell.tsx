@@ -56,6 +56,8 @@ const ICONS: Record<NavIcon | "building" | "contact" | "today" | "portfolio", Lu
 
 export type ShellNavItem = Omit<NavItem, "icon"> & {
   icon: NavIcon | "building" | "contact" | "today" | "portfolio";
+  /** Nom court pour la barre du bas sur téléphone. */
+  tabLabel?: string;
 };
 
 type AppShellProps = {
@@ -281,7 +283,7 @@ function FloatingTabBar({
                   )}
                 >
                   <Icon aria-hidden="true" className="size-5" strokeWidth={active ? 2.4 : 2} />
-                  <span className="max-w-full truncate px-1">{item.label}</span>
+                  <span className="max-w-full truncate px-1">{item.tabLabel ?? item.label}</span>
                 </Link>
               </li>
             );

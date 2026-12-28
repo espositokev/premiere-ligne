@@ -13,7 +13,8 @@ const NAV: ShellNavItem[] = [
   },
   { label: "Clients", href: "/admin/clients", icon: "contact" },
   {
-    label: "Plateforme",
+    label: "Espaces clients",
+    tabLabel: "Espaces",
     href: "/admin/plateforme",
     icon: "building",
     also: ["/admin/entreprises", "/admin/modeles", "/admin/consignes-ia", "/admin/journal"],

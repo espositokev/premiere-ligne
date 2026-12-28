@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page";
 import { requireSuperAdmin } from "@/lib/auth/current-user";
 import { now } from "@/lib/clock";
-import { getDeal } from "@/lib/data/crm";
+import { getDeal, listSectors } from "@/lib/data/crm";
 import {
   dueLabel,
   formatDay,
@@ -49,7 +49,7 @@ export default async function DealPage({ params, searchParams }: PageProps<"/adm
   await requireSuperAdmin();
   const [{ id }, { deja }] = await Promise.all([params, searchParams]);
   if (!uuidSchema.safeParse(id).success) notFound();
-  const deal = await getDeal(id);
+  const [deal, sectors] = await Promise.all([getDeal(id), listSectors()]);
   if (!deal) notFound();
 
   const today = parisDay(now());
@@ -182,6 +182,7 @@ export default async function DealPage({ params, searchParams }: PageProps<"/adm
         <div className="flex min-w-0 flex-col gap-8">
           <CompanyPanel
             dealId={id}
+            sectors={sectors}
             values={{
               name: c.name,
               contact_name: c.contactName,

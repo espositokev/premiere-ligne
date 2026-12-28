@@ -73,7 +73,8 @@ export async function openDeal(
       stage: firstStage(portfolio),
       source,
       next_label: "Premier contact",
-      next_on: toWeekday(parisDay(now())),
+      // Une liste collée attend dans le portefeuille : 100 noms d'un coup noieraient « Aujourd'hui ».
+      next_on: source === "liste" ? null : toWeekday(parisDay(now())),
     })
     .select("id")
     .single();

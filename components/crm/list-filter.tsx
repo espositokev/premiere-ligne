@@ -4,18 +4,20 @@ import { useRouter } from "next/navigation";
 
 import { Select } from "@/components/ui/form-controls";
 
-/** Menu déroulant : toutes les étapes, ou une seule. */
-export function StageFilter({
+/** Menu déroulant qui change la liste affichée (étape, activité, zone). */
+export function ListFilter({
+  label,
   current,
   options,
 }: {
+  label: string;
   current: string;
   options: { value: string; label: string; href: string }[];
 }) {
   const router = useRouter();
   return (
     <label className="flex items-center gap-3">
-      <span className="text-sm font-semibold">Étape</span>
+      <span className="text-sm font-semibold">{label}</span>
       <Select
         value={current}
         onChange={(event) => {

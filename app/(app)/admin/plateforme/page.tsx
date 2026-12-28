@@ -10,7 +10,7 @@ import { getOrganizationActivity, getPlatformStats } from "@/lib/data/platform";
 
 import { OrganizationTable } from "../organization-table";
 
-export const metadata: Metadata = { title: "Plateforme" };
+export const metadata: Metadata = { title: "Espaces clients" };
 
 const LINKS = [
   { label: "Entreprises", hint: "Les espaces de vos clients", href: "/admin/entreprises" },
@@ -37,7 +37,7 @@ export default async function PlatformPage() {
   return (
     <>
       <PageHeader
-        title="Plateforme"
+        title="Espaces clients"
         description="L'application de vos clients formation."
         action={
           <Button asChild>

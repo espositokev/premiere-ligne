@@ -151,6 +151,8 @@ export async function pasteDeals(_prev: FormState, formData: FormData): Promise<
   const portfolio = z.enum(PORTFOLIO_KEYS).safeParse(formData.get("portfolio"));
   const text = z.string().max(40_000).safeParse(formData.get("list"));
   if (!portfolio.success || !text.success) return formError(INVALID);
+  const sector = optional(120).safeParse(formData.get("sector") ?? "");
+  if (!sector.success) return formError(CHECK, { sector: "120 caractères maximum" });
   const rows = parsePastedList(text.data);
   if (!rows.length) {
     return formError(CHECK, { list: "Collez au moins une ligne avec un nom d'entreprise." });
@@ -167,6 +169,7 @@ export async function pasteDeals(_prev: FormState, formData: FormData): Promise<
         phone: row.phone,
         email: row.email,
         city: row.city,
+        sector: sector.data,
       },
       "liste",
     );

@@ -103,12 +103,15 @@ test.describe("CRM du fondateur", () => {
     const list = `Grossiste ${id} ; Thomas Vidal ; Toulouse\nÉcole ${id}`;
     for (const expected of ["2 fiches ajoutées", "Aucune nouvelle fiche"]) {
       await page.goto("/admin/portefeuilles/caleido/coller");
+      await page.getByLabel("Domaine d'activité (facultatif)").fill(`Coiffure ${id}`);
       await page.getByLabel("Votre liste").fill(list);
       await page.getByRole("button", { name: "Ajouter la liste" }).click();
       await expect(page.getByText(expected)).toBeVisible();
     }
     await page.goto("/admin/portefeuilles/caleido?vue=liste");
-    await expect(page.getByRole("link", { name: new RegExp(`Grossiste ${id}`) })).toHaveCount(1);
+    const row = page.getByRole("link", { name: new RegExp(`Grossiste ${id}`) });
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText(`Coiffure ${id}`);
     await noOverflow(page);
   });
 

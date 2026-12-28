@@ -4,7 +4,9 @@ import { requireSuperAdmin } from "@/lib/auth/current-user";
 import { now } from "@/lib/clock";
 import {
   buildAgenda,
+  compareDeals,
   dealName,
+  filterChoices,
   parisDay,
   type AgendaItem,
   type DealStatus,
@@ -13,7 +15,12 @@ import {
 } from "@/lib/domain/crm";
 import { createClient } from "@/lib/supabase/server";
 
-type CompanyLite = { name: string; contact_name: string | null; city: string | null };
+type CompanyLite = {
+  name: string;
+  contact_name: string | null;
+  city: string | null;
+  sector: string | null;
+};
 
 function fail(step: string, message: string): never {
   console.error(`[crm] ${step}`, message);
@@ -36,6 +43,12 @@ export type DealListItem = {
   closedAt: string | null;
   followups: number;
   need: string | null;
+  sector: string | null;
+  zone: string | null;
+  priority: number | null;
+  reviews: number | null;
+  /** Une maquette est prête pour ce prospect. */
+  hasMockup: boolean;
 };
 
 /** Tous les dossiers (ou ceux d'un portefeuille), les plus urgents d'abord. */
@@ -45,7 +58,7 @@ export async function listDeals(portfolio?: PortfolioKey): Promise<DealListItem[
   let query = supabase
     .from("crm_deals")
     .select(
-      "id, portfolio, stage, status, next_label, next_on, next_at, last_contact_at, closed_at, followups, details, crm_companies(name, contact_name, city)",
+      "id, portfolio, stage, status, next_label, next_on, next_at, last_contact_at, closed_at, followups, details, crm_companies(name, contact_name, city, sector)",
     )
     .order("next_on", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: true })
@@ -53,7 +66,7 @@ export async function listDeals(portfolio?: PortfolioKey): Promise<DealListItem[
   if (portfolio) query = query.eq("portfolio", portfolio);
   const { data, error } = await query;
   if (error) fail("liste", error.message);
-  return (data ?? []).map((row) => {
+  const rows = (data ?? []).map((row) => {
     const r = row as unknown as Omit<typeof row, "crm_companies"> & {
       crm_companies: CompanyLite | null;
     };
@@ -76,8 +89,33 @@ export async function listDeals(portfolio?: PortfolioKey): Promise<DealListItem[
       closedAt: r.closed_at,
       followups: r.followups,
       need: details.besoin ?? details.offre ?? details.type ?? details.compte ?? null,
+      sector: r.crm_companies?.sector ?? null,
+      zone: details.zone ?? null,
+      priority: toNumber(details.priorite),
+      reviews: toNumber(details.avis_google),
+      hasMockup: Boolean(details.maquette),
     };
   });
+  return rows.sort(compareDeals);
+}
+
+function toNumber(value: string | undefined): number | null {
+  if (!value) return null;
+  const n = Number(value.replace(",", "."));
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Domaines d'activité déjà utilisés, proposés à la saisie. */
+export async function listSectors(): Promise<string[]> {
+  await requireSuperAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("crm_companies")
+    .select("sector")
+    .not("sector", "is", null)
+    .limit(1000);
+  if (error) fail("domaines d'activité", error.message);
+  return filterChoices((data ?? []).map((c) => c.sector));
 }
 
 /** Tout ce qu'il y a à faire aujourd'hui, et le nombre d'appels de la semaine. */

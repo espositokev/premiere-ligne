@@ -3,13 +3,13 @@ import { Input } from "@/components/ui/input";
 
 const FIELDS = [
   { name: "name", label: "Entreprise ou nom", required: true, max: 160 },
+  { name: "sector", label: "Domaine d'activité", max: 120, list: "crm-sectors" },
   { name: "contact_name", label: "Personne à contacter", max: 120 },
   { name: "phone", label: "Téléphone", type: "tel", max: 30 },
   { name: "email", label: "Email", type: "email", max: 254 },
   { name: "city", label: "Ville", max: 120 },
   { name: "contact_role", label: "Sa fonction", max: 120, more: true },
   { name: "address", label: "Adresse", max: 300, more: true },
-  { name: "sector", label: "Métier ou secteur", max: 120, more: true },
   { name: "headcount", label: "Effectif", max: 60, more: true },
 ] as const;
 
@@ -21,11 +21,14 @@ export function CompanyFields({
   values = {},
   errors,
   short = false,
+  sectors = [],
 }: {
   prefix: string;
   values?: CompanyValues;
   errors: Record<string, string>;
   short?: boolean;
+  /** Domaines déjà utilisés, proposés pendant la saisie. */
+  sectors?: string[];
 }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -45,9 +48,15 @@ export function CompanyFields({
             required={"required" in f}
             defaultValue={values[f.name] ?? ""}
             autoComplete="off"
+            list={"list" in f ? f.list : undefined}
           />
         </Field>
       ))}
+      <datalist id="crm-sectors">
+        {sectors.map((s) => (
+          <option key={s} value={s} />
+        ))}
+      </datalist>
     </div>
   );
 }

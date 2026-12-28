@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page";
 import { requireSuperAdmin } from "@/lib/auth/current-user";
+import { listSectors } from "@/lib/data/crm";
 import { isPortfolioKey, PASTE_MAX_ROWS, PORTFOLIOS } from "@/lib/domain/crm";
 
 import { PasteForm } from "./paste-form";
@@ -32,7 +33,7 @@ export default async function PasteListPage({
         description={`Une entreprise par ligne, ${PASTE_MAX_ROWS} au plus. Celles qui sont déjà dans ce portefeuille ne sont pas ajoutées deux fois.`}
       />
       <Card className="max-w-2xl">
-        <PasteForm portfolio={portfolio} />
+        <PasteForm portfolio={portfolio} sectors={await listSectors()} />
       </Card>
     </>
   );

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DealBoard } from "@/components/crm/deal-board";
+import { ListFilter } from "@/components/crm/list-filter";
 import { PortfolioDot } from "@/components/crm/portfolio-dot";
-import { StageFilter } from "@/components/crm/stage-filter";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/page";
 import { TabsNav } from "@/components/ui/tabs-nav";
@@ -14,6 +14,7 @@ import { now } from "@/lib/clock";
 import { listDeals, pendingQuotes, type DealListItem } from "@/lib/data/crm";
 import {
   dueLabel,
+  filterChoices,
   formatDay,
   formatEuros,
   isPortfolioKey,
@@ -43,7 +44,7 @@ export default async function PortfolioPage({
   await requireSuperAdmin();
   const { portfolio } = await params;
   if (!isPortfolioKey(portfolio)) notFound();
-  const { onglet, vue, etape, ajoutes } = await searchParams;
+  const { onglet, vue, etape, activite, zone, ajoutes } = await searchParams;
   const p = PORTFOLIOS[portfolio];
   const tab = TABS.find((t) => t.key === onglet) ?? TABS[0];
   const view = vue === "liste" ? "liste" : "etapes";
@@ -51,8 +52,28 @@ export default async function PortfolioPage({
 
   const [deals, quotes] = await Promise.all([listDeals(portfolio), pendingQuotes()]);
   const today = parisDay(now());
-  const rows = deals.filter((d) => d.status === tab.status);
+  const ofTab = deals.filter((d) => d.status === tab.status);
+  const sectors = filterChoices(deals.map((d) => d.sector));
+  const zones = filterChoices(deals.map((d) => d.zone));
+  const sector = sectors.find((v) => v === activite) ?? null;
+  const area = zones.find((v) => v === zone) ?? null;
+  const rows = ofTab.filter((d) => (!sector || d.sector === sector) && (!area || d.zone === area));
   const base = `/admin/portefeuilles/${portfolio}`;
+  /** Même page, avec un réglage changé ; les autres filtres restent. */
+  const href = (change: Record<string, string | null>) => {
+    const query = new URLSearchParams();
+    const all = {
+      onglet: tab.key === "cours" ? null : tab.key,
+      vue: view === "liste" ? "liste" : null,
+      etape: stage,
+      activite: sector,
+      zone: area,
+      ...change,
+    };
+    for (const [key, value] of Object.entries(all)) if (value) query.set(key, value);
+    const text = query.toString();
+    return text ? `${base}?${text}` : base;
+  };
   const active = deals.filter((d) => d.status === "en_cours").length;
   const groups = p.stages
     .filter((s) => !stage || s.key === stage)
@@ -61,14 +82,15 @@ export default async function PortfolioPage({
 
   const grouped = (
     <div className="flex flex-col gap-3">
-      <StageFilter
+      <ListFilter
+        label="Étape"
         current={stage ?? "toutes"}
         options={[
-          { value: "toutes", label: "Toutes les étapes", href: `${base}?vue=${view}` },
+          { value: "toutes", label: "Toutes les étapes", href: href({ etape: null }) },
           ...p.stages.map((s) => ({
             value: s.key,
             label: s.label,
-            href: `${base}?vue=${view}&etape=${s.key}`,
+            href: href({ etape: s.key }),
           })),
         ]}
       />
@@ -98,6 +120,36 @@ export default async function PortfolioPage({
       ))}
     </div>
   );
+
+  const filters =
+    sectors.length > 1 || zones.length > 1 ? (
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-6">
+        {sectors.length > 1 ? (
+          <ListFilter
+            label="Activité"
+            current={sector ?? ""}
+            options={[
+              { value: "", label: "Toutes", href: href({ activite: null }) },
+              ...sectors.map((v) => ({
+                value: v,
+                label: `${v} (${ofTab.filter((d) => d.sector === v && (!area || d.zone === area)).length})`,
+                href: href({ activite: v }),
+              })),
+            ]}
+          />
+        ) : null}
+        {zones.length > 1 ? (
+          <ListFilter
+            label="Zone"
+            current={area ?? ""}
+            options={[
+              { value: "", label: "Toutes", href: href({ zone: null }) },
+              ...zones.map((v) => ({ value: v, label: v, href: href({ zone: v }) })),
+            ]}
+          />
+        ) : null}
+      </div>
+    ) : null;
 
   return (
     <>
@@ -147,10 +199,13 @@ export default async function PortfolioPage({
         tabs={TABS.map((t) => ({
           key: t.key,
           label: `${t.label} (${deals.filter((d) => d.status === t.status).length})`,
-          href: t.key === "cours" ? base : `${base}?onglet=${t.key}`,
+          href: href({ onglet: t.key === "cours" ? null : t.key, etape: null }),
         }))}
       />
-      {rows.length === 0 ? (
+      {ofTab.length ? filters : null}
+      {ofTab.length > 0 && rows.length === 0 ? (
+        <p className="text-muted">Personne avec ces filtres.</p>
+      ) : rows.length === 0 ? (
         <EmptyState
           icon={Users}
           title={
@@ -180,7 +235,7 @@ export default async function PortfolioPage({
               ).map(([key, label]) => (
                 <li key={key}>
                   <Link
-                    href={`${base}?vue=${key}`}
+                    href={href({ vue: key === "liste" ? "liste" : null })}
                     scroll={false}
                     aria-current={view === key ? "true" : undefined}
                     className={cn(
@@ -202,8 +257,9 @@ export default async function PortfolioPage({
                   id: d.id,
                   stage: d.stage,
                   title: d.company,
-                  detail: [d.contact, d.need].filter(Boolean).join(" · ") || null,
-                  due: d.nextOn ? dueLabel(d.nextOn, d.nextAt, today) : "Rien de prévu",
+                  detail:
+                    [d.contact, d.need ?? d.sector, d.city].filter(Boolean).join(" · ") || null,
+                  due: when(d, today),
                   late: d.nextOn !== null && d.nextOn < today,
                 }))}
               />
@@ -233,6 +289,16 @@ export default async function PortfolioPage({
   );
 }
 
+/** Sans date prévue, la priorité dit qui appeler en premier. */
+function when(deal: DealListItem, today: string): string {
+  if (deal.nextOn) return dueLabel(deal.nextOn, deal.nextAt, today);
+  return deal.priority ? `Priorité ${deal.priority}` : "Rien de prévu";
+}
+
+function summary(deal: DealListItem): string {
+  return [deal.need, deal.sector, deal.city].filter(Boolean).join(" · ");
+}
+
 function DealRow({
   deal,
   today,
@@ -254,14 +320,16 @@ function DealRow({
           <span className="block truncate text-sm text-muted lg:hidden">
             {closed
               ? `Dernière étape : ${stageLabel(deal.portfolio, deal.stage).toLowerCase()}`
-              : (deal.nextLabel ?? deal.need ?? deal.city ?? "")}
+              : summary(deal) || deal.nextLabel}
           </span>
         </span>
-        <span className="hidden truncate text-sm text-muted lg:block">
-          {[deal.need, deal.city].filter(Boolean).join(" · ")}
-        </span>
+        <span className="hidden truncate text-sm text-muted lg:block">{summary(deal)}</span>
         <span className="hidden truncate text-sm lg:block">
-          {closed ? stageLabel(deal.portfolio, deal.stage) : deal.nextLabel}
+          {closed
+            ? stageLabel(deal.portfolio, deal.stage)
+            : deal.hasMockup && !deal.nextOn
+              ? "Maquette prête"
+              : deal.nextLabel}
         </span>
         <span
           className={cn(
@@ -273,9 +341,7 @@ function DealRow({
             ? deal.closedAt
               ? formatDay(parisDay(new Date(deal.closedAt)), today).replace(/^\S+ /, "")
               : ""
-            : deal.nextOn
-              ? dueLabel(deal.nextOn, deal.nextAt, today)
-              : "Rien de prévu"}
+            : when(deal, today)}
         </span>
       </Link>
     </li>

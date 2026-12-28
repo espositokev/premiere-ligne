@@ -43,9 +43,24 @@ function Rows({ rows, empty }: { rows: [string, ReactNode][]; empty: string }) {
   return (
     <dl className="flex flex-col gap-2.5">
       {rows.map(([label, value]) => (
-        <div key={label} className="flex justify-between gap-4">
+        <div
+          key={label}
+          className={
+            typeof value === "string" && value.length > 50
+              ? undefined
+              : "flex justify-between gap-4"
+          }
+        >
           <dt className="shrink-0 text-muted">{label}</dt>
-          <dd className="min-w-0 text-right font-medium break-words">{value}</dd>
+          <dd
+            className={
+              typeof value === "string" && value.length > 50
+                ? "break-words"
+                : "min-w-0 text-right font-medium [overflow-wrap:anywhere]"
+            }
+          >
+            {value}
+          </dd>
         </div>
       ))}
     </dl>
@@ -54,7 +69,15 @@ function Rows({ rows, empty }: { rows: [string, ReactNode][]; empty: string }) {
 
 const link = "text-link underline-offset-2 hover:underline";
 
-export function CompanyPanel({ dealId, values }: { dealId: string; values: CompanyValues }) {
+export function CompanyPanel({
+  dealId,
+  values,
+  sectors,
+}: {
+  dealId: string;
+  values: CompanyValues;
+  sectors: string[];
+}) {
   const rows: [string, ReactNode][] = [];
   const add = (label: string, value: ReactNode) => {
     if (value) rows.push([label, value]);
@@ -70,7 +93,7 @@ export function CompanyPanel({ dealId, values }: { dealId: string; values: Compa
     ) : null,
   );
   add("Adresse", [values.address, values.city].filter(Boolean).join(", "));
-  add("Métier", values.sector);
+  add("Activité", values.sector);
   add("Effectif", values.headcount);
   return (
     <Panel
@@ -84,7 +107,9 @@ export function CompanyPanel({ dealId, values }: { dealId: string; values: Compa
           submitLabel="Enregistrer"
           onDone={close}
         >
-          {(errors) => <CompanyFields prefix="company" values={values} errors={errors} />}
+          {(errors) => (
+            <CompanyFields prefix="company" values={values} errors={errors} sectors={sectors} />
+          )}
         </ActionForm>
       )}
     </Panel>
@@ -104,13 +129,13 @@ export function DetailsPanel({
   const rows = fields.flatMap((f): [string, ReactNode][] => {
     const value = details[f.key];
     if (!value) return [];
-    const href = f.kind === "url" ? safeUrl(value) : null;
+    const href = f.kind === "url" || /^https?:/i.test(value) ? safeUrl(value) : null;
     return [
       [
         f.label,
         href ? (
           <a href={href} target="_blank" rel="noopener noreferrer" className={link}>
-            {value}
+            {value.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "")}
           </a>
         ) : (
           value
