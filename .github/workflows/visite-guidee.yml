@@ -15,7 +15,7 @@ on:
         type: choice
         options: [demo, pire]
   push:
-    branches: [etape-6-7-pilotage, etape-20-crm]
+    branches: [etape-6-7-pilotage]
 
 permissions:
   contents: write
@@ -54,7 +54,7 @@ jobs:
       - name: Données de démonstration
         run: node scripts/seed-demo.mjs
         env:
-          DEMO_DATA: ${{ inputs.donnees || 'pire' }}
+          DEMO_DATA: ${{ inputs.donnees || 'demo' }}
       - run: pnpm exec playwright install --with-deps chromium
       - name: Construire et lancer l'application
         run: |

@@ -69,7 +69,7 @@ export function DealBoard({ stages, cards }: { stages: readonly Stage[]; cards: 
                 over === stage.key && "bg-brand/8",
               )}
             >
-              <h2 className="flex min-h-12 items-end justify-between gap-2 border-b-2 border-brand pb-2 font-sans text-sm font-semibold">
+              <h2 className="flex min-h-13 items-end justify-between gap-2 border-b-2 border-brand pb-2 font-sans text-sm font-semibold">
                 {stage.label}
                 <span className="font-medium text-muted tabular-nums">{list.length}</span>
               </h2>
