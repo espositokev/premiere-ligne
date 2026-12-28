@@ -91,7 +91,7 @@ test.describe("CRM du fondateur", () => {
     await page.getByRole("button", { name: "Passer à : En ligne" }).click();
     await page.getByRole("button", { name: "Ranger dans les clients" }).click();
     await page.getByRole("button", { name: "6 mois" }).click();
-    await expect(page.getByText("Dans le fichier clients")).toBeVisible();
+    await expect(page.getByText("Dans le fichier clients", { exact: true })).toBeVisible();
     await page.goto("/admin/clients");
     await expect(page.getByRole("link", { name: new RegExp(name) })).toContainText("500 €");
     await noOverflow(page);

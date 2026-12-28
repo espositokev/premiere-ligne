@@ -268,7 +268,7 @@ function FloatingTabBar({
             const Icon = ICONS[item.icon];
             const active = item.href === activeHref;
             return (
-              <li key={item.href} className="flex-1">
+              <li key={item.href} className="min-w-0 flex-1">
                 <Link
                   href={item.href}
                   aria-current={item.href === currentHref ? "page" : undefined}

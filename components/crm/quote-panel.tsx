@@ -168,7 +168,7 @@ export function QuotePanel({
                   </Field>
                 </div>
                 <p className="text-sm text-muted">
-                  Sans réponse, la relance arrive toute seule dans « Aujourd&apos;hui » 3 jours
+                  Sans réponse, la relance arrive toute seule dans « Aujourd&apos;hui » 3 jours
                   après l&apos;envoi, puis 7.
                 </p>
               </>

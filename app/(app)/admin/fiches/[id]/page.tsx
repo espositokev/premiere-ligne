@@ -85,9 +85,11 @@ export default async function DealPage({ params, searchParams }: PageProps<"/adm
       <PageHeader
         title={c.name}
         description={
-          <span className="flex flex-wrap items-center gap-2">
+          <span className="flex items-baseline gap-2">
             <PortfolioDot portfolio={deal.portfolio} className="size-2.5" />
-            {[p.label, c.contactName, c.city].filter(Boolean).join(" · ")}
+            <span className="min-w-0 break-words">
+              {[p.label, c.contactName, c.city].filter(Boolean).join(" · ")}
+            </span>
           </span>
         }
         action={

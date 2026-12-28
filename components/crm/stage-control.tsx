@@ -108,7 +108,7 @@ export function StageControl({
         <div className="rounded-(--radius-card) border border-line bg-surface p-4">
           <p className="font-semibold">Quand le recontacter ?</p>
           <p className="mt-1 text-sm text-muted">
-            Il reviendra tout seul dans « Aujourd&apos;hui ».
+            Il reviendra tout seul dans « Aujourd&apos;hui ».
           </p>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {RECALLS.map((r) => (

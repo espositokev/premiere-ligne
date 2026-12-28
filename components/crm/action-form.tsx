@@ -144,7 +144,7 @@ export function DeleteButton({
 }) {
   const [state, dispatch] = useActionState(action, initialFormState);
   return (
-    <form action={dispatch}>
+    <form action={dispatch} className="[&_button]:text-muted">
       <Hidden values={values} />
       <ConfirmSubmitButton label={label} confirmLabel="Confirmer" variant="ghost" />
       <FormFeedback state={state} />

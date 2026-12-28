@@ -32,7 +32,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/admin/cl
     <>
       <PageHeader
         title="Fichier clients"
-        description="Vendu, livré, rien à faire pour l'instant. Le moment venu, la personne revient dans « Aujourd'hui »."
+        description="Vendu, livré, rien à faire pour l'instant. Le moment venu, la personne revient dans « Aujourd'hui »."
       />
       {keys.length > 1 || filter ? (
         <nav
@@ -65,7 +65,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/admin/cl
         <EmptyState
           icon={Users}
           title="Pas encore de client"
-          text="Quand tout est livré, « Ranger dans les clients » sur la fiche l'amène ici."
+          text="Quand tout est livré, « Ranger dans les clients » sur la fiche l'amène ici."
         />
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface">

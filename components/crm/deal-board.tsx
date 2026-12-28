@@ -41,10 +41,10 @@ export function DealBoard({ stages, cards }: { stages: readonly Stage[]; cards: 
   }
 
   return (
-    <div className="overflow-x-auto pb-3">
+    <div className="overflow-x-auto pb-3 xl:relative xl:left-1/2 xl:w-[min(84rem,calc(100vw-12rem))] xl:-translate-x-1/2">
       <div
-        className="grid gap-3"
-        style={{ gridTemplateColumns: `repeat(${stages.length}, minmax(12rem, 1fr))` }}
+        className="grid gap-2"
+        style={{ gridTemplateColumns: `repeat(${stages.length}, minmax(8.5rem, 1fr))` }}
       >
         {stages.map((stage) => {
           const list = shown.filter((c) => c.stage === stage.key);
@@ -69,7 +69,7 @@ export function DealBoard({ stages, cards }: { stages: readonly Stage[]; cards: 
                 over === stage.key && "bg-brand/8",
               )}
             >
-              <h2 className="flex justify-between gap-2 border-b-2 border-brand pb-2 font-sans text-sm font-semibold">
+              <h2 className="flex min-h-12 items-end justify-between gap-2 border-b-2 border-brand pb-2 font-sans text-sm font-semibold">
                 {stage.label}
                 <span className="font-medium text-muted tabular-nums">{list.length}</span>
               </h2>

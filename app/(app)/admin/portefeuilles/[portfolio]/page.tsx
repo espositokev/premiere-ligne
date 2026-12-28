@@ -109,10 +109,12 @@ export default async function PortfolioPage({
       <PageHeader
         title={p.label}
         description={
-          <span className="flex flex-wrap items-center gap-2">
+          <span className="flex items-baseline gap-2">
             <PortfolioDot portfolio={portfolio} className="size-2.5" />
-            {active} {active > 1 ? p.noun[1] : p.noun[0]} en cours
-            {quotes[portfolio] ? ` · ${formatEuros(quotes[portfolio])} de devis en attente` : ""}
+            <span>
+              {active} {active > 1 ? p.noun[1] : p.noun[0]} en cours
+              {quotes[portfolio] ? ` · ${formatEuros(quotes[portfolio])} de devis en attente` : ""}
+            </span>
           </span>
         }
         action={
