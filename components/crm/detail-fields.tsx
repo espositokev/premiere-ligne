@@ -42,6 +42,7 @@ export function DetailFields({
               <Input
                 id={`detail-${f.key}`}
                 name={f.key}
+                type={f.kind === "time" ? "time" : "text"}
                 maxLength={300}
                 inputMode={f.kind === "number" ? "decimal" : f.kind === "url" ? "url" : undefined}
                 defaultValue={values[f.key] ?? ""}

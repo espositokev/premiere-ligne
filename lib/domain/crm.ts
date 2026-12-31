@@ -14,7 +14,7 @@ export type DetailField = {
   key: string;
   label: string;
   hint?: string;
-  kind?: "number" | "url";
+  kind?: "number" | "url" | "time";
   /** Connu seulement plus tard : absent du formulaire d'ajout. */
   later?: boolean;
   /** Menu déroulant avec ce qui existe déjà dans le portefeuille, ou une nouvelle valeur. */
@@ -258,6 +258,22 @@ export const PORTFOLIOS: Record<PortfolioKey, Portfolio> = {
       ZONE,
       PRIORITY,
       ...GOOGLE,
+      {
+        key: "phrase_3",
+        label: "Script : sa phrase 3",
+        hint: "Ce que vous avez constaté. Vide = celle du script",
+      },
+      {
+        key: "phrase_4",
+        label: "Script : sa phrase 4",
+        hint: "Celle qui annonce la maquette. Vide = celle du script",
+      },
+      {
+        key: "version_2",
+        label: "Deuxième version : la présenter",
+        hint: "Remplie, la partie « deux versions » du script s'affiche",
+      },
+      { key: "heure_rappel", later: true, label: "Heure du rappel", kind: "time" },
     ],
     offer: { label: "Site internet", price: 500 },
     detailsTitle: "Le site",
@@ -444,6 +460,8 @@ export function parseDetails(
     else if (field.kind === "number" && !/^\d{1,9}([.,]\d+)?$/.test(value))
       errors[field.key] = "Un nombre";
     else if (field.kind === "url" && !safeUrl(value)) errors[field.key] = "Un lien, ex. exemple.fr";
+    else if (field.kind === "time" && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value))
+      errors[field.key] = "Une heure, ex. 14:30";
     else details[field.key] = knownSpelling(value, choices[field.key] ?? []);
   }
   return { details, errors };
@@ -679,13 +697,19 @@ export function nextForStage(
  * Après l'envoi d'une maquette de site, on rappelle deux heures plus tard ; en fin de journée ou
  * le week-end, le prochain jour ouvré à 9 h 30.
  */
-export function mockupCall(now: Date): NextAction {
+export function mockupCall(now: Date, promised?: string): NextAction {
   const today = parisDay(now);
   const [hour, minute] = now
     .toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" })
     .split(":")
     .map(Number) as [number, number];
   const label = "Appeler pour la maquette";
+  // L'heure annoncée au client passe avant tout ; déjà passée, c'est pour le jour ouvré suivant.
+  if (promised) {
+    const clock = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+    const on = promised > clock ? toWeekday(today) : toWeekday(addDays(today, 1));
+    return { label, on, at: promised };
+  }
   if (hour + 2 >= 18 || toWeekday(today) !== today) {
     return { label, on: toWeekday(addDays(today, 1)), at: "09:30" };
   }

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(35);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000001', 'super@test.local'),
@@ -29,6 +29,7 @@ end;
 $$;
 
 insert into public.crm_companies (id, name) values ('91000000-0000-0000-0000-000000000001', 'Garage Test');
+insert into public.crm_scripts (portfolio, content) values ('sites', '### Appel');
 insert into public.crm_deals (id, company_id, portfolio, stage) values
   ('92000000-0000-0000-0000-000000000001', '91000000-0000-0000-0000-000000000001', 'ia', 'audit');
 insert into public.crm_events (deal_id, kind, content) values ('92000000-0000-0000-0000-000000000001', 'note', 'Note');
@@ -39,8 +40,8 @@ insert into public.field_audits (id, client_name, deal_id) values
   ('93000000-0000-0000-0000-000000000001', 'Garage Test', '92000000-0000-0000-0000-000000000001');
 
 -- RLS active partout.
-select is((select count(*)::int from pg_tables where schemaname = 'public' and tablename like 'crm\_%' and rowsecurity), 6,
-  'la RLS est active sur les six tables du CRM');
+select is((select count(*)::int from pg_tables where schemaname = 'public' and tablename like 'crm\_%' and rowsecurity), 7,
+  'la RLS est active sur les sept tables du CRM');
 
 -- Un visiteur n'a aucun accès.
 set local role anon;
@@ -56,11 +57,15 @@ select is_empty('update public.' || t || ' set created_at = now() returning 1', 
 from unnest(array['crm_companies','crm_deals','crm_events','crm_tasks','crm_options','crm_quotes']) as t;
 select is_empty('delete from public.' || t || ' returning 1', 'responsable : ne supprime pas ' || t)
 from unnest(array['crm_companies','crm_deals','crm_events','crm_tasks','crm_options','crm_quotes']) as t;
+select is_empty('select 1 from public.crm_scripts', 'responsable : ne voit pas le script de vente');
+select is_empty('update public.crm_scripts set content = ''x'' returning 1', 'responsable : ne modifie pas le script');
+select throws_ok($$ insert into public.crm_scripts (portfolio, content) values ('ia', 'x') $$, '42501', null, 'responsable : n''ajoute pas de script');
 select throws_ok($$ insert into public.crm_companies (name) values ('X') $$, '42501', null, 'responsable : n''ajoute pas d''entreprise');
 select pg_temp.logout();
 
 -- Le super admin travaille normalement.
 select pg_temp.login('00000000-0000-0000-0000-000000000001');
+select is((select content from public.crm_scripts where portfolio = 'sites'), '### Appel', 'le super admin lit le script');
 select is((select count(*)::int from public.crm_deals), 1, 'le super admin voit les dossiers');
 select lives_ok(
   $$ insert into public.crm_deals (company_id, portfolio, stage) values ('91000000-0000-0000-0000-000000000001', 'formation', 'a_appeler') $$,

@@ -510,6 +510,11 @@ type CrmOptionRow = {
   created_at: string;
 };
 
+export type CrmScriptRow = {
+  portfolio: "formation" | "ia" | "sites" | "caleido" | "ouvre_moi";
+  content: string;
+  updated_at: string;
+};
 type CrmQuoteRow = {
   id: string;
   deal_id: string;
@@ -1201,6 +1206,12 @@ export type Database = {
         Row: CrmOptionRow;
         Insert: InsertOf<CrmOptionRow, "id" | "days" | "gain" | "chosen" | "created_at">;
         Update: Partial<CrmOptionRow>;
+        Relationships: [];
+      };
+      crm_scripts: {
+        Row: CrmScriptRow;
+        Insert: InsertOf<CrmScriptRow, "updated_at">;
+        Update: Partial<CrmScriptRow>;
         Relationships: [];
       };
       crm_quotes: {

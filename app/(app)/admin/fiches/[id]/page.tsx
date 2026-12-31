@@ -13,6 +13,7 @@ import { NoteForm } from "@/components/crm/note-form";
 import { OptionsPanel } from "@/components/crm/options-panel";
 import { PortfolioDot } from "@/components/crm/portfolio-dot";
 import { QuotePanel } from "@/components/crm/quote-panel";
+import { SalesScript } from "@/components/crm/sales-script";
 import { SendMockup } from "@/components/crm/send-mockup";
 import { StageControl } from "@/components/crm/stage-control";
 import { TaskList } from "@/components/crm/task-list";
@@ -20,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page";
 import { requireSuperAdmin } from "@/lib/auth/current-user";
 import { now } from "@/lib/clock";
-import { getDeal, listFieldChoices, listSectors } from "@/lib/data/crm";
+import { getDeal, getScript, listFieldChoices, listSectors } from "@/lib/data/crm";
 import {
   dueLabel,
   formatDay,
@@ -36,6 +37,7 @@ import {
 } from "@/lib/domain/crm";
 import { formatPhone, isMobile, phonesIn } from "@/lib/domain/phone";
 import { telHref } from "@/lib/domain/guide-contacts";
+import { scriptForDeal, scriptMessage, scriptValues, spokenTime } from "@/lib/domain/sales-script";
 import { cn } from "@/lib/utils";
 import { uuidSchema } from "@/lib/validation/schemas";
 
@@ -60,6 +62,7 @@ export default async function DealPage({ params, searchParams }: PageProps<"/adm
     listFieldChoices(),
   ]);
   if (!deal) notFound();
+  const source = await getScript(deal.portfolio);
 
   const today = parisDay(now());
   const p = PORTFOLIOS[deal.portfolio];
@@ -92,6 +95,26 @@ export default async function DealPage({ params, searchParams }: PageProps<"/adm
     (deal.stage === "a_appeler" || deal.stage === "maquette")
       ? { url: safeUrl(deal.details.maquette), sent: deal.stage === "maquette" }
       : null;
+  // Aide au discours tant que la vente n'est pas faite.
+  const values = scriptValues({
+    contact: c.contactName,
+    company: c.name,
+    reviews: deal.details.avis_google,
+    rating: deal.details.note_google,
+    callback: deal.details.heure_rappel,
+    mockupUrl: mockup?.url ?? null,
+  });
+  const script =
+    source && mockup
+      ? scriptForDeal(source, {
+          phrase3: deal.details.phrase_3,
+          phrase4: deal.details.phrase_4,
+          version2: deal.details.version_2,
+          hasVersion2: Boolean(deal.details.version_2),
+        })
+      : null;
+  const currentSite = deal.details.site_actuel ?? "";
+  const scriptSms = script ? scriptMessage(script.sections, values) : null;
   const late = deal.nextOn !== null && deal.nextOn < today;
 
   return (
@@ -148,18 +171,38 @@ export default async function DealPage({ params, searchParams }: PageProps<"/adm
             <StageControl dealId={id} stages={p.stages} current={deal.stage} status={deal.status} />
           </Section>
 
+          {script ? (
+            <SalesScript
+              dealId={id}
+              intro={script.intro}
+              sections={script.sections}
+              values={values}
+              callback={deal.details.heure_rappel ?? ""}
+              warning={
+                !deal.details.phrase_3 && currentSite && !/^aucun/i.test(currentSite)
+                  ? "Sa fiche indique déjà un site ou une page. Avant d'appeler, choisissez la phrase 3 qui correspond, juste en dessous."
+                  : null
+              }
+            />
+          ) : null}
+
           {mockup?.url ? (
             <SendMockup
+              key={scriptSms ?? "modele"}
               dealId={id}
               url={mockup.url}
               sent={mockup.sent}
               phone={mobile ? formatPhone(mobile) : ""}
               email={given.match(/[^\s,;<>]+@[^\s,;<>]+\.[a-z]{2,}/i)?.[0] ?? c.email}
-              message={mockupMessage({
-                company: c.name,
-                url: mockup.url,
-                sender: `${user.firstName} ${user.lastName}`,
-              })}
+              message={
+                scriptSms ??
+                mockupMessage({
+                  company: c.name,
+                  url: mockup.url,
+                  sender: `${user.firstName} ${user.lastName}`,
+                })
+              }
+              callback={spokenTime(deal.details.heure_rappel)}
             />
           ) : mockup ? (
             <p className="text-sm text-muted">

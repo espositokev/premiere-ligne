@@ -8,6 +8,7 @@ import { CopyButton } from "@/components/audits/copy-button";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/form-controls";
 import { Input, Textarea } from "@/components/ui/input";
+import { emptySlots } from "@/lib/domain/sales-script";
 import { isMobile, smsHref } from "@/lib/domain/phone";
 
 import { ActionButton } from "./action-form";
@@ -20,6 +21,7 @@ export function SendMockup({
   phone,
   email,
   sent,
+  callback = null,
 }: {
   dealId: string;
   url: string;
@@ -29,10 +31,13 @@ export function SendMockup({
   email: string | null;
   /** La maquette est déjà partie : on peut la renvoyer, sans changer d'étape. */
   sent: boolean;
+  /** Heure de rappel annoncée au client, « 14 h 30 ». */
+  callback?: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const [number, setNumber] = useState(phone);
   const [text, setText] = useState(message);
+  const missing = emptySlots(text);
 
   if (!open) {
     return (
@@ -90,7 +95,7 @@ export function SendMockup({
         />
       </Field>
       <div className="flex flex-wrap gap-2">
-        {number.trim() ? (
+        {number.trim() && !missing.length ? (
           <Button asChild>
             <a href={smsHref(number, text)}>
               <MessageSquareText aria-hidden="true" />
@@ -98,7 +103,7 @@ export function SendMockup({
             </a>
           </Button>
         ) : null}
-        {email ? (
+        {email && !missing.length ? (
           <Button asChild variant="outline">
             <a
               href={`mailto:${email}?subject=${encodeURIComponent("Votre site internet")}&body=${encodeURIComponent(text)}`}
@@ -108,18 +113,25 @@ export function SendMockup({
             </a>
           </Button>
         ) : null}
-        <CopyButton
-          text={text}
-          label="Copier le message"
-          success="Message copié"
-          failure="La copie a échoué. Réessayez."
-          variant="outline"
-        />
+        {missing.length ? (
+          <p className="text-sm">
+            Avant l&apos;envoi, il manque dans le message : <strong>{missing.join(", ")}</strong>.
+          </p>
+        ) : (
+          <CopyButton
+            text={text}
+            label="Copier le message"
+            success="Message copié"
+            failure="La copie a échoué. Réessayez."
+            variant="outline"
+          />
+        )}
       </div>
       {sent ? null : (
         <div className="border-t border-line pt-4">
           <p className="mb-3 text-sm text-muted">
-            Une fois le message parti, l&apos;étape change et le rappel se programme 2 h plus tard.
+            Une fois le message parti, l&apos;étape change et le rappel se programme{" "}
+            {callback ? `à ${callback}` : "2 h plus tard"}.
           </p>
           <ActionButton
             action={setDealStage}

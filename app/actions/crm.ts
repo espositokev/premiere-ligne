@@ -257,6 +257,13 @@ export async function logCall(_prev: FormState, formData: FormData): Promise<For
 }
 
 /** Change l'étape d'un dossier, ou le classe en « perdu ». */
+/** Heure de rappel annoncée au client, notée sur la fiche avec le script. */
+async function promisedTime(db: Db, dealId: string): Promise<string | undefined> {
+  const { data } = await db.from("crm_deals").select("details").eq("id", dealId).single();
+  const time = (data?.details as Record<string, unknown> | undefined)?.heure_rappel;
+  return typeof time === "string" && time ? time : undefined;
+}
+
 export async function setDealStage(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireSuperAdmin();
   const db = await createClient();
@@ -280,7 +287,7 @@ export async function setDealStage(_prev: FormState, formData: FormData): Promis
   const today = parisDay(date);
   const next =
     deal.portfolio === "sites" && stage === "maquette"
-      ? mockupCall(date)
+      ? mockupCall(date, await promisedTime(db, deal.id))
       : nextForStage(deal.portfolio, stage, today);
   // Un dossier perdu ou rangé qui reprend a besoin d'une prochaine action.
   const restarted = deal.status !== "en_cours";
@@ -455,6 +462,32 @@ export async function updateDetails(_prev: FormState, formData: FormData): Promi
   if (error) return unexpected("informations", error.message);
   refresh();
   return formSuccess("Informations enregistrées");
+}
+
+/** Note l'heure de rappel choisie avant l'appel ; vide = effacée. */
+export async function saveCallbackTime(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireSuperAdmin();
+  const time = z
+    .string()
+    .regex(/^$|^([01]\d|2[0-3]):[0-5]\d$/)
+    .safeParse(formData.get("heure"));
+  if (!time.success) return formError("Une heure, ex. 14:30");
+  const db = await createClient();
+  const deal = await loadDeal(db, formData);
+  if (!deal || deal.portfolio !== "sites") return formError(INVALID);
+  const { data: current, error: readError } = await db
+    .from("crm_deals")
+    .select("details")
+    .eq("id", deal.id)
+    .single();
+  if (readError) return unexpected("lecture de l'heure", readError.message);
+  const details = { ...(current.details as Record<string, Json>) };
+  if (time.data) details.heure_rappel = time.data;
+  else delete details.heure_rappel;
+  const { error } = await db.from("crm_deals").update({ details }).eq("id", deal.id);
+  if (error) return unexpected("heure de rappel", error.message);
+  refresh();
+  return formSuccess("Heure enregistrée");
 }
 
 /** Coche un point de la liste d'appel, avec la réponse notée à côté. */

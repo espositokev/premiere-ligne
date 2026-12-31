@@ -134,6 +134,19 @@ export async function listSectors(): Promise<string[]> {
   return filterChoices((data ?? []).map((c) => c.sector));
 }
 
+/** Script de vente du portefeuille, identique sur toutes ses fiches ; null s'il n'y en a pas. */
+export async function getScript(portfolio: PortfolioKey): Promise<string | null> {
+  await requireSuperAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("crm_scripts")
+    .select("content")
+    .eq("portfolio", portfolio)
+    .maybeSingle();
+  if (error) fail("script de vente", error.message);
+  return data?.content ?? null;
+}
+
 /** Ce qui existe déjà dans chaque portefeuille, pour les champs à menu déroulant. */
 export async function listFieldChoices(): Promise<FieldChoices> {
   await requireSuperAdmin();
