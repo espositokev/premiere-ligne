@@ -238,5 +238,5 @@ Construite et testée sur la branche `etape-19-guide`, pas encore en ligne. Atte
 - ✅ Aujourd'hui, portefeuilles (étapes et liste), fiche, appel, tâches, notes, pistes, devis, fichier clients
 - ✅ Audits et contacts du guide reliés aux fiches ; espace client créé depuis une fiche signée
 - ✅ Mise en production le 28 décembre 2026 (migrations des étapes 19 et 20 appliquées ; page du guide fermée jusqu'au Kbis)
-- ⏳ Script de vente sur les fiches Sites internet : prêt, à mettre en ligne après accord (migration `20261231120000_crm_scripts`)
+- ✅ Script de vente sur les fiches Sites internet, cases à cocher alignées, prix à 490 € (31 déc. 2026)
 - ⏳ Clients Ouvre-Moi (liaison avec l'autre application)

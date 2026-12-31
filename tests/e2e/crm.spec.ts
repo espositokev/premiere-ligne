@@ -66,11 +66,11 @@ test.describe("CRM du fondateur", () => {
     const saved = () =>
       page.waitForResponse((r) => r.request().method() === "POST" && r.url() === fiche);
     let response = saved();
-    await page.getByRole("checkbox", { name: "Je parle bien au gérant" }).check();
+    await page.getByRole("checkbox", { name: "Je parle bien au patron" }).check();
     await response;
     response = saved();
-    await page.getByLabel(/^Réponse : Portable ou email/).fill("06 99 88 77 66");
-    await page.getByLabel(/^Réponse : Portable ou email/).blur();
+    await page.getByLabel(/^Réponse : Son portable/).fill("06 99 88 77 66");
+    await page.getByLabel(/^Réponse : Son portable/).blur();
     await response;
     await expect(page.getByText("2 sur 6")).toBeVisible();
     await page.getByRole("button", { name: "Modifier : Le site" }).click();
@@ -79,7 +79,7 @@ test.describe("CRM du fondateur", () => {
     await expect(page.getByText("Informations enregistrées")).toBeVisible();
     await page.reload();
     await expect(page.getByText("2 sur 6")).toBeVisible();
-    await expect(page.getByLabel(/^Réponse : Portable ou email/)).toHaveValue("06 99 88 77 66");
+    await expect(page.getByLabel(/^Réponse : Son portable/)).toHaveValue("06 99 88 77 66");
 
     // Appel sans réponse : une date de relance est proposée, avec une note.
     await page.getByRole("link", { name: "Noter un appel" }).click();
@@ -118,7 +118,7 @@ test.describe("CRM du fondateur", () => {
     await page.getByRole("button", { name: "Préparer un devis" }).click();
     await expect(page.getByText("Total HT")).toBeVisible();
     await page.getByRole("button", { name: "Le devis est envoyé" }).click();
-    await expect(page.getByLabel("Montant HT")).toHaveValue("500");
+    await expect(page.getByLabel("Montant HT")).toHaveValue("490");
     await page.getByRole("button", { name: "Suivre ce devis" }).click();
     await expect(page.getByText("En attente")).toBeVisible();
     await expect(page.getByText("Relancer le devis")).toBeVisible();
@@ -131,7 +131,7 @@ test.describe("CRM du fondateur", () => {
     await page.getByRole("button", { name: "6 mois" }).click();
     await expect(page.getByText("Dans le fichier clients", { exact: true })).toBeVisible();
     await page.goto("/admin/clients");
-    await expect(page.getByRole("link", { name: new RegExp(name) })).toContainText("500 €");
+    await expect(page.getByRole("link", { name: new RegExp(name) })).toContainText("490 €");
     await noOverflow(page);
   });
 
@@ -177,8 +177,8 @@ test.describe("CRM du fondateur", () => {
 
     // Le portable donné pendant l'appel sert au SMS et à la recherche ; le fixe, non.
     const saved = page.waitForResponse((r) => r.request().method() === "POST" && r.url() === fiche);
-    await page.getByLabel(/^Réponse : Portable ou email/).fill(mobile);
-    await page.getByLabel(/^Réponse : Portable ou email/).blur();
+    await page.getByLabel(/^Réponse : Son portable/).fill(mobile);
+    await page.getByLabel(/^Réponse : Son portable/).blur();
     await saved;
     await page.reload();
     await page.getByRole("button", { name: "Envoyer la maquette" }).click();

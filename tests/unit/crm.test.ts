@@ -200,7 +200,7 @@ describe("devis", () => {
     expect(quoteTotal(quoteLines("ia", [{ title: "X", price: 500, chosen: true }], true))).toBe(0);
   });
   it("propose l'offre du portefeuille sinon", () => {
-    expect(quoteLines("sites", [], false)).toEqual([{ label: "Site internet", amount: 500 }]);
+    expect(quoteLines("sites", [], false)).toEqual([{ label: "Site internet", amount: 490 }]);
     expect(quoteLines("caleido", [], false)).toEqual([]);
   });
   it("prépare un texte à recopier", () => {
@@ -211,10 +211,10 @@ describe("devis", () => {
       city: "Royan",
       email: null,
       phone: null,
-      lines: [{ label: "Site internet", amount: 500 }],
+      lines: [{ label: "Site internet", amount: 490 }],
     });
     expect(text).toContain("Garage\nÀ l'attention de Paul\nRoyan");
-    expect(text).toContain(`Total : ${formatEuros(500)} HT`);
+    expect(text).toContain(`Total : ${formatEuros(490)} HT`);
   });
 });
 
