@@ -240,7 +240,7 @@ export function FieldCapture({
   const recordSeconds = recording?.seconds ?? 0;
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-bone">
+    <div className="fixed inset-0 z-40 flex flex-col bg-page">
       <header className="bg-forest px-4 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-4 text-on-forest">
         <div className="mx-auto flex max-w-2xl items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">

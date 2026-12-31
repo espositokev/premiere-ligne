@@ -11,7 +11,7 @@ export default async function AuthenticatedLayout({ children }: LayoutProps<"/">
   if (!user.termsAcceptedAt) redirect("/bienvenue");
   const [preview, theme] = await Promise.all([getActivePreview(), currentTheme()]);
   return (
-    <div data-theme={theme} className="flex min-h-full flex-1 flex-col bg-bone text-ink">
+    <div data-theme={theme} className="flex min-h-full flex-1 flex-col bg-page text-ink">
       {preview ? (
         <div
           role="status"

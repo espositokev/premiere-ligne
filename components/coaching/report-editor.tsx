@@ -190,7 +190,7 @@ export function ReportEditor(props: {
   return (
     <div className="flex flex-col gap-6 pb-20 lg:pb-28">
       {celebration}
-      <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-line bg-bone/95 px-4 py-2.5 backdrop-blur sm:mx-0 sm:rounded-(--radius-control) sm:border lg:top-0">
+      <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-line bg-page/95 px-4 py-2.5 backdrop-blur sm:mx-0 sm:rounded-(--radius-control) sm:border lg:top-0">
         <p className="text-sm font-semibold">Compte rendu</p>
         <SaveIndicator state={saveState} />
       </div>

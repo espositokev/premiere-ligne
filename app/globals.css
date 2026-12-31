@@ -14,9 +14,10 @@
   --pl-fluo-hover: #c4f020;
 
   /* Neutres */
-  --pl-bone: #f4f2ee; /* fond de page */
+  --pl-page: #fafbf9; /* fond de page */
+  --pl-bone: #f1f4f0; /* aplats dans les cartes, survol */
   --pl-surface: #ffffff; /* cartes */
-  --pl-line: #e8e4dc; /* bordures */
+  --pl-line: #e5e8e3; /* bordures */
   --pl-muted: #5f635d; /* texte secondaire (contraste AA sur fond os) */
   --pl-subtle: #8a8d88; /* texte tertiaire, icônes inactives */
 
@@ -54,6 +55,7 @@
  */
 [data-theme="dark"] {
   color-scheme: dark;
+  --pl-page: #0f1714;
   --pl-bone: #0f1714;
   --pl-surface: #17221e;
   --pl-line: #2a3833;
@@ -71,6 +73,7 @@
 @media (prefers-color-scheme: dark) {
   [data-theme="auto"] {
     color-scheme: dark;
+    --pl-page: #0f1714;
     --pl-bone: #0f1714;
     --pl-surface: #17221e;
     --pl-line: #2a3833;
@@ -97,6 +100,7 @@
   --color-on-forest: var(--pl-on-forest);
   --color-fluo: var(--pl-fluo);
   --color-fluo-hover: var(--pl-fluo-hover);
+  --color-page: var(--pl-page);
   --color-bone: var(--pl-bone);
   --color-surface: var(--pl-surface);
   --color-line: var(--pl-line);
@@ -155,7 +159,7 @@
     /* En paysage, rien sous l'encoche. */
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
-    background: var(--pl-bone);
+    background: var(--pl-page);
     color: var(--pl-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;

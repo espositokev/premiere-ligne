@@ -16,8 +16,8 @@ function escapeHtml(value: string): string {
 function layout(title: string, bodyHtml: string): string {
   return `<!doctype html>
 <html lang="fr">
-<body style="margin:0;padding:0;background:#f4f2ee;font-family:Arial,Helvetica,sans-serif;color:#072820;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f2ee;padding:24px 12px;">
+<body style="margin:0;padding:0;background:#fafbf9;font-family:Arial,Helvetica,sans-serif;color:#072820;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fafbf9;padding:24px 12px;">
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e8e4dc;border-radius:12px;overflow:hidden;">
         <tr><td style="background:#0b3d2e;padding:20px 28px;">
@@ -229,7 +229,7 @@ export function requestDeclinedEmail(input: {
   const html = layout(
     `Bonjour ${input.firstName},`,
     `${paragraph(`${escapeHtml(input.managerName)} a répondu à ta demande de coaching :`)}
-     <blockquote style="margin:0 0 12px;padding:12px 16px;background:#f4f2ee;border-radius:8px;font-size:15px;line-height:1.5;">${escapeHtml(input.answer)}</blockquote>
+     <blockquote style="margin:0 0 12px;padding:12px 16px;background:#f1f4f0;border-radius:8px;font-size:15px;line-height:1.5;">${escapeHtml(input.answer)}</blockquote>
      ${button(input.link, "Voir mes coachings")}`,
   );
   const text = `Bonjour ${input.firstName},

@@ -24,7 +24,7 @@ export function useCelebration() {
     <div
       role="status"
       aria-live="polite"
-      className="pl-celebrate fixed inset-0 z-50 flex items-center justify-center bg-bone/80 backdrop-blur-sm"
+      className="pl-celebrate fixed inset-0 z-50 flex items-center justify-center bg-page/80 backdrop-blur-sm"
     >
       <div className="flex flex-col items-center gap-5">
         <svg viewBox="0 0 120 120" className="size-28" aria-hidden="true">

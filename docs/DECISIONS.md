@@ -297,3 +297,7 @@ Toutes courtes (≤ 650 ms), coupées si l'appareil demande moins d'animations (
 - **Points à aborder** (28 déc. 2026) : des listes courtes par activité et par moment, affichées selon l'étape, avec case et réponse enregistrées dans `crm_deals.details.points`. Libellés dans `lib/domain/crm.ts`.
 - **Recherche, copie et maquette** (28 déc. 2026) : loupe sur téléphone, recherche par nom, ville, activité ou numéro (y compris les numéros notés dans les réponses). Copie CSV de toutes les fiches depuis « Portefeuilles ». Envoi de la maquette par SMS ou email déjà écrit : le message part du téléphone du fondateur, rien n'est envoyé par le site.
 - **Script de vente** (31 déc. 2026) : un seul texte par activité, dans la table `crm_scripts` (super admin seulement). Le dépôt étant public, le texte n'est jamais écrit dans le code ni dans les tests. La fiche remplit les crochets ; ce qui manque reste surligné. Ses phrases 3 et 4 et sa deuxième version, si elles existent, sont dans `crm_deals.details`. L'heure de rappel annoncée fixe le rappel après l'envoi de la maquette.
+
+## Fond du site (31 déc. 2026)
+
+- Fond éclairci et rafraîchi à la demande du fondateur, qui trouvait l'os `#F4F2EE` vieillot : page `#FAFBF9`, aplats `#F1F4F0`, bordures `#E5E8E3`. Logo, texte clair sur vert forêt et mode sombre inchangés.

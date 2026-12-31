@@ -361,7 +361,7 @@ export function DojoView({
 
       <nav
         aria-label="Phases du Dojo"
-        className="sticky top-14 z-10 -mx-4 mb-6 bg-bone/95 px-4 py-2 backdrop-blur lg:top-0"
+        className="sticky top-14 z-10 -mx-4 mb-6 bg-page/95 px-4 py-2 backdrop-blur lg:top-0"
       >
         <ol className="grid grid-cols-3 gap-2">
           {DOJO_PHASES.map((item) => {

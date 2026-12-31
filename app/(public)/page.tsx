@@ -59,7 +59,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-bone">
+      <section className="bg-page">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-24">
           <div className="max-w-2xl">
             <h2 className="text-3xl font-semibold tracking-[-0.01em] text-forest-deep">

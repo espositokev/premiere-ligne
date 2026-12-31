@@ -48,7 +48,7 @@ export function NewFlowDialog({ auditId }: { auditId: string }) {
         id={DIALOG_ID}
         ref={dialog}
         aria-labelledby="new-flow-title"
-        className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-bone p-0 text-ink backdrop:bg-forest-deep/45 sm:m-auto sm:max-w-3xl sm:rounded-3xl"
+        className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-page p-0 text-ink backdrop:bg-forest-deep/45 sm:m-auto sm:max-w-3xl sm:rounded-3xl"
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current?.close();
         }}
