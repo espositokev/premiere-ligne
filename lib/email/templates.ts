@@ -19,7 +19,7 @@ function layout(title: string, bodyHtml: string): string {
 <body style="margin:0;padding:0;background:#fafbf9;font-family:Arial,Helvetica,sans-serif;color:#072820;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fafbf9;padding:24px 12px;">
     <tr><td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e8e4dc;border-radius:12px;overflow:hidden;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e5e8e3;border-radius:12px;overflow:hidden;">
         <tr><td style="background:#0b3d2e;padding:20px 28px;">
           <span style="display:inline-block;width:28px;height:6px;background:#d4ff3a;vertical-align:middle;margin-right:10px;"></span>
           <span style="color:#f4f2ee;font-weight:800;font-size:16px;letter-spacing:0.5px;vertical-align:middle;">PREMIÈRE LIGNE</span>
@@ -28,7 +28,7 @@ function layout(title: string, bodyHtml: string): string {
           <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#072820;">${escapeHtml(title)}</h1>
           ${bodyHtml}
         </td></tr>
-        <tr><td style="padding:16px 28px;border-top:1px solid #e8e4dc;font-size:12px;color:#5f635d;">
+        <tr><td style="padding:16px 28px;border-top:1px solid #e5e8e3;font-size:12px;color:#5f635d;">
           Première Ligne · On forme là où ça se joue.
         </td></tr>
       </table>
