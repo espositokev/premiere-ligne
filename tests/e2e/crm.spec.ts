@@ -72,13 +72,13 @@ test.describe("CRM du fondateur", () => {
     await page.getByLabel(/^Réponse : Son portable/).fill("06 99 88 77 66");
     await page.getByLabel(/^Réponse : Son portable/).blur();
     await response;
-    await expect(page.getByText("2 sur 6")).toBeVisible();
+    await expect(page.getByText("2 sur 5")).toBeVisible();
     await page.getByRole("button", { name: "Modifier : Le site" }).click();
     await typeNew(page, "Zone", "Royan");
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page.getByText("Informations enregistrées")).toBeVisible();
     await page.reload();
-    await expect(page.getByText("2 sur 6")).toBeVisible();
+    await expect(page.getByText("2 sur 5")).toBeVisible();
     await expect(page.getByLabel(/^Réponse : Son portable/)).toHaveValue("06 99 88 77 66");
 
     // Appel sans réponse : une date de relance est proposée, avec une note.
